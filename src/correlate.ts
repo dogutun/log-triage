@@ -10,12 +10,13 @@ const Groups = z.object({
       z.object({
         root: z.string().describe('Container where the cause is'),
         affected: z.array(z.string()).min(1).describe('Containers that fail only because of the root'),
-        reason: z.object({ tr: z.string(), en: z.string() }).describe('One sentence, same content in both languages'),
+        reason_tr: z.string().describe('Why they belong together, one sentence in Turkish'),
+        reason_en: z.string().describe('The same content in English'),
       }),
     )
     .describe('Empty when the problems are unrelated'),
 });
-export type Group = z.infer<typeof Groups>['groups'][number];
+export type Group = { root: string; affected: string[]; reason: { tr: string; en: string } };
 
 const SYSTEM = `You receive open problems from containers on one Docker host. Each was found by a separate analyst who saw only one container. Find problems that are only a consequence of another problem in the list, so the operator fixes one cause instead of several symptoms.
 
@@ -54,5 +55,6 @@ export async function correlate(incidents: Incident[], model: string): Promise<{
     maxTurns: 4,
     maxBudgetUsd: 0.25,
   });
-  return { groups: validGroups(output.groups, incidents.map((i) => i.container)), trace };
+  const groups = output.groups.map((g) => ({ root: g.root, affected: g.affected, reason: { tr: g.reason_tr, en: g.reason_en } }));
+  return { groups: validGroups(groups, incidents.map((i) => i.container)), trace };
 }

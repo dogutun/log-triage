@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { z } from 'zod';
+import { repairAnswer } from '../src/agent.ts';
 import { isQuoted } from '../src/evidence.ts';
 import type { ContainerDetail } from '../src/docker.ts';
 import { keepProven, restartObjection, safeCompose, type Finding } from '../src/triage.ts';
@@ -76,4 +78,12 @@ test('restart gerekçesi Docker\'ın bildiğiyle çelişemez', () => {
   assert.equal(restartObjection(down(600), 'cause_elsewhere', false), null);
   assert.equal(restartObjection(down(600), 'fixed', true), null);
   assert.equal(restartObjection({ ...down(600), state: 'running', exitCode: 0 }, 'not_needed', false), null);
+});
+
+test('JSON metni olarak gelen liste onarılır, uymayan yanıta dokunulmaz', () => {
+  const schema = z.object({ findings: z.array(z.object({ id: z.number() })), restart: z.string() });
+  assert.deepEqual(repairAnswer(schema, { findings: '[{"id":1}]', restart: 'fixed' }), { findings: [{ id: 1 }], restart: 'fixed' });
+  for (const bad of [{ findings: '[{"id":"x"}]', restart: 'fixed' }, { findings: '[{', restart: 'fixed' }, null]) {
+    assert.equal(repairAnswer(schema, bad), bad);
+  }
 });

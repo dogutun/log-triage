@@ -124,7 +124,7 @@ function routes(model: string): Route[] {
       /^\/api\/incidents\/(\d+)\/noise$/,
       async ([id]) => {
         const i = incident(id!);
-        addNote(i.container, i.findings);
+        addNote(i.container, i.findings, i.id);
         updateIncident(i.id, { active: false, closed_at: Date.now() });
       },
     ],

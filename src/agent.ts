@@ -49,6 +49,21 @@ const clip = (value: unknown) => {
   return text.length > 2000 ? `${text.slice(0, 2000)}…` : text;
 };
 
+// Model ara sıra bir listeyi JSON metni olarak yollar. Çözülmüş hali şemaya uyuyorsa onu, değilse girdiyi döndürür.
+export function repairAnswer(schema: z.ZodType, input: unknown): unknown {
+  if (schema.safeParse(input).success || typeof input !== 'object' || input === null) return input;
+  const parsed = Object.fromEntries(
+    Object.entries(input).map(([key, value]) => {
+      try {
+        return [key, typeof value === 'string' ? JSON.parse(value) : value];
+      } catch {
+        return [key, value];
+      }
+    }),
+  );
+  return schema.safeParse(parsed).success ? parsed : input;
+}
+
 // Agent yalnız bizim MCP tool'larımızı görür: yerleşik tool yok, kullanıcının Claude ayarları,
 // plugin'leri ve diğer MCP sunucuları yüklenmez.
 export async function runAgent<T extends z.ZodType>(
@@ -56,6 +71,7 @@ export async function runAgent<T extends z.ZodType>(
 ): Promise<{ output: z.infer<T>; trace: Trace }> {
   const steps: Step[] = [];
   const calls = new Map<string, Extract<Step, { kind: 'tool' }>>();
+  let accepted: unknown; // hook'un onardığı yanıtı SDK sonuca koymaz, kabul edilen son yanıt buradan okunur
   const mcpEnv = Object.fromEntries(MCP_ENV.flatMap((key) => (process.env[key] ? [[key, process.env[key]]] : [])));
 
   const session = query({
@@ -88,11 +104,16 @@ export async function runAgent<T extends z.ZodType>(
               async (input) => {
                 if (input.hook_event_name !== 'PreToolUse') return {};
                 const tool = input.tool_name.replace(PREFIX, '');
-                const denied = await run.guard?.(tool, input.tool_input);
-                const step = { kind: 'tool' as const, tool, input: input.tool_input, denied };
+                const given = tool === ANSWER ? repairAnswer(run.schema, input.tool_input) : input.tool_input;
+                const denied = await run.guard?.(tool, given);
+                const step = { kind: 'tool' as const, tool, input: given, denied };
                 if (tool !== ANSWER || denied) steps.push(step);
                 calls.set(input.tool_use_id, step);
-                if (!denied) return {};
+                if (!denied) {
+                  if (given === input.tool_input) return {};
+                  const updatedInput = given as Record<string, unknown>;
+                  return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', updatedInput } };
+                }
                 return {
                   hookSpecificOutput: {
                     hookEventName: 'PreToolUse',
@@ -111,6 +132,7 @@ export async function runAgent<T extends z.ZodType>(
                 if (input.hook_event_name !== 'PostToolUse') return {};
                 const step = calls.get(input.tool_use_id);
                 if (step) Object.assign(step, { output: clip(input.tool_response), ms: input.duration_ms });
+                if (step?.tool === ANSWER) accepted = step.input;
                 return {};
               },
             ],
@@ -123,6 +145,8 @@ export async function runAgent<T extends z.ZodType>(
                 if (input.hook_event_name !== 'PostToolUseFailure') return {};
                 const step = calls.get(input.tool_use_id);
                 if (step) Object.assign(step, { error: clip(input.error), ms: input.duration_ms });
+                // Şemaya uymayan yanıt da trace'te görünsün
+                if (step?.tool === ANSWER && !steps.includes(step)) steps.push(step);
                 return {};
               },
             ],
@@ -145,7 +169,7 @@ export async function runAgent<T extends z.ZodType>(
     if (message.is_error) throw new Error(`Agent hatası: ${message.result}`);
     const { usage } = message;
     return {
-      output: run.schema.parse(message.structured_output),
+      output: run.schema.parse(message.structured_output ?? accepted),
       trace: {
         model: run.model,
         steps,

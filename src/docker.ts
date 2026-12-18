@@ -198,7 +198,7 @@ export function listenStops(since: Date, onStop: (name: string, at: number) => v
       lines.on('line', (line) => {
         if (!line.trim()) return;
         const event = JSON.parse(line) as { timeNano: number; Action: string; Actor: { Attributes: { name: string } } };
-        if (event.Action === 'stop') onStop(event.Actor.Attributes.name, Math.floor(event.timeNano / 1e6));
+        if (event.Action === 'stop') onStop(event.Actor.Attributes.name, Math.round(event.timeNano / 1e6));
       });
       lines.on('close', resolve);
       res.on('error', reject);

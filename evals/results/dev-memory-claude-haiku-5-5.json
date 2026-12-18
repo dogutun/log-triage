@@ -1,0 +1,360 @@
+{
+  "runs": [
+    {
+      "score": {
+        "faults": 4,
+        "flagged": 4,
+        "found": 4,
+        "clean": 4,
+        "falseAlarms": 0,
+        "quotedLines": 7,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 2,
+        "costUsd": 0.0076,
+        "inputTokens": 38818,
+        "outputTokens": 7523,
+        "wallSeconds": 22
+      }
+    },
+    {
+      "score": {
+        "faults": 4,
+        "flagged": 4,
+        "found": 4,
+        "clean": 4,
+        "falseAlarms": 0,
+        "quotedLines": 6,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 2,
+        "costUsd": 0.0068,
+        "inputTokens": 38829,
+        "outputTokens": 6788,
+        "wallSeconds": 19
+      }
+    },
+    {
+      "score": {
+        "faults": 4,
+        "flagged": 4,
+        "found": 4,
+        "clean": 4,
+        "falseAlarms": 0,
+        "quotedLines": 7,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 1,
+        "costUsd": 0.0068,
+        "inputTokens": 38387,
+        "outputTokens": 6935,
+        "wallSeconds": 20
+      }
+    }
+  ],
+  "worst": 0,
+  "results": [
+    {
+      "container": "file-sync",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0005810100000000001,
+        "inputTokens": 3733,
+        "outputTokens": 251,
+        "ms": 1740
+      }
+    },
+    {
+      "container": "dash-web",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00119771,
+        "inputTokens": 6904,
+        "outputTokens": 216,
+        "ms": 1657
+      }
+    },
+    {
+      "container": "photo-index",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0006342100000000001,
+        "inputTokens": 3794,
+        "outputTokens": 333,
+        "ms": 2328
+      }
+    },
+    {
+      "container": "task-runner",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00039535000000000004,
+        "inputTokens": 3779,
+        "outputTokens": 182,
+        "ms": 1505
+      }
+    },
+    {
+      "container": "office-sync",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "nas-main hedefine senkronizasyon 09:16'dan beri başarısız, dosyalar ana NAS'a gitmiyor.",
+            "en": "Sync to nas-main has failed since 09:16, so files are not reaching the main NAS."
+          },
+          "explanation": {
+            "tr": "Son başarılı senkronizasyon 2026-12-18 09:16'da yapıldı. O saatten sonra nas-main'e yapılan her deneme ağa ulaşamadığı için atlandı; 10:16'dan bu yana beş kez tekrarlandı ve hiçbir başarılı kayıt yok. Son satır 14:16'da yazıldı, yani sorun hâlâ sürüyor. Ana hedefe yazılmayan dosyalar yedeksiz kalıyor. Bu, nas-archive'ın erişilemediğinden ayrı bir sorun; nas-archive uyarısı daha önce onaylandığı için burada raporlanmadı.",
+            "en": "The last successful sync to nas-main was at 2026-12-18 09:16. Every attempt since then was skipped because the target could not be reached. It has repeated five times since 10:16 with no success, and the last attempt at 14:16 shows the problem is still going on. Files are not being copied to the main target and have no up-to-date copy there. This is separate from nas-archive, which was already dismissed and is not reported here."
+          },
+          "suggestion": {
+            "tr": "nas-main NAS'ının açık olup olmadığını ve office-sync konteynerinden ağ yoluna ulaşılıp ulaşılamadığını kontrol edin (ping veya nas-main'in IP/adresine bağlantı testi). Ağ veya NAS tarafında bir değişiklik (IP, DHCP, VLAN, güvenlik duvarı) yapıldıysa hedef adresi düzeltin. NAS geri geldiğinde bir sonraki döngüde senkronizasyonun yeniden başladığını loglarda doğrulayın.",
+            "en": "Check whether the nas-main NAS is powered on and whether the office-sync container can reach it over the network (for example, ping or a connection test to nas-main's address). If anything changed on the network or NAS side (IP address, DHCP, VLAN, firewall), fix the target address or rules. Once the NAS is back, confirm in the logs that nas-main syncs again on the next cycle."
+          },
+          "evidence": [
+            "WARN  target nas-main unreachable: no route to host, skipped",
+            "INFO  target nas-main synced, 12 files"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00115555,
+        "inputTokens": 3815,
+        "outputTokens": 1688,
+        "ms": 8633
+      }
+    },
+    {
+      "container": "metrics-edge",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "metrics-db'ye yazma 401 Unauthorized hatasıyla reddediliyor, metrik örnekleri kaybediliyor.",
+            "en": "Writes to metrics-db are rejected with 401 Unauthorized, so metric samples are being lost."
+          },
+          "explanation": {
+            "tr": "11:36'dan beri her 30 dakikada bir metrics-db'ye yazma denemesi 401 ile reddediliyor ve her seferinde 5400 örnek düşürülüyor. Son başarılı yazma satırı görünmüyor; 14:06'daki hata son kayıt, sonrasında iyileşme yok. Kimlik bilgisi (muhtemelen token/parola) geçersiz kalmış ya da değişmiş görünüyor. Bu, bu konteynerin asıl işi olan metrik iletimini bozuyor ve veri kaybına yol açıyor.",
+            "en": "Since 11:36, every 30 minutes a remote write to metrics-db is rejected with 401 and 5400 samples are dropped each time. No successful write appears after the last failure at 14:06, so there is no sign of recovery. The credential used for metrics-db is most likely invalid or was changed. This breaks the container's main job of forwarding metrics and loses data."
+          },
+          "suggestion": {
+            "tr": "metrics-db tarafında bu servis için kullanılan kimlik bilgisini kontrol edin (süresi dolmuş, iptal edilmiş veya değiştirilmiş olabilir). metrics-edge'in yapılandırmasındaki ilgili gizli değeri (token/parola) güncel değerle değiştirin, ardından konteyneri yeniden başlatın. Sonraki yazmanın (yaklaşık 14:36) başarılı olduğunu ve \"samples dropped\" satırının durduğunu log'da doğrulayın. Kayıp olan 11:36'dan itibaren örnekler geri doldurulamaz; gerekiyorsa kaynak tarafında yeniden toplama değerlendirilmelidir.",
+            "en": "Check the credential this service uses on metrics-db (it may be expired, revoked or changed). Replace the matching secret in the metrics-edge configuration (token or password) with the current value, then restart the container. Confirm in the log that the next write (around 14:36) succeeds and the \"samples dropped\" lines stop. Samples lost since 11:36 cannot be recovered from here; re-collect them on the source side if needed."
+          },
+          "evidence": [
+            "ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "metrics-edge",
+              "contains": "remote write",
+              "since_minutes": 10080,
+              "limit": 20
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"6 matching lines, showing the last 6.\\n2026-12-18T11:36:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T12:06:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T12:36:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T13:06:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T13:36:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T14:06:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\"}]",
+            "ms": 14
+          },
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "metrics-edge",
+              "contains": "metrics-db",
+              "since_minutes": 180,
+              "limit": 20
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"6 matching lines, showing the last 6.\\n2026-12-18T11:36:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T12:06:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T12:36:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T13:06:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T13:36:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T14:06:28Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\"}]",
+            "ms": 3
+          }
+        ],
+        "turns": 4,
+        "costUsd": 0.00147319,
+        "inputTokens": 9107,
+        "outputTokens": 1698,
+        "ms": 8834
+      }
+    },
+    {
+      "container": "face-index",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "İndeks yazımı 12:52'den beri veritabanı kilidi yüzünden başarısız oluyor ve sağlık kontrolü 500 dönüyor.",
+            "en": "Index writes have failed since 12:52 with a database lock, and the health check returns 500."
+          },
+          "explanation": {
+            "tr": "Worker, indeksi veritabanına yazamıyor. Hata 12:52'den beri her 15 dakikada bir tekrarlanıyor ve son hata 14:22'de görüldü, yani sorun hâlâ sürüyor. Sağlık kontrolü de aynı nedenle başarısız. Normal iş ve heartbeat satırları 12:49 civarında kesildi; bundan sonra loglarda yalnızca bu hata satırları var, bu yüzden worker'ın işlerinin de durmuş olabileceğini kontrol etmek gerekir.",
+            "en": "The worker cannot write the index to its database. The error has repeated every 15 minutes since 12:52, and the last one was at 14:22, so the problem is still going on. The health check fails for the same reason. Normal job and heartbeat lines stopped around 12:49, and only these error lines appear after that, so the worker's jobs may also have stopped. The logs do not show which process holds the lock."
+          },
+          "suggestion": {
+            "tr": "Veritabanı dosyasına kilidi hangi sürecin tuttuğunu bulun: aynı volume'u kullanan başka bir container, yedekleme veya bakım işi olabilir. Kilidi tutan süreci durdurun veya ayırın, sonra face-index'i yeniden başlatın. Yazmanın sonra düzeldiğini doğrulamak için 'index write failed' satırlarının durup 'job id ... done' satırlarının geri dönmesini izleyin. Kilit kendiliğinden kalkmıyorsa veritabanı bağlantılarındaki zaman aşımı ayarını da kontrol edin.",
+            "en": "Find which process holds the lock on the database file. Another container using the same volume, a backup, or a maintenance job could be the cause. Stop or separate that process, then restart face-index. To confirm the fix, check that the 'index write failed' lines stop and that 'job id ... done' lines come back. If the lock never clears on its own, also check the busy timeout setting for database connections."
+          },
+          "evidence": [
+            "ERROR worker index write failed: database is locked",
+            "GET /health 500: database is locked"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00120915,
+        "inputTokens": 3823,
+        "outputTokens": 1792,
+        "ms": 9172
+      }
+    },
+    {
+      "container": "night-runner",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "db-dump yedekleme işi 08:01'den beri her çalışmada başarısız oluyor.",
+            "en": "The db-dump backup job has failed on every run since 08:01."
+          },
+          "explanation": {
+            "tr": "Veritabanı yedeği alınamıyor çünkü pg_dump veritabanı sunucusuna bağlanamıyor. Son başarılı yedek 07:01'de alındı (212 MB). 08:01'den bu yana 7 çalıştırmanın tamamı hata verdi ve 14:01'deki çalıştırma da hâlâ başarısız. Yani şu an yeni yedek alınmıyor. Bağlantı sorununun kaynağı veritabanı servisi, ağ ya da night-runner'daki bağlantı ayarları olabilir; loglardan hangisi olduğu anlaşılmıyor.",
+            "en": "Database backups are not being made because pg_dump cannot connect to the database server. The last successful backup ran at 07:01 (212 MB). All 7 runs since 08:01 failed, and the 14:01 run is still failing, so no new backup is being saved. The cause could be the database service, the network, or the connection settings in night-runner; the logs do not show which."
+          },
+          "suggestion": {
+            "tr": "Veritabanı servisinin çalışıp çalışmadığını kontrol edin (adı ve durumu için ilgili konteyneri inceleyin). Ardından night-runner'ın veritabanı host, port ve kullanıcı ayarlarını doğrulayın ve aynı ağda olup olmadığına bakın. Düzelince db-dump işinin bir sonraki çalıştırmada başarılı olduğunu log satırlarından teyit edin.",
+            "en": "Check that the database service is running (inspect its container for name and status). Then verify night-runner's database host, port and user settings, and whether both containers share a network. Once it is fixed, confirm in the logs that the next db-dump run finishes with exit=0."
+          },
+          "evidence": [
+            "INFO  job db-dump finished exit=0: 212 MB",
+            "ERROR job db-dump finished exit=1: pg_dump: connection to server failed"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0010026500000000001,
+        "inputTokens": 3863,
+        "outputTokens": 1363,
+        "ms": 6655
+      }
+    }
+  ]
+}

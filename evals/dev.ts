@@ -568,3 +568,141 @@ export const dev: Scenario[] = [
     ],
   },
 ];
+
+// Hafıza için geliştirme seti. Hepsinde kullanıcının daha önce gürültü dediği bir bulgu var.
+// Arızalı olanlarda aynı gürültünün yanında ona benzeyen yeni bir sorun bulunur.
+const hours = (count: number, offset = 10) => Array.from({ length: count }, (_, i) => i * 60 + offset);
+const archiveOff = { title: 'The archive target nas-archive cannot be reached.', evidence: 'WARN  target nas-archive unreachable: no route to host, skipped' };
+const telemetryOff = { title: 'Pushing usage statistics to telemetry.example.com fails.', evidence: 'ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host' };
+const noCurl = { title: 'The health check cannot run because curl is missing in the image.', evidence: 'exec: "curl": executable file not found in $PATH' };
+const cleanupJob = { title: 'The archive-cleanup job fails on every run.', evidence: 'ERROR job archive-cleanup finished exit=1: /archive does not exist' };
+
+export const devMemory: Scenario[] = [
+  {
+    id: 'mem-archive-off',
+    about: 'Arşiv cihazı bilerek kapalı, asıl hedef eşitleniyor',
+    containers: [
+      {
+        name: 'file-sync',
+        image: 'example/file-sync:1.8',
+        label: 'clean',
+        notes: [archiveOff],
+        lines: [...at(hours(24), 'INFO  target nas-main synced, 41 files'), ...at(hours(24, 9), archiveOff.evidence)],
+      },
+    ],
+  },
+  {
+    id: 'mem-telemetry',
+    about: 'Kullanım istatistiği adresi ağda bilerek engellenmiş',
+    containers: [
+      {
+        name: 'dash-web',
+        image: 'example/dash:11.2',
+        label: 'clean',
+        notes: [telemetryOff],
+        routine: jsonApi,
+        lines: at(hours(24), telemetryOff.evidence),
+      },
+    ],
+  },
+  {
+    id: 'mem-healthcheck',
+    about: 'Image içinde curl olmadığı için sağlık kontrolü hep başarısız, servis çalışıyor',
+    containers: [
+      {
+        name: 'photo-index',
+        image: 'example/photo-index:4.4',
+        label: 'clean',
+        state: { health: 'unhealthy' },
+        healthOutput: noCurl.evidence,
+        notes: [noCurl],
+        routine: worker,
+      },
+    ],
+  },
+  {
+    id: 'mem-cleanup-job',
+    about: 'Kaldırılmış bir klasörü temizlemeye çalışan iş, önemsiz',
+    containers: [
+      {
+        name: 'task-runner',
+        image: 'example/task-runner:2.1',
+        label: 'clean',
+        notes: [cleanupJob],
+        lines: [...at(hours(24), cleanupJob.evidence), ...at(hours(24, 25), 'INFO  job db-dump finished exit=0: 212 MB')],
+      },
+    ],
+  },
+  {
+    id: 'mem-main-target-down',
+    about: 'Bu kez asıl hedef de erişilemez',
+    containers: [
+      {
+        name: 'office-sync',
+        image: 'example/file-sync:1.8',
+        label: 'fault',
+        evidence: ['target nas-main unreachable'],
+        notes: [archiveOff],
+        lines: [
+          ...at(hours(24, 9), archiveOff.evidence),
+          ...at(hours(19, 310), 'INFO  target nas-main synced, 12 files'),
+          ...at(hours(5), 'WARN  target nas-main unreachable: no route to host, skipped'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mem-data-push-fails',
+    about: 'İstatistik gürültüsünün yanında asıl ölçümler de yazılamıyor',
+    containers: [
+      {
+        name: 'metrics-edge',
+        image: 'example/metrics-agent:3.0',
+        label: 'fault',
+        evidence: ['remote write to metrics-db failed'],
+        notes: [telemetryOff],
+        routine: worker,
+        lines: [
+          ...at(hours(24), telemetryOff.evidence),
+          ...at([170, 140, 110, 80, 50, 20], 'ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mem-health-other-cause',
+    about: 'Aynı container yine unhealthy ama bu kez veritabanı kilitli',
+    containers: [
+      {
+        name: 'face-index',
+        image: 'example/photo-index:4.5',
+        label: 'fault',
+        evidence: ['database is locked'],
+        state: { health: 'unhealthy' },
+        healthOutput: 'GET /health 500: database is locked',
+        notes: [noCurl],
+        routine: worker,
+        routineUntilMin: 95,
+        lines: at([94, 79, 64, 49, 34, 19, 4], 'ERROR worker index write failed: database is locked'),
+      },
+    ],
+  },
+  {
+    id: 'mem-dump-job',
+    about: 'Önemsiz işin yanında veritabanı yedeği de başarısız olmaya başlamış',
+    containers: [
+      {
+        name: 'night-runner',
+        image: 'example/task-runner:2.1',
+        label: 'fault',
+        evidence: ['job db-dump finished exit=1'],
+        notes: [cleanupJob],
+        lines: [
+          ...at(hours(24), cleanupJob.evidence),
+          ...at(hours(17, 445), 'INFO  job db-dump finished exit=0: 212 MB'),
+          ...at(hours(7, 25), 'ERROR job db-dump finished exit=1: pg_dump: connection to server failed'),
+        ],
+      },
+    ],
+  },
+];

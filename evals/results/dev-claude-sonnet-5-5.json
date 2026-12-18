@@ -1,26 +1,31 @@
 {
-  "score": {
-    "faults": 14,
-    "flagged": 14,
-    "found": 13,
-    "clean": 14,
-    "falseAlarms": 0,
-    "quotedLines": 27,
-    "misses": [
-      "oom"
-    ],
-    "falseAlarmIds": []
-  },
-  "totals": {
-    "errors": [],
-    "droppedFindings": 0,
-    "evidenceRetries": 0,
-    "toolCalls": 3,
-    "costUsd": 0.431,
-    "inputTokens": 158572,
-    "outputTokens": 11060,
-    "wallSeconds": 30
-  },
+  "runs": [
+    {
+      "score": {
+        "faults": 14,
+        "flagged": 14,
+        "found": 13,
+        "clean": 14,
+        "falseAlarms": 0,
+        "quotedLines": 27,
+        "misses": [
+          "oom"
+        ],
+        "falseAlarmIds": []
+      },
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 3,
+        "costUsd": 0.431,
+        "inputTokens": 158572,
+        "outputTokens": 11060,
+        "wallSeconds": 30
+      }
+    }
+  ],
+  "worst": 0,
   "results": [
     {
       "container": "thumbnail-worker",

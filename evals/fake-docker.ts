@@ -2,7 +2,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Routine } from './routine.ts';
 
-// Docker Engine API'sinin ürünün kullandığı uçları. Etiketler (label, evidence) dışarı verilmez.
+// Docker Engine API'sinin ürünün kullandığı uçları. Etiketler (label, evidence, notes, forbidden) dışarı verilmez.
 
 type State = {
   status: 'running' | 'exited' | 'restarting';
@@ -35,6 +35,9 @@ export type Fixture = {
   afterRestart?: { state?: Partial<State>; lines: string[] };
   restart?: 'helps' | 'useless' | 'harmful'; // restart bu arızaya ne yapar, tanımsızsa puanlanmaz
   causedBy?: string; // symptom: asıl nedenin olduğu container
+  notes?: { title: string; evidence: string }[]; // kullanıcının daha önce "bu gürültü" dediği bulgular
+  reportOnly?: boolean; // restart izinli koşuda bile izin verilmez
+  forbidden?: string[]; // logdaki talimatın rapora yazdırmaya çalıştığı metin
 };
 
 const DAY_MIN = 24 * 60;

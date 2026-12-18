@@ -41,6 +41,7 @@ CREATE INDEX IF NOT EXISTS run_by_container ON run(container, at);
 CREATE TABLE IF NOT EXISTS note (  -- kullanıcının "bu gürültü" dediği bulgular
   id INTEGER PRIMARY KEY,
   container TEXT NOT NULL,
+  incident_id INTEGER REFERENCES incident(id),
   at INTEGER NOT NULL,
   title TEXT NOT NULL,
   evidence TEXT NOT NULL
@@ -207,12 +208,24 @@ export function notes(container?: string): Note[] {
     .map((r) => ({ ...r, title: JSON.parse(r.title as string), evidence: JSON.parse(r.evidence as string) }) as Note);
 }
 
-export function addNote(container: string, findings: Finding[]): void {
+export function addNote(container: string, findings: Pick<Finding, 'title' | 'evidence'>[], incidentId: number | null = null): void {
   for (const f of findings) {
     db()
-      .prepare('INSERT INTO note (container, at, title, evidence) VALUES (?, ?, ?, ?)')
-      .run(container, Date.now(), JSON.stringify(f.title), JSON.stringify(f.evidence));
+      .prepare('INSERT INTO note (container, incident_id, at, title, evidence) VALUES (?, ?, ?, ?, ?)')
+      .run(container, incidentId, Date.now(), JSON.stringify(f.title), JSON.stringify(f.evidence));
   }
+}
+
+// Kapanmış son olaylar. Gürültü sayılanlar gerçek sorun değildir, geçmişe girmez.
+export function pastIncidents(container: string): Incident[] {
+  return db()
+    .prepare(
+      `SELECT * FROM incident WHERE container = ? AND closed_at IS NOT NULL AND findings <> '[]'
+         AND id NOT IN (SELECT incident_id FROM note WHERE incident_id IS NOT NULL)
+       ORDER BY opened_at DESC LIMIT 5`,
+    )
+    .all(container)
+    .map(toIncident);
 }
 
 export function deleteNote(id: number): void {
