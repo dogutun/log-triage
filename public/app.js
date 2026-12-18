@@ -63,6 +63,7 @@ const TEXT = {
     stepsHint: 'Son 10 inceleme, en yenisi üstte.',
     noRuns: 'Bu container henüz incelenmedi.',
     noTools: 'Agent log özetini yeterli buldu, ek sorgu yapmadı.',
+    given: 'Agent\'a verilen metin',
     denied: 'Hook geri çevirdi',
     answer: 'Yanıt',
     input: 'Girdi',
@@ -164,6 +165,7 @@ const TEXT = {
     stepsHint: 'Last 10 inspections, newest first.',
     noRuns: 'This container has not been inspected yet.',
     noTools: 'The log summary was enough, the agent made no further queries.',
+    given: 'What the agent was given',
     denied: 'Sent back by a hook',
     answer: 'Answer',
     input: 'Input',
@@ -488,20 +490,23 @@ function toolOutput(raw) {
 }
 
 function stepList(trace) {
-  if (!trace.steps.length) return h('p', { class: 'hint' }, t().noTools);
+  const isAnswer = (s) => s.tool === 'StructuredOutput';
+  // Yarıda kalan incelemede "özet yeterliydi" denemez: kabul edilmiş yanıt olmalı. Eski kayıtlarda o adım yok.
+  const enough = !trace.steps.some((s) => s.kind === 'tool' && !isAnswer(s)) && (!trace.prompt || trace.steps.some((s) => isAnswer(s) && s.output));
   return h(
     'ol',
     { class: 'steps' },
+    trace.prompt && h('li', {}, h('details', {}, h('summary', {}, t().given), h('pre', {}, trace.prompt))),
+    enough && h('li', {}, h('p', { class: 'hint' }, t().noTools)),
     trace.steps.map((s) => {
       if (s.kind === 'text') return h('li', {}, h('p', {}, s.text));
       const { container: _, ...input } = s.input ?? {};
-      const isAnswer = s.tool === 'StructuredOutput';
-      const args = isAnswer ? '' : Object.entries(input).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join('  ');
-      const output = s.error ?? s.output;
+      const args = isAnswer(s) ? '' : Object.entries(input).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join('  ');
+      const output = s.error ?? (isAnswer(s) ? JSON.stringify(s.input, null, 2) : s.output);
       return h(
         'li',
         { class: s.denied || s.error ? 'denied' : undefined },
-        h('p', {}, h('strong', { class: 'mono' }, isAnswer ? t().answer : s.tool), args && h('span', { class: 'mono hint' }, `  ${args}`)),
+        h('p', {}, h('strong', { class: 'mono' }, isAnswer(s) ? t().answer : s.tool), args && h('span', { class: 'mono hint' }, `  ${args}`)),
         s.denied && h('div', {}, status('critical', t().denied), h('pre', {}, s.denied)),
         output && h('details', {}, h('summary', {}, s.error ? t().error : t().output), h('pre', {}, toolOutput(output))),
       );

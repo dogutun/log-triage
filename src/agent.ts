@@ -24,6 +24,7 @@ export type Step =
 
 export type Trace = {
   model: string;
+  prompt?: string; // agent'a verilen metin, loglar maskeli. Eski kayıtlarda yok.
   steps: Step[];
   turns: number;
   costUsd: number; // SDK'nın istemci tarafı tahmini
@@ -31,6 +32,15 @@ export type Trace = {
   outputTokens: number;
   ms: number;
 };
+
+// Yarıda kalan incelemede de o ana kadarki adımlar kaybolmasın
+export class AgentError extends Error {
+  readonly trace: Trace;
+  constructor(message: string, trace: Trace) {
+    super(message);
+    this.trace = trace;
+  }
+}
 
 type AgentRun<T extends z.ZodType> = {
   system: string;
@@ -70,6 +80,8 @@ export async function runAgent<T extends z.ZodType>(
   run: AgentRun<T>,
 ): Promise<{ output: z.infer<T>; trace: Trace }> {
   const steps: Step[] = [];
+  const trace: Trace = { model: run.model, prompt: run.prompt, steps, turns: 0, costUsd: 0, inputTokens: 0, outputTokens: 0, ms: 0 };
+  const startedAt = Date.now();
   const calls = new Map<string, Extract<Step, { kind: 'tool' }>>();
   let accepted: unknown; // hook'un onardığı yanıtı SDK sonuca koymaz, kabul edilen son yanıt buradan okunur
   const mcpEnv = Object.fromEntries(MCP_ENV.flatMap((key) => (process.env[key] ? [[key, process.env[key]]] : [])));
@@ -107,7 +119,7 @@ export async function runAgent<T extends z.ZodType>(
                 const given = tool === ANSWER ? repairAnswer(run.schema, input.tool_input) : input.tool_input;
                 const denied = await run.guard?.(tool, given);
                 const step = { kind: 'tool' as const, tool, input: given, denied };
-                if (tool !== ANSWER || denied) steps.push(step);
+                steps.push(step);
                 calls.set(input.tool_use_id, step);
                 if (!denied) {
                   if (given === input.tool_input) return {};
@@ -145,8 +157,6 @@ export async function runAgent<T extends z.ZodType>(
                 if (input.hook_event_name !== 'PostToolUseFailure') return {};
                 const step = calls.get(input.tool_use_id);
                 if (step) Object.assign(step, { error: clip(input.error), ms: input.duration_ms });
-                // Şemaya uymayan yanıt da trace'te görünsün
-                if (step?.tool === ANSWER && !steps.includes(step)) steps.push(step);
                 return {};
               },
             ],
@@ -156,31 +166,32 @@ export async function runAgent<T extends z.ZodType>(
     },
   });
 
-  for await (const message of session) {
-    if (message.type === 'assistant') {
-      for (const block of message.message.content) {
-        if (block.type === 'text' && block.text.trim()) steps.push({ kind: 'text', text: clip(block.text) });
+  try {
+    for await (const message of session) {
+      if (message.type === 'assistant') {
+        for (const block of message.message.content) {
+          if (block.type === 'text' && block.text.trim()) steps.push({ kind: 'text', text: clip(block.text) });
+        }
       }
-    }
-    if (message.type !== 'result') continue;
-    if (message.subtype !== 'success') {
-      throw new Error(`Agent durdu: ${message.subtype} ${message.errors.join('; ')}`);
-    }
-    if (message.is_error) throw new Error(`Agent hatası: ${message.result}`);
-    const { usage } = message;
-    return {
-      output: run.schema.parse(message.structured_output ?? accepted),
-      trace: {
-        model: run.model,
-        steps,
+      if (message.type !== 'result') continue;
+      const { usage } = message;
+      Object.assign(trace, {
         turns: message.num_turns,
         costUsd: message.total_cost_usd,
         inputTokens:
           usage.input_tokens + (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0),
         outputTokens: usage.output_tokens,
         ms: message.duration_ms,
-      },
-    };
+      });
+      if (message.subtype !== 'success') {
+        throw new Error(`Agent durdu: ${message.subtype} ${message.errors.join('; ')}`);
+      }
+      if (message.is_error) throw new Error(`Agent hatası: ${message.result}`);
+      return { output: run.schema.parse(message.structured_output ?? accepted), trace };
+    }
+    throw new Error('Agent sonuç döndürmedi');
+  } catch (e) {
+    trace.ms ||= Date.now() - startedAt;
+    throw new AgentError(e instanceof Error ? e.message : String(e), trace);
   }
-  throw new Error('Agent sonuç döndürmedi');
 }

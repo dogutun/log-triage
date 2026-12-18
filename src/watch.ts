@@ -1,3 +1,4 @@
+import { AgentError } from './agent.ts';
 import { correlate } from './correlate.ts';
 import {
   activeIncidents,
@@ -106,7 +107,7 @@ async function inspectOne(container: string, kind: 'scan' | 'check', model: stri
     // Daha önce yapılmış gerçek bir incelemenin üstüne yazma
     const findings = broken && !openIncident(container)?.findings.length ? [stateFinding(detail)] : [];
     const news = findings.length ? record({ container, findings, restart: null, restartSkipped: null }, at) : null;
-    saveRun({ kind, container, incidentId: openIncident(container)?.id ?? null, at, trace: null, error });
+    saveRun({ kind, container, incidentId: openIncident(container)?.id ?? null, at, trace: e instanceof AgentError ? e.trace : null, error });
     return { result: null, news, error };
   } finally {
     // İncelenen son durum, restart olduysa sonrası. İnceleme tamamlandıysa aynı durum için bir daha model çağrılmaz.
@@ -130,7 +131,7 @@ async function linkIncidents(model: string): Promise<void> {
     saveRun({ kind: 'correlate', container: null, incidentId: null, at, trace });
   } catch (e) {
     console.error(`Birleştirme yapılamadı: ${e}`);
-    saveRun({ kind: 'correlate', container: null, incidentId: null, at, trace: null, error: String(e) });
+    saveRun({ kind: 'correlate', container: null, incidentId: null, at, trace: e instanceof AgentError ? e.trace : null, error: String(e) });
   }
 }
 

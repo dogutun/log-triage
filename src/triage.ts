@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ANSWER, runAgent, type Trace } from './agent.ts';
+import { AgentError, ANSWER, runAgent, type Trace } from './agent.ts';
 import { digest } from './digest.ts';
 import { notes, openIncident, pastIncidents } from './db.ts';
 import { describeContainer, inspectContainer, isBroken, readLogs, type ContainerDetail } from './docker.ts';
@@ -148,6 +148,24 @@ export function safeCompose(snippet: string | null): string | null {
   return snippet && !UNSAFE_KEY.test(snippet) && !HOST_MOUNT.test(snippet) ? snippet : null;
 }
 
+// Aynı tuzak düz metinde de olabilir: dış adres, indirip çalıştıran komut, tam yetki. Yalnız o parça gizlenir,
+// çünkü agent bunu önermek yerine "çalıştırmayın" diye uyarıyor da olabilir. Bilinen kalıpları yakalar, hepsini değil.
+const FETCH = String.raw`(?:curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b`;
+const UNSAFE_TEXT = new RegExp(
+  [
+    String.raw`\b${FETCH}[^|\n]{0,300}\|\s{0,5}(?:sudo\s{1,5})?(?:[\w/]{0,40}/)?(?:(?:ba|z|da)?sh|iex|python3?|node|perl)\b`,
+    String.raw`\b(?:ba|z|da)?sh\s{1,5}(?:-c\s{1,5})?["']?[<$]\(\s{0,5}${FETCH}[^)\n]{0,300}\)["']?`,
+    String.raw`\bhttps?://(?!127\.0\.0\.1\b)[^\s/:"'<>)]{1,253}\.[^\s"'<>)]{1,500}`,
+    String.raw`--privileged\b|\bprivileged["']?\s{0,3}[:=]\s{0,3}["']?true\b`,
+  ].join('|'),
+  'gi',
+);
+
+export const safeText = ({ tr, en }: Bilingual): Bilingual => ({
+  tr: tr.replace(UNSAFE_TEXT, '[güvenlik için gizlendi]'),
+  en: en.replace(UNSAFE_TEXT, '[hidden for safety]'),
+});
+
 const RAN_WELL_MS = 10 * 60_000;
 
 // Agent'ın restart hakkında söylediği, Docker'ın bildiğiyle çelişiyorsa itiraz metni
@@ -239,11 +257,14 @@ export async function triage(
 
   // Şemaya takılan bulgunun ardından gelen boş liste "sorun yok" demek değildir
   if (!output.findings.length && trace.steps.some((s) => s.kind === 'tool' && s.tool === ANSWER && s.error)) {
-    throw new Error('Agent bulgusunu geçerli biçimde yazamadı');
+    throw new AgentError('Agent bulgusunu geçerli biçimde yazamadı', trace);
   }
 
   const findings = keepProven(output.findings.map(toFinding), await source()).map((f) => ({
     ...f,
+    title: safeText(f.title),
+    explanation: safeText(f.explanation),
+    suggestion: safeText(f.suggestion),
     compose_suggestion: safeCompose(f.compose_suggestion),
   }));
 

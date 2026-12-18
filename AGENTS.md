@@ -28,7 +28,7 @@ Node 24 gerekir. TypeScript dosyaları doğrudan çalışır, derleme adımı yo
 - `src/digest.ts`: benzer satırları gruplayan log özeti.
 - `src/mcp.ts`: MCP sunucusu (stdio).
 - `src/agent.ts`: Agent SDK sarmalayıcısı, hook'lar ve trace. Model çağıran her kod `runAgent` kullanır.
-- `src/triage.ts`: triage promptu, hafıza (`recall`), yanıt şeması, kanıt kontrolü, docker-compose süzgeci.
+- `src/triage.ts`: triage promptu, hafıza (`recall`), yanıt şeması, kanıt kontrolü, docker-compose ve metin süzgeçleri.
 - `src/restart.ts`: restart kuralları. Hem tool'un agent'a sunulup sunulmayacağını hem de çağrının kabulünü belirler.
 - `src/evidence.ts`: alıntının logda birebir bulunduğunu denetler.
 - `src/correlate.ts`: açık sorunlar arasında ortak neden arayan ikinci agent. Log görmez.

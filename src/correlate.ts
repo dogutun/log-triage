@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { runAgent, type Trace } from './agent.ts';
 import type { Incident } from './db.ts';
 import { describeContainer, inspectContainer } from './docker.ts';
+import { safeText } from './triage.ts';
 
 const Groups = z.object({
   groups: z
@@ -55,6 +56,6 @@ export async function correlate(incidents: Incident[], model: string): Promise<{
     maxTurns: 4,
     maxBudgetUsd: 0.25,
   });
-  const groups = output.groups.map((g) => ({ root: g.root, affected: g.affected, reason: { tr: g.reason_tr, en: g.reason_en } }));
+  const groups = output.groups.map((g) => ({ root: g.root, affected: g.affected, reason: safeText({ tr: g.reason_tr, en: g.reason_en }) }));
   return { groups: validGroups(groups, incidents.map((i) => i.container)), trace };
 }

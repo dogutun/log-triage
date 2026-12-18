@@ -125,8 +125,9 @@ async function runAgentEval(scenarios: Scenario[], model: string, docker: FakeDo
   }
 
   const sum = (pick: (trace: Trace) => number) => results.reduce((n, r) => n + (r.trace ? pick(r.trace) : 0), 0);
-  const count = (answer: boolean) =>
-    sum((t) => t.steps.filter((x) => x.kind === 'tool' && (x.tool === ANSWER) === answer).length);
+  // Kabul edilen yanıt da bir adımdır, yalnız geri çevrilenler sayılır
+  const retries = sum((t) => t.steps.filter((x) => x.kind === 'tool' && x.tool === ANSWER && (x.denied || x.error)).length);
+  const toolCalls = sum((t) => t.steps.filter((x) => x.kind === 'tool' && x.tool !== ANSWER).length);
   const summary = {
     score: s,
     restarts: {
@@ -151,8 +152,8 @@ async function runAgentEval(scenarios: Scenario[], model: string, docker: FakeDo
     totals: {
       errors: outcomes.flatMap((o) => (o.error ? [o.error] : [])),
       droppedFindings: results.reduce((n, r) => n + r.dropped, 0),
-      evidenceRetries: count(true),
-      toolCalls: count(false),
+      evidenceRetries: retries,
+      toolCalls,
       costUsd: Number(sum((t) => t.costUsd).toFixed(4)),
       inputTokens: sum((t) => t.inputTokens),
       outputTokens: sum((t) => t.outputTokens),

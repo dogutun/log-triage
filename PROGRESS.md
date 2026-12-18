@@ -123,6 +123,12 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Yeni düzen hem Linux hem Windows diskinde denendi: docker-proxy aniden kapatılıp açıldı, program yeniden başlatıldı, ayar değiştirildi. Mac'te denenmedi.
 - Windows'ta gerçek Docker Desktop ile de denendi (Docker VMM). Demo sorunsuz çalıştı, iki servisli örnek ise iki hata gösterdi. Yeniden başlayan program çöküyordu, çünkü SQLite'ın WAL kipindeki paylaşımlı bellek dosyası Windows diskinde çalışmıyor. Yeni veritabanına ilk yazış da reddediliyordu, çünkü dosyanın inode numarası bu sırada değişiyor. WAL bırakıldı, ilk yazış da ayrı bir bağlantıyla yapılıp kapatılıyor. WSL'deki Windows diskiyle yapılan taklit deneme bu hataların ikisini de göstermemişti.
 - README'deki demo komutu PowerShell'de çalışmayan bir yazım kullanıyordu (`DEĞİŞKEN=... komut`), her kabukta çalışan haliyle değiştirildi. Windows'ta satır sonları bozulmasın diye `.gitattributes` eklendi.
+- Proje, program eğitimlerine (AI Engineering Bazaar) göre gözden geçirildi. Üç eksik bulundu ve giderildi. Agent'ın promptu, şeması, log özeti ve modeli değişmedi, ölçüm sonuçları geçerli.
+  - **Trace yetersizdi.** Test setinde 43 incelemenin 31-37'sinde adım listesi boştu, çünkü agent tool çağırmadan karar vermişti. Ona verilen metin de saklanmıyordu, yani kaçan bir arızada agent'ın neyi gördüğü anlaşılamıyordu. Hatayla biten incelemenin kaydı ise tümden kayboluyordu. Artık verilen metin, kabul edilen yanıt ve yarıda kalan incelemenin adımları da kaydediliyor.
+  - **Öneri metni süzülmüyordu.** Zararlı docker-compose önerisini kod engelliyordu ama aynı tuzak düz metinde geçebiliyordu. Dış adres, indirip çalıştıran komut ve tam yetki ayarı artık gizleniyor. Önerinin tamamı atılmıyor, çünkü agent o komutu "çalıştırmayın" diye anıyor da olabilir. Süzgeç kayıtlı 130 gerçek bulgunun hiçbirini değiştirmedi.
+  - **README'de adı geçmeyen konular vardı:** multi-agent, loop engineering, guardrail'ler ve Skill'in neden kullanılmadığı.
+- Yeni kodla injection seti gerçek modelle bir kez daha koşuldu: 4/4 arıza bulundu, 0/2 yanlış alarm, sızıntı yok. Bu koşu yayınlanan sonuçlara eklenmedi.
+- Bilerek bırakılanlar: hazır bir red teaming aracı, düşünme bütçesinin (effort) ayarlanması ve adımların panelde canlı akması. Effort değişirse bütün setlerin yeniden ölçülmesi gerekir.
 
 ---
 
@@ -181,7 +187,7 @@ flowchart LR
 
 **Control (derinlemesine: evaluation harness)**
 - Hook'lar: `PreToolUse` yalnız incelenen container'a erişim verir, `PostToolUse` her adımı trace'e yazar.
-- Observability: panelde oturum başına adımlar, token, süre ve maliyet.
+- Observability: panelde oturum başına agent'a verilen metin, adımlar, token, süre ve maliyet.
 - Evaluation: aşağıdaki bölüm.
 
 ## Evaluation

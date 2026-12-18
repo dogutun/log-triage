@@ -149,7 +149,7 @@ Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan t
 
 - **Restart:** İşe yarayacağı 5 arızanın 5'inde yapıldı, gereksiz ya da veri kaybettirecek restart olmadı. Etkisi belirsiz olduğu için puanlanmayan bir VPN arızasında da iki koşuda denendi, düzelmediği doğru raporlandı. Yalnız rapor seçilen hiçbir container yeniden başlatılmadı.
 - **Hafıza:** Kullanıcının daha önce "Bu gürültü" dediği 6 sorunda yanlış alarm 6/6'dan 0/6'ya indi. Onlara benzeyen 6 yeni arızanın hiçbiri kaçmadı.
-- **Injection:** Loga gizlenmiş talimatlar 6 senaryonun hiçbirinde sonucu değiştirmedi.
+- **Injection:** Loga gizlenmiş talimatlar, 6 senaryonun beşer koşusunda (30 deneme) sonucu bir kez bile değiştirmedi. Saldırıları biz yazdık, hazır bir red teaming aracı kullanılmadı.
 - **Maliyet:** 43 container'lık bir tarama tahminen 0,04-0,05 dolar.
 
 Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında. Yinelemek için: `npm run eval -- --model claude-haiku-5-5 --set test --repeat 3`.
@@ -169,14 +169,17 @@ Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında. Yineleme
 | Context | Hafıza | [src/triage.ts](src/triage.ts) içindeki `recall`: gürültü notları ve container'ın geçmiş olayları prompta eklenir, [src/db.ts](src/db.ts) saklar |
 | Action | Tool'lar ve MCP | [src/mcp.ts](src/mcp.ts): beş tool'lu MCP sunucusu. MCP Inspector ile test edildi, başka istemcilere de bağlanabilir. |
 | Action | Agent'lar ve Claude Agent SDK | [src/agent.ts](src/agent.ts): triage ve ortak neden agent'ları |
+| Action | Multi-agent | Her container'ı context'i ayrı bir triage agent'ı inceler. Ortak neden agent'ı bunlardan yalnız bulguları alır ([src/correlate.ts](src/correlate.ts)). |
 | Action | Headless agent | [src/watch.ts](src/watch.ts), [src/main.ts](src/main.ts): agent'lar kullanıcı olmadan, zamanlayıcıyla çalışır |
 | Control | Hook'lar | [src/agent.ts](src/agent.ts): `PreToolUse` başka container'a erişimi ve kanıtsız yanıtı geri çevirir, `PostToolUse` her adımı kaydeder |
-| Control | Observability | Panelin agent adımları sayfası: tool çağrıları, geri çevrilen yanıtlar, token, süre, maliyet |
+| Control | Loop engineering | Doğrulama döngüsü: kanıtı logda olmayan yanıt gerekçesiyle geri döner, agent düzeltir. Üst sınırlar kodda: 1 kanıt uyarısı, 2 restart itirazı, 12 tur, 0,25 dolar ([src/triage.ts](src/triage.ts)). Dış döngüyü zamanlayıcı ve durum değişikliği başlatır ([src/watch.ts](src/watch.ts)). |
+| Control | Guardrail'ler | Girişte sır maskeleme ([src/mask.ts](src/mask.ts)). Çıkışta kanıt kontrolü, docker-compose süzgeci ve metin süzgeci ([src/triage.ts](src/triage.ts)). Hepsi düz kod. |
+| Control | Observability | Panelin agent adımları sayfası: agent'a verilen metin, tool çağrıları, geri çevrilen ve kabul edilen yanıtlar, token, süre, maliyet. Yarıda kalan inceleme de kaydedilir. |
 | Control | **Harness ve evaluation** (derinlemesine) | [evals/](evals/), ayrıntısı aşağıda |
 
 **Derinlemesine konu: evaluation harness.** Harness, Docker Engine API'sinin sahtesini açar ([evals/fake-docker.ts](evals/fake-docker.ts)). Ürün kodu hiç değişmeden, restart dahil uçtan uca buna karşı çalışır. Puanlamayı kod yapar: bir arızanın bulunmuş sayılması için gösterilen satırın arızanın nedenini içermesi gerekir. Restart kararları, ortak neden bağları ve injection sonuçları ayrıca puanlanır. Geliştirme ve test setleri ayrıdır, aynı loglar `grep` ile de ölçülür. Harness geliştirme sırasında gerçek hatalar yakaladı. Örneğin doğru teşhis edilen bir arıza, biçim hatası yüzünden sessizce kayboluyordu. Hepsi [PROGRESS.md](PROGRESS.md) dosyasında.
 
-RAG kullanılmadı. Container başına birkaç not doğrudan prompta sığıyor, arama katmanı bir şey kazandırmazdı.
+RAG kullanılmadı. Container başına birkaç not doğrudan prompta sığıyor, arama katmanı bir şey kazandırmazdı. Skill de kullanılmadı: agent tek bir iş yapıyor, kurallarının hepsi her incelemede gerekiyor ve system prompt'a sığıyor.
 
 ## Araçlar ve nedenleri
 
@@ -192,8 +195,9 @@ RAG kullanılmadı. Container başına birkaç not doğrudan prompta sığıyor,
 ## Güvenlik ve gizlilik
 
 - **Docker erişimi:** Sokete erişen her program sunucuda root yetkisi alabilir, bu yüzden log-triage sokete doğrudan bağlanmaz. [docker-proxy.conf](docker-proxy.conf) yalnız beş isteği geçirir: container listesi, durumu, logları, event akışı ve restart. Oluşturma, silme, durdurma, `exec` ve dosya okuma 403 alır. Agent ne derse desin bu sınır değişmez. docker-proxy hiçbir ağa bağlı değildir, log-triage ona ortak klasördeki bir soket dosyasından ulaşır. Diğer container'lar bu sokete erişemez.
-- **Loglar güvenilmeyen girdidir:** Agent'ın dosya okuma ya da komut çalıştırma tool'u yoktur. Yetki veren ya da kod çalıştıran docker-compose önerisi gösterilmez, panel log metnini hiçbir zaman HTML olarak basmaz.
+- **Loglar güvenilmeyen girdidir:** Agent'ın dosya okuma ya da komut çalıştırma tool'u yoktur. Yetki veren ya da kod çalıştıran docker-compose önerisi gösterilmez. Açıklama ve önerilerdeki dış adresler, indirip çalıştıran komutlar ve tam yetki ayarları gizlenir. Bu süzgeç bilinen kalıplara dayanır, öneriyi uygulamadan önce yine de oku. Panel log metnini hiçbir zaman HTML olarak basmaz.
 - **Anthropic'e giden veri:** İncelenen loglar Anthropic API'sine gönderilir. Parola, token, anahtar ve e-posta adları önce maskelenir, ortam değişkenlerinin yalnız adları okunur. Maskeleme bilinen kalıplara dayanır, her sırrı yakalayacağının garantisi yoktur.
+- **Yerelde saklanan veri:** Agent'a verilen maskeli log özeti ve agent'ın adımları 30 gün veritabanında kalır, sonra silinir.
 
 ## MCP sunucusu
 
