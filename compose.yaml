@@ -1,21 +1,25 @@
-# Kurulum: ANTHROPIC_API_KEY değerini .env dosyasına yaz, sonra
 #   docker compose up -d                     yalnız log-triage
 #   docker compose --profile demo up -d      bilerek bozulan örnek container'larla
+#
+# Değerler ortam değişkeninden, .env dosyasından ya da compose.override.yaml dosyasından gelir.
+# Anahtarı bu dosyaya yazma, depo herkese açık.
 name: log-triage
 
 services:
   log-triage:
-    build: .
+    build: { context: ., target: app }
     init: true
     restart: unless-stopped
     depends_on: [docker-proxy]
-    ports: ['127.0.0.1:${PANEL_PORT:-8090}:8090']
+    ports: ['${PANEL_BIND:-127.0.0.1}:${PANEL_PORT:-8090}:8090']
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       TZ: ${TZ:-UTC}
       TRIAGE_MODEL: ${TRIAGE_MODEL:-}
       SCAN_AT: ${SCAN_AT:-}
       CHECK_MINUTES: ${CHECK_MINUTES:-}
+      PANEL_BIND: ${PANEL_BIND:-127.0.0.1}
+      PANEL_PASSWORD: ${PANEL_PASSWORD:-}
       PANEL_HOSTS: ${PANEL_HOSTS:-}
       WEBHOOK_URL: ${WEBHOOK_URL:-}
       WEBHOOK_HEADER: ${WEBHOOK_HEADER:-}
@@ -24,23 +28,18 @@ services:
     networks: [default, docker-api]
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
-    labels: { log-triage.ignore: 'true' }
 
   # Soketi gören tek container. Dışarı port açmaz, internete çıkamaz.
   docker-proxy:
-    image: nginx:1.30-alpine
-    entrypoint: ['nginx', '-g', 'daemon off;']
+    build: { context: ., target: proxy }
     restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./docker-proxy.conf:/etc/nginx/nginx.conf:ro
+    volumes: ['/var/run/docker.sock:/var/run/docker.sock:ro']
     networks: [docker-api]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     cap_add: [SETGID, SETUID]
     security_opt: ['no-new-privileges:true']
-    labels: { log-triage.ignore: 'true' }
 
   # --- Demo: gerçek arızalar, uydurma servisler ---
 

@@ -1,5 +1,7 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 import {
   addNote,
@@ -41,12 +43,27 @@ class HttpError extends Error {
   }
 }
 
-// Panelde giriş yok, o yüzden yabancı bir sitenin tarayıcı üzerinden erişmesi iki yerde engellenir:
-// Host denetimi DNS rebinding'i, Origin ve JSON zorunluluğu başka siteden gönderilen isteği durdurur.
-function checkOrigin(req: IncomingMessage, hosts: Set<string>): void {
+type Access = { password: string; hosts: Set<string> };
+
+const digest = (text: string) => createHash('sha256').update(text).digest();
+
+// HTTP Basic: giriş penceresini tarayıcı açar. Kullanıcı adı önemsizdir.
+async function checkPassword(req: IncomingMessage, password: string): Promise<void> {
+  const [, encoded = ''] = /^Basic (\S+)$/i.exec(req.headers.authorization ?? '') ?? [];
+  const given = Buffer.from(encoded, 'base64').toString();
+  if (timingSafeEqual(digest(given.slice(given.indexOf(':') + 1)), digest(password))) return;
+  if (encoded) await sleep(1_000); // parola denemeyi yavaşlatır
+  throw new HttpError(401, 'Parola gerekli');
+}
+
+// Parola yoksa panel yalnız bilinen adlardan açılır: başka bir site DNS rebinding ile erişemesin.
+// Parola varsa buna gerek kalmaz, tarayıcı parolayı başka bir siteye göndermez.
+// Origin ve JSON zorunluluğu her durumda başka siteden gönderilen isteği durdurur.
+async function checkAccess(req: IncomingMessage, { password, hosts }: Access): Promise<void> {
   const host = req.headers.host ?? '';
   const name = URL.canParse(`http://${host}`) ? new URL(`http://${host}`).hostname : '';
-  if (!hosts.has(name)) throw new HttpError(403, `"${name}" adresi izinli değil. PANEL_HOSTS ayarına ekleyin.`);
+  if (password) await checkPassword(req, password);
+  else if (!hosts.has(name)) throw new HttpError(403, `"${name}" adresi izinli değil. PANEL_PASSWORD verin ya da adresi PANEL_HOSTS ayarına ekleyin.`);
   if (req.method === 'GET') return;
   const origin = req.headers.origin;
   if (origin && (!URL.canParse(origin) || new URL(origin).host !== host)) throw new HttpError(403, 'Yabancı kaynaktan istek');
@@ -149,15 +166,17 @@ function routes(model: string): Route[] {
   ];
 }
 
-export function startWeb({ model, host, port, hosts }: { model: string; host: string; port: number; hosts: string[] }): Promise<Server> {
+type WebOptions = { model: string; host: string; port: number; hosts?: string[]; password?: string };
+
+export function startWeb({ model, host, port, hosts = [], password = '' }: WebOptions): Promise<Server> {
   const table = routes(model);
-  const allowed = new Set(['localhost', '127.0.0.1', '[::1]', ...hosts]);
+  const access = { password, hosts: new Set(['localhost', '127.0.0.1', '[::1]', ...hosts]) };
 
   const server = createServer(async (req, res) => {
     const send = (code: number, type: string, body: string | Buffer) =>
       res.writeHead(code, { ...HEADERS, 'Content-Type': type }).end(body);
     try {
-      checkOrigin(req, allowed);
+      await checkAccess(req, access);
       const path = new URL(req.url!, 'http://panel').pathname;
       const file = req.method === 'GET' ? FILES[path] : undefined;
       if (file) return void send(200, file[1], file[0]);
@@ -172,6 +191,7 @@ export function startWeb({ model, host, port, hosts }: { model: string; host: st
     } catch (e) {
       const code = e instanceof HttpError ? e.code : 500;
       if (code === 500) console.error(`Panel: ${e}`);
+      if (code === 401) res.setHeader('WWW-Authenticate', 'Basic realm="log-triage", charset="UTF-8"');
       send(code, 'application/json', JSON.stringify({ error: e instanceof HttpError ? e.message : 'Sunucu hatası' }));
     }
   });

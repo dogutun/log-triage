@@ -11,10 +11,18 @@ if (!(CHECK_MINUTES > 0)) throw new Error('CHECK_MINUTES sıfırdan büyük bir 
 
 const PORT = Number(process.env.PANEL_PORT || 8090);
 const HOST = process.env.PANEL_HOST || '127.0.0.1';
+const PASSWORD = process.env.PANEL_PASSWORD ?? '';
+// Container içinde program her adresi dinler. Dışarıya hangi adresten açıldığını PANEL_BIND söyler.
+const exposed = !['127.0.0.1', 'localhost', '::1'].includes(process.env.PANEL_BIND || HOST);
+if (exposed && !PASSWORD) {
+  console.error('Panel ağa açılıyor ama parolası yok. PANEL_PASSWORD verin ya da portu yalnız 127.0.0.1 adresine açıp PANEL_BIND=127.0.0.1 yazın.');
+  process.exit(1);
+}
 await startWeb({
   model: MODEL,
   host: HOST,
   port: PORT,
+  password: PASSWORD,
   hosts: (process.env.PANEL_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean),
 });
 console.log(`Panel: http://localhost:${PORT}`);

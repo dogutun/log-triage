@@ -90,6 +90,26 @@ test('panel: yabancı siteden erişim engeli, container seçimi, olay kapatma ve
   assert.equal((await call('/api/incidents/999/close', {})).code, 404);
 });
 
+test('panel parolası: yanlış ve eksik parola 401 alır, doğru parola her adresten açar', async (t) => {
+  const web = await startWeb({ model: 'x', host: '127.0.0.1', port: 0, password: 'gizli:parola' });
+  t.after(() => web.close());
+  const url = `http://127.0.0.1:${(web.address() as AddressInfo).port}`;
+  const get = (path: string, password?: string) =>
+    fetch(url + path, { headers: password === undefined ? {} : { authorization: `Basic ${Buffer.from(`kim:${password}`).toString('base64')}` } });
+
+  const anonymous = await get('/api/evals');
+  assert.equal(anonymous.status, 401);
+  assert.match(anonymous.headers.get('www-authenticate')!, /^Basic/);
+  assert.equal((await get('/')).status, 401, 'sayfanın kendisi de parolasız açılmaz');
+  assert.equal((await get('/api/evals', 'gizli')).status, 401);
+  assert.equal((await get('/api/evals', 'gizli:parola')).status, 200);
+
+  const viaName = await new Promise<number>((resolve) =>
+    request(url, { headers: { host: 'ev-sunucusu:8090', authorization: `Basic ${btoa('x:gizli:parola')}` } }, (res) => resolve(res.resume().statusCode!)).end(),
+  );
+  assert.equal(viaName, 200);
+});
+
 test('webhook: yeni sorun bir kez, ortak neden tek mesajda, alıcı bozuksa hata dışarı çıkmaz', async (t) => {
   const received: { auth?: string; body: any }[] = [];
   let status = 204;
