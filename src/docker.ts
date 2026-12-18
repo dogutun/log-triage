@@ -209,6 +209,7 @@ export function listenStops(since: Date, onStop: (name: string, at: number) => v
         if (event.Action === 'stop' || killed) onStop(event.Actor.Attributes.name, Math.round(event.timeNano / 1e6));
       });
       lines.on('close', resolve);
+      lines.on('error', reject); // yarıda kopan bağlantının hatasını readline da yayar, dinlenmezse program çöker
       res.on('error', reject);
     });
     req.on('error', reject);

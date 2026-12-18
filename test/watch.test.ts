@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
@@ -138,4 +140,15 @@ test('bir sonraki tarama saati', () => {
   assert.deepEqual(nextAt('07:00', at(7, 0)), new Date(2026, 0, 6, 7, 0));
   assert.throws(() => nextAt('7:00'));
   assert.throws(() => nextAt('24:00'));
+});
+
+test('event akışı yarıda koparsa program çökmez, hata çağırana döner', async (t) => {
+  const server = createServer((_, res) => {
+    res.write('\n');
+    setTimeout(() => res.destroy(), 20);
+  }).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  t.after(() => server.close());
+  process.env.DOCKER_HOST = `tcp://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await assert.rejects(listenStops(new Date(0), () => {}), /aborted/);
 });
