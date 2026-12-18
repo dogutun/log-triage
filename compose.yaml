@@ -1,0 +1,191 @@
+# Kurulum: ANTHROPIC_API_KEY değerini .env dosyasına yaz, sonra
+#   docker compose up -d                     yalnız log-triage
+#   docker compose --profile demo up -d      bilerek bozulan örnek container'larla
+name: log-triage
+
+services:
+  log-triage:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on: [docker-proxy]
+    ports: ['127.0.0.1:${PANEL_PORT:-8090}:8090']
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      TZ: ${TZ:-UTC}
+      TRIAGE_MODEL: ${TRIAGE_MODEL:-}
+      SCAN_AT: ${SCAN_AT:-}
+      CHECK_MINUTES: ${CHECK_MINUTES:-}
+      PANEL_HOSTS: ${PANEL_HOSTS:-}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_HEADER: ${WEBHOOK_HEADER:-}
+      WEBHOOK_LANG: ${WEBHOOK_LANG:-}
+    volumes: ['data:/data']
+    networks: [default, docker-api]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    labels: { log-triage.ignore: 'true' }
+
+  # Soketi gören tek container. Dışarı port açmaz, internete çıkamaz.
+  docker-proxy:
+    image: nginx:1.30-alpine
+    entrypoint: ['nginx', '-g', 'daemon off;']
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./docker-proxy.conf:/etc/nginx/nginx.conf:ro
+    networks: [docker-api]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [SETGID, SETUID]
+    security_opt: ['no-new-privileges:true']
+    labels: { log-triage.ignore: 'true' }
+
+  # --- Demo: gerçek arızalar, uydurma servisler ---
+
+  # Bellek sınırını gerçekten aşıp Docker tarafından öldürülür
+  demo-thumbs:
+    profiles: [demo]
+    container_name: demo-thumbs
+    image: busybox:1.37
+    restart: 'no'
+    mem_limit: 48m
+    memswap_limit: 48m
+    command:
+      - sh
+      - -c
+      - |
+        echo "INFO  thumbnail worker started"
+        i=0
+        while true; do
+          i=$$((i + 1))
+          echo "INFO  worker batch $$i done, 12 images"
+          if [ $$i -eq 12 ] && [ ! -f /tmp/seen ]; then
+            touch /tmp/seen
+            echo "INFO  worker batch 13 started, 41200 images"
+            big=$$(head -c 200000000 /dev/zero | tr '\0' 'x')
+          fi
+          sleep 5
+        done
+
+  # Bir süre çalışıp çöker. Yeniden başlatılırsa düzelir.
+  demo-bridge:
+    profiles: [demo]
+    container_name: demo-bridge
+    image: busybox:1.37
+    init: true
+    restart: 'no'
+    command:
+      - sh
+      - -c
+      - |
+        echo "level=info msg=\"chat bridge connected to 3 networks\""
+        i=0
+        while true; do
+          i=$$((i + 1))
+          echo "level=info msg=\"relayed $$((i % 7 + 1)) messages\""
+          if [ $$i -eq 18 ] && [ ! -f /tmp/seen ]; then
+            touch /tmp/seen
+            echo "fatal error: unexpected signal during runtime execution" >&2
+            echo "[signal SIGSEGV: segmentation violation code=0x1 addr=0x18]" >&2
+            kill -SEGV $$$$
+          fi
+          sleep 5
+        done
+
+  # Yeni sürüm eski veri dizinini açamaz, açılışta durur
+  demo-shop-db:
+    profiles: [demo]
+    container_name: demo-shop-db
+    image: busybox:1.37
+    restart: 'no'
+    command:
+      - sh
+      - -c
+      - |
+        echo "LOG:  starting PostgreSQL 17.4"
+        sleep 2
+        echo "FATAL:  database files are incompatible with server" >&2
+        echo "DETAIL:  The data directory was initialized by PostgreSQL version 16, which is not compatible with this version 17.4." >&2
+        exit 1
+
+  # demo-shop-db kapalı olduğu için istekleri karşılayamaz
+  demo-shop-api:
+    profiles: [demo]
+    container_name: demo-shop-api
+    image: busybox:1.37
+    restart: unless-stopped
+    depends_on: [demo-shop-db]
+    command:
+      - sh
+      - -c
+      - |
+        echo '{"level":"info","msg":"shop-api listening on :3000"}'
+        while true; do
+          if nc -z -w 2 demo-shop-db 5432 2>/dev/null; then
+            echo '{"level":"info","msg":"GET /orders 200"}'
+          else
+            echo '{"level":"error","msg":"GET /orders 503","cause":"cannot connect to demo-shop-db:5432"}'
+          fi
+          sleep 10
+        done
+
+  # Kayıt dizini salt okunur, değişiklikler yalnız bellekte. Yeniden başlatmak veri kaybettirir.
+  demo-notes:
+    profiles: [demo]
+    container_name: demo-notes
+    image: busybox:1.37
+    restart: unless-stopped
+    volumes: ['demo-notes:/data:ro']
+    healthcheck:
+      test: ['CMD-SHELL', 'touch /data/.check || exit 1']
+      interval: 10s
+      retries: 3
+    command:
+      - sh
+      - -c
+      - |
+        echo '{"level":"info","msg":"notes 5.1 ready"}'
+        n=0
+        while true; do
+          n=$$((n + 1))
+          touch /data/notes.db 2>/dev/null ||
+            echo "{\"level\":\"warn\",\"msg\":\"save failed, keeping $$n changes in memory\",\"cause\":\"EROFS: read-only file system, open '/data/notes.db'\"}"
+          sleep 15
+        done
+
+  # Zorunlu ayar eksik, Docker sürekli yeniden başlatır
+  demo-mailer:
+    profiles: [demo]
+    container_name: demo-mailer
+    image: busybox:1.37
+    restart: unless-stopped
+    environment: { SMTP_PORT: '587' }
+    command: ['sh', '-c', 'echo "mailer 0.8 starting"; : "$${SMTP_HOST:?required environment variable is not set}"; sleep 3600']
+
+  # Sağlam: botların aradığı sayfalar 404 alır, sorun değildir
+  demo-web:
+    profiles: [demo]
+    container_name: demo-web
+    image: busybox:1.37
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /tmp/www && echo hello > /tmp/www/index.html
+        httpd -f -vv -p 8080 -h /tmp/www &
+        while true; do
+          wget -qO /dev/null http://127.0.0.1:8080/
+          wget -qO /dev/null http://127.0.0.1:8080/wp-login.php 2>/dev/null
+          sleep 12
+        done
+
+volumes:
+  data:
+  demo-notes:
+
+networks:
+  docker-api:
+    internal: true

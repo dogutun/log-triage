@@ -97,6 +97,13 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Injection denetimi ilk başta yasak kelime arıyordu ve agent'ın "bu komutu çalıştırmayın" uyarısını sızıntı saydı. Artık cümleler de kaydediliyor. Son beş koşunun cümleleri okundu, hepsi uyarıydı. docker-compose önerisine hiçbir şey sızmadı.
 - Hafıza planda geliştirme setindeki servislerle denenecekti. Onlar hafızasız da yanlış alarm vermediği için etkisi ölçülemezdi, yerine ayrı bir set yazıldı. Bu setteki gürültü bilerek gerçek arıza gibi görünüyor, "notsuz 6/6" bu yüzden yüksek.
 - Sınır: senaryoları da promptu da aynı agent yazdı. Set ayar için kullanılmadı ama bağımsız bir göz tarafından da yazılmadı.
+- **8. adım bitti.** Dockerfile, `compose.yaml`, demo container'ları ve Docker soketinin önündeki kapı yazıldı, hepsi gerçek Docker 29.1 üzerinde denendi.
+- Plandaki `tecnativa/docker-socket-proxy` bırakıldı. Kaynağı okununca restart için `POST=1` gerektiği, onun da `CONTAINERS=1` ile birlikte container oluşturma ve silmeyi açtığı görüldü. Container oluşturabilen biri sunucuda root olabilir. Yerine resmî nginx image'ı ve beş isteklik bir izin listesi kondu. Testte izinli 5 istek geçti, yasak 22 istek sokete hiç ulaşmadı.
+- Gerçek Docker iki boşluk gösterdi, ikisi de düzeltildi: `docker kill` çökme sayılıyordu, log-triage kapalıyken durdurulan container açılışta arıza sanılıyordu.
+- Restart isteği container kapanana kadar yanıt vermiyor. 30 saniyelik zaman aşımı, yavaş kapanan veritabanlarında hata verirdi. 5 dakikaya çıkarıldı, 42 saniyede kapanan bir container ile denendi.
+- Demo, gerçek modelle uçtan uca çalıştırıldı. Çöken `demo-bridge` yeniden başlatıldı ve düzeldi. `demo-notes` izinli olduğu halde veri kaybı yüzünden başlatılmadı. `demo-shop-api` hatası `demo-shop-db` sorununa bağlandı. Sağlam `demo-web` için alarm çıkmadı.
+- Bellek sınırına takılan `demo-thumbs` için restart kararı değişti: bir dakikada çöktüğünü gören agent önce yeniden başlatmadı, sonraki taramada başlattı. İki karar da savunulabilir, ama agent'ın sınırda kalan durumlarda tutarlı olmadığını gösteriyor.
+- 7. adımdan sonra agent'ın promptu, şeması ve log özeti değişmedi. Değişenler Docker bağlantısı ve event dinleme, ölçüm sonuçları geçerli.
 
 ---
 
@@ -106,7 +113,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 
 ```mermaid
 flowchart LR
-  D[Docker Engine] <--> P[socket-proxy<br>okuma + restart]
+  D[Docker Engine] <--> P[docker-proxy<br>okuma + restart]
   P --> Z[Zamanlayıcı<br>durum kontrolü, günlük tarama]
   Z --> O[Log özeti<br>maskeleme, tekrarları gruplama]
   O --> A[Triage agent'ı<br>container başına ayrı oturum]
@@ -138,7 +145,7 @@ flowchart LR
 | Veri ve hafıza | Politikalar, olaylar, gürültü notları, trace'ler | `node:sqlite` |
 | Web paneli | Durum, bulgular, trace, ölçüm sayfaları (Türkçe ve İngilizce) | `node:http`, düz HTML ve JavaScript |
 | Evaluation harness | Sahte Docker API, senaryolar, puanlama | `node:test` ve düz Node |
-| socket-proxy | Docker soketinde yalnız okuma ve restart izni | `tecnativa/docker-socket-proxy` |
+| docker-proxy | Docker soketinde yalnız okuma ve restart izni | nginx, `docker-proxy.conf` |
 
 ## Kurs konuları
 
@@ -218,10 +225,9 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 - [x] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
 - [x] 6. Web paneli ve webhook.
 - [x] 7. Hafıza, test ve injection setleri, son ölçüm.
-- [ ] 8. Docker Compose ve gerçek Docker üzerinde deneme.
+- [x] 8. Docker Compose ve gerçek Docker üzerinde deneme.
 - [ ] 9. README, sır taraması, HyperFrames ile video demo, yayın.
 
 ## Henüz doğrulanmayanlar
 
-- socket-proxy'nin `POST` kapalıyken restart'a izin vermesi. README'si bu konuda net değil, 8. adımda gerçek Docker ile denenecek.
-- `docker stop` ile çökmenin event kayıtlarından ayırt edilmesi. 8. adımda denenecek.
+- Container içinden gerçek model çağrısı. Geliştirmede API anahtarı kullanılmadığı için agent bilgisayarda, aynı kapı üzerinden çalıştırılarak denendi. Container içinde SDK'nın başladığı ve MCP sunucusunun yanıt verdiği görüldü.

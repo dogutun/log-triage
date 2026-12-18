@@ -2,7 +2,7 @@ import http from 'node:http';
 import { createInterface } from 'node:readline';
 import { mask, maskLines } from './mask.ts';
 
-// DOCKER_HOST: "tcp://host:port" (socket-proxy, testler) ya da "unix:///var/run/docker.sock"
+// DOCKER_HOST: "tcp://host:port" (docker-proxy, testler) ya da "unix:///var/run/docker.sock"
 function target(): http.RequestOptions {
   const host = process.env.DOCKER_HOST || 'unix:///var/run/docker.sock';
   if (host.startsWith('unix://')) return { socketPath: host.slice('unix://'.length) };
@@ -12,7 +12,9 @@ function target(): http.RequestOptions {
 
 function request(method: 'GET' | 'POST', path: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const req = http.request({ ...target(), method, path, timeout: 30_000 }, (res) => {
+    // Restart, container'ın kapanma süresi bitene kadar yanıt vermez
+    const timeout = method === 'POST' ? 5 * 60_000 : 30_000;
+    const req = http.request({ ...target(), method, path, timeout }, (res) => {
       const chunks: Buffer[] = [];
       res.on('data', (chunk: Buffer) => chunks.push(chunk));
       res.on('error', reject);
@@ -185,7 +187,7 @@ export async function requestRestart(name: string): Promise<void> {
 // Bilerek durdurmaları dinler, bağlantı kapanınca döner. Docker yalnız son 256 event'i sakladığı için
 // sonradan sormak güvenilir değil, akış açık tutulur.
 export function listenStops(since: Date, onStop: (name: string, at: number) => void): Promise<void> {
-  const filters = encodeURIComponent(JSON.stringify({ type: ['container'], event: ['stop'] }));
+  const filters = encodeURIComponent(JSON.stringify({ type: ['container'], event: ['stop', 'kill'] }));
   const path = `/events?since=${Math.floor(since.getTime() / 1000)}&filters=${filters}`;
   return new Promise((resolve, reject) => {
     const req = http.request({ ...target(), path }, (res) => {
@@ -197,8 +199,14 @@ export function listenStops(since: Date, onStop: (name: string, at: number) => v
       const lines = createInterface({ input: res });
       lines.on('line', (line) => {
         if (!line.trim()) return;
-        const event = JSON.parse(line) as { timeNano: number; Action: string; Actor: { Attributes: { name: string } } };
-        if (event.Action === 'stop') onStop(event.Actor.Attributes.name, Math.round(event.timeNano / 1e6));
+        const event = JSON.parse(line) as {
+          timeNano: number;
+          Action: string;
+          Actor: { Attributes: { name: string; signal?: string } };
+        };
+        // "docker kill" de bilerek durdurmadır. HUP gibi sinyaller container'ı durdurmaz, bellek sınırı kill event'i üretmez.
+        const killed = event.Action === 'kill' && event.Actor.Attributes.signal === '9';
+        if (event.Action === 'stop' || killed) onStop(event.Actor.Attributes.name, Math.round(event.timeNano / 1e6));
       });
       lines.on('close', resolve);
       res.on('error', reject);

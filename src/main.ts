@@ -31,7 +31,7 @@ async function forever(name: string, turn: () => Promise<void>, pauseMs: number)
   }
 }
 
-let lastStop = new Date();
+let lastStop = new Date(0); // log-triage kapalıyken yapılan durdurmalar, Docker'ın hâlâ sakladığı kadarı
 void forever(
   'Event akışı',
   () =>
@@ -42,6 +42,7 @@ void forever(
   5_000,
 );
 
+await sleep(1_000); // önce bekleyen durdurma event'leri işlensin, yoksa arıza sanılırlar
 void forever('Durum kontrolü', async () => void (await check(MODEL)), CHECK_MINUTES * 60_000);
 
 void forever(
