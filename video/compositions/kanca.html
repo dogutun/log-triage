@@ -1,0 +1,41 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0c0e10; overflow: hidden; font-family: "JetBrains Mono", monospace; color: #d5dade; font-variant-ligatures: none; }
+    #k-term { position: absolute; left: 150px; top: 150px; width: 1620px; }
+    .k-cmd { font-size: 38px; color: #8a939b; margin-bottom: 34px; }
+    .k-cmd b { color: #eceef0; font-weight: 400; }
+    .k-row { display: grid; grid-template-columns: 560px 1fr; font-size: 42px; line-height: 84px; padding: 0 28px; border-radius: 12px; white-space: pre; }
+    .k-bad { color: #f28b8b; }
+    .k-ok { color: #5fd072; }
+    #k-isaret { position: absolute; left: 0; top: 253px; width: 1620px; height: 84px; border-radius: 12px; border: 3px solid #f5c04d; }
+    #k-log { position: absolute; left: 0; top: 480px; width: 1620px; }
+    .k-line { font-size: 31px; line-height: 56px; color: #f5c04d; white-space: pre; }
+  </style>
+  <div id="root" data-composition-id="kanca" data-width="1920" data-height="1080">
+    <div id="k-term">
+      <div class="k-cmd">$ <b>docker ps -a | grep -E "bridge|shop|web"</b></div>
+      <div class="k-row" id="k-r1"><span>demo-bridge</span><span class="k-bad">Exited (139) 30 seconds ago</span></div>
+      <div class="k-row" id="k-r2"><span>demo-shop-db</span><span class="k-bad">Exited (1) About a minute ago</span></div>
+      <div class="k-row" id="k-r3"><span>demo-shop-api</span><span class="k-ok">Up About a minute</span></div>
+      <div class="k-row" id="k-r4"><span>demo-web</span><span class="k-ok">Up About a minute</span></div>
+      <div id="k-isaret"></div>
+      <div id="k-log">
+        <div class="k-cmd">$ <b>docker logs demo-shop-api</b></div>
+        <div class="k-line" id="k-l1">{"level":"error","msg":"GET /orders 503","cause":"cannot connect to demo-shop-db:5432"}</div>
+        <div class="k-line" id="k-l2">{"level":"error","msg":"GET /orders 503","cause":"cannot connect to demo-shop-db:5432"}</div>
+        <div class="k-line" id="k-l3">{"level":"error","msg":"GET /orders 503","cause":"cannot connect to demo-shop-db:5432"}</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    {
+      const tl = gsap.timeline({ paused: true });
+      ["#k-r1", "#k-r2", "#k-r3", "#k-r4"].forEach((s, i) => tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, 0.15 + i * 0.12));
+      tl.fromTo("#k-isaret", { clipPath: "inset(0 100% 0 0 round 12px)" }, { clipPath: "inset(0 0% 0 0 round 12px)", duration: 0.5, ease: "power3.inOut" }, 4.55);
+      tl.fromTo("#k-log", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "none" }, 5.0);
+      ["#k-l1", "#k-l2", "#k-l3"].forEach((s, i) => tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, 5.35 + i * 0.45));
+      tl.fromTo("#k-term", { scale: 1, filter: "blur(0px)", opacity: 1 }, { scale: 1.08, filter: "blur(10px)", opacity: 0, duration: 0.3, ease: "power3.in", immediateRender: false }, 8.28);
+      window.__timelines["kanca"] = tl;
+    }
+  </script>
+</template>

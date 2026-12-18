@@ -106,6 +106,13 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - 7. adımdan sonra agent'ın promptu, şeması ve log özeti değişmedi. Değişenler Docker bağlantısı ve event dinleme, ölçüm sonuçları geçerli.
 - Panel bir saat açık kalınca program çöktü: sessiz event bağlantısı kapanınca oluşan hata yakalanmıyordu. Düzeltildi, testi eklendi. Uzun süreli çalışma henüz denenmedi.
 - API anahtarının yanlışlıkla yayınlanmasına karşı önlem alındı: anahtar git'in yok saydığı `compose.override.yaml` dosyasında duruyor, `.githooks/pre-commit` de anahtara benzeyen bir değer ya da bu dosya eklenirse commit'i durduruyor.
+- **9. adım sürüyor.** Panel ağa açılabiliyor, kurulum compose parametreleriyle yapılıyor, README son halini aldı, MIT lisansı ve tanıtım videosu eklendi.
+- Panele isteğe bağlı parola geldi (`PANEL_PASSWORD`, HTTP Basic). İlk planda giriş yoktu, dışarı açmak isteyen reverse proxy kuracaktı. Yerel ağdan erişim istenince bu yetmedi, çünkü panelden restart izni verilebiliyor. Kullanıcı tablosu ve oturum eklenmedi: tek kullanıcılı bir panel için giriş penceresini tarayıcının açması yeterli.
+- Panel yalnız bilgisayarın kendisine açıksa parola gerekmez. Ağa açılıyor ama parola yoksa program hata verip başlamaz. Container kendi portunun nereye bağlandığını göremediği için bunu `PANEL_BIND` söyler.
+- Hazır image yayınlanmadı. Image, Claude Agent SDK ile birlikte gelen Claude Code programını da içerir. Anthropic'in koşulları bunun herkese açık bir image içinde dağıtılıp dağıtılamayacağını açıkça söylemiyor. Bunun yerine compose `build` alanına GitHub adresi yazılıyor: Docker kodu çekip image'ı kullanıcının makinesinde kuruyor, SDK da npm'den iniyor. Git sunucusu taklit edilerek denendi.
+- docker-proxy ayarı image'ın içine alındı. Kendi compose dosyasına ekleyen kişinin ayrı bir ayar dosyası taşıması gerekmiyor.
+- Docker'ın event akışı sessiz kalınca nginx bağlantıyı bir saatte kesiyordu. Süre 24 saate çıkarıldı. Bağlantının 15 saniyede bir kesildiği denemede program çökmedi, bu sırada bozulan container'ı da buldu.
+- Video için demo container'ları gerçek modelle bir kez daha incelendi: `demo-bridge` yeniden başlatılıp düzeldi, `demo-notes` veri kaybı riski yüzünden başlatılmadı, `demo-shop-api` veritabanı sorununa bağlandı. Videodaki hook reddi de bu koşudan, agent logda birebir geçmeyen bir alıntı vermişti.
 
 ---
 
@@ -195,7 +202,7 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 - **Sürekli yeniden başlayan container'a restart atılmaz**, Docker bunu zaten yapıyor. Doğrudan rapora düşer.
 - Yerleşik tool'lar kapalı, kullanıcının Claude ayarları yüklenmez. Agent dosya okuyamaz, komut çalıştıramaz.
 - Maskeleme logun okunduğu yerde yapılır. Model, veritabanı, panel ve webhook yalnız maskeli metni görür. Ortam değişkenlerinin yalnız adları gösterilir.
-- Panel varsayılan olarak `127.0.0.1` adresini dinler, log metnini hiçbir zaman HTML olarak basmaz.
+- Panel varsayılan olarak `127.0.0.1` adresini dinler, parolasız ağa açılmaz. Log metnini hiçbir zaman HTML olarak basmaz.
 - docker-compose önerisinde `image`, `command`, `entrypoint`, `privileged` ya da host mount varsa öneri gösterilmez.
 - Her incelemede adım sayısı ve bütçe üst sınırı var.
 
@@ -208,7 +215,7 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 ## Çalıştırma
 
 - Bulgular modelden iki dilde birden istenir. Dil değiştirince eski bulgular da çevrilmiş görünür, ek çağrı gerekmez.
-- Kurulum: `.env` dosyasına anahtar yazılır, `docker compose up` ile başlar.
+- Kurulum: anahtar ortam değişkeni olarak verilir (`environment`, `.env` ya da `compose.override.yaml`), `docker compose up` ile başlar.
 - Demo: `docker compose --profile demo up`, bilerek bozulan birkaç örnek container da açar.
 - Anahtar yoksa da panel açılır. Ölçüm sayfası depodaki son sonuçları ve trace'leri gösterir.
 
@@ -216,7 +223,8 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 
 - Web framework'ü ve derleme adımı: dört sayfa için gereksiz.
 - Langfuse: trace'ler panelde. İsteyen Agent SDK'nın OpenTelemetry ayarlarıyla dışarı aktarabilir.
-- Panelde kullanıcı girişi: dışarı açmak isteyen kendi reverse proxy'sini kullanır.
+- Panelde kullanıcı hesapları: tek parola var. HTTPS isteyen kendi reverse proxy'sini kullanır.
+- Hazır image: SDK'nın yeniden dağıtım koşulları belirsiz olduğu için image kullanıcının makinesinde kurulur.
 
 ## Adımlar
 

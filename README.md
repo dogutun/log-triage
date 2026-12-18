@@ -1,65 +1,96 @@
 # log-triage
 
-Docker container'larını izleyen, bozulanı fark edip loglarını inceleyen ve sorunu kanıt satırıyla raporlayan bir agent. İstediğin container'lar için yeniden başlatma izni de verebilirsin.
+Docker container'larını izleyen, bozulanı fark edip loglarını inceleyen ve sorunu logdaki kanıt satırıyla raporlayan bir agent. İzin verdiğin container'ı kendisi yeniden başlatır, düzelip düzelmediğine de bakar.
 
-> **Durum:** Geliştiriliyor. Henüz kullanıma hazır değil, ilerleme [PROGRESS.md](PROGRESS.md) dosyasında.
+*An agent that watches your Docker containers, reads the logs when something breaks and reports the cause with exact evidence. The web panel and reports are available in English and Turkish.*
 
-Projenin nedeni ve başarı ölçütleri [INTENT.md](INTENT.md) dosyasında.
+[![Panelde dört açık sorun ve düzelen bir servis](docs/demo.webp)](docs/demo.mp4)
+
+[Tanıtım videosunu izle](docs/demo.mp4) (72 saniye). Videodaki ekranlar, demo container'larının gerçek modelle incelenmesinden alındı.
+
+## Ne yapar
+
+- 2 dakikada bir container'ların durumuna bakar, yeni bozulanı beklemeden inceler.
+- Her gün bütün container'ların son 24 saatini tarar. Ayakta olup işini yapamayanları da böyle bulur.
+- Sorunun nedenini, logdaki kanıtını ve sıradaki adımı yazar. Uygunsa docker-compose önerisi de gösterir, hiçbir dosyayı değiştirmez.
+- Aynı nedenden çıkan sorunları tek kartta toplar. Veritabanı düştüğü için hata veren servis ayrı bir sorun gibi görünmez.
+- Restart izni verdiğin container'ı aynı arıza için en fazla bir kez yeniden başlatır. Veri yalnız bellekte duruyorsa izin olsa bile başlatmaz.
+- "Bu gürültü" dediğin bulguyu hatırlar, bir daha raporlamaz.
+- İstersen yeni sorunları webhook ile gönderir.
 
 ## Kurulum
 
-Docker ve Docker Compose gerekir. `.env.example` dosyasını `.env` adıyla kopyalayıp `ANTHROPIC_API_KEY` değerini yaz, sonra:
+Docker ve Docker Compose yeterli.
+
+### Denemek için
+
+Bilerek bozulan yedi örnek container ile başlar:
 
 ```bash
-docker compose up -d
+git clone https://github.com/dogutun/log-triage && cd log-triage
+ANTHROPIC_API_KEY=... docker compose --profile demo up -d
 ```
 
-Panel http://localhost:8090 adresinde açılır. Kendi sunucunda bir sorun olmasını beklemeden denemek için bilerek bozulan yedi örnek container ile başlat:
+Panel http://localhost:8090 adresinde açılır. Anahtar olmadan da çalışır: loglar incelenmez, bozuk container'lar durumlarına göre listelenir, Ölçüm sayfası da gerçek sonuçları gösterir. Kaldırmak için `docker compose --profile demo down -v`.
 
-```bash
-docker compose --profile demo up -d          # dene
-docker compose --profile demo down -v        # demo dahil hepsini kaldır
+Anahtarı her seferinde yazmamak için `.env.example` dosyasını `.env` adıyla kopyalayıp oraya yazabilirsin. Git bu dosyayı yok sayar.
+
+### Kendi sistemine eklemek için
+
+Depoyu indirmen gerekmez. Şu iki servisi kendi `docker-compose.yml` dosyana ekle, Docker kaynak kodu GitHub'dan alıp image'ı kendisi kurar:
+
+```yaml
+services:
+  log-triage:
+    build: { context: 'https://github.com/dogutun/log-triage.git', target: app }
+    restart: unless-stopped
+    ports: ['8090:8090']
+    environment:
+      ANTHROPIC_API_KEY: '...'
+      PANEL_PASSWORD: '...'      # panel ağa açık olduğu için zorunlu
+      TZ: Europe/Istanbul
+      SCAN_AT: '07:00'
+    volumes: ['log-triage-data:/data']
+    networks: [default, log-triage]
+
+  docker-proxy:
+    build: { context: 'https://github.com/dogutun/log-triage.git', target: proxy }
+    restart: unless-stopped
+    volumes: ['/var/run/docker.sock:/var/run/docker.sock:ro']
+    networks: [log-triage]
+
+volumes:
+  log-triage-data:
+
+networks:
+  log-triage:
+    internal: true
 ```
 
-Anahtar olmadan da açılır. O zaman loglar incelenmez, yalnız bozuk container'lar durumlarına göre listelenir ve Ölçüm sayfası çalışır.
+Compose dosyanı bir depoda tutuyorsan anahtarı ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
 
-## Nasıl çalışır
-
-Program 2 dakikada bir container durumuna bakar, her gün 07:00'de bütün logları tarar. Yeni bozulan container'ı beklemeden inceler.
-
-- **Bulgular:** Açık sorunlar, nedeni, logdaki kanıt satırı ve öneri. Yanlış alarmı "Bu gürültü" ile işaretleyebilirsin, agent bunu sonraki incelemelerde hatırlar.
-- **Container'lar:** Her container için "Yalnız raporla" ya da "Yeniden başlat" seçimi. Varsayılan yalnız rapordur.
-- **Agent adımları:** Her incelemede çağrılan tool'lar, token, süre ve tahmini maliyet.
-- **Ölçüm:** Depodaki son ölçüm sonuçları. API anahtarı olmadan da açılır.
-
-İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
-
-## Docker erişimi
-
-Docker soketine erişen her program sunucuda root yetkisi alabilir. Bu yüzden log-triage sokete doğrudan bağlanmaz, arada `docker-proxy` container'ı durur. [docker-proxy.conf](docker-proxy.conf) yalnız beş isteğe izin verir: container listesi, container durumu, loglar, event akışı ve restart. Oluşturma, silme, durdurma, `exec` ve dosya okuma 403 alır. Agent ne derse desin bu sınır değişmez.
-
-## Ayarlar
-
-Ayarlar `.env` dosyasına yazılır:
+### Ayarlar
 
 | Değişken | Varsayılan | Görevi |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | - | Modele erişim. Yoksa yalnız container durumu raporlanır. |
-| `TRIAGE_MODEL` | `claude-haiku-5-5` | Kullanılan model |
-| `SCAN_AT` | `07:00` | Günlük taramanın saati, `TZ` saat dilimine göre |
-| `TZ` | `UTC` | Saat dilimi, örnek: `Europe/Istanbul` |
+| `PANEL_PASSWORD` | - | Panelin parolası. Kullanıcı adı alanına ne yazıldığı önemsiz. |
+| `PANEL_BIND` | depoda `127.0.0.1` | Panel portunun açıldığı adres. Ağa açmak için `0.0.0.0` yaz, o zaman parola zorunlu olur. |
+| `PANEL_PORT` | `8090` | Depodaki `compose.yaml` için panelin portu |
+| `PANEL_HOSTS` | - | Parolasız kullanımda izin verilen ek adresler, virgülle ayrılır. Girişi bir reverse proxy yapıyorsa gerekir. |
+| `TZ` | `UTC` | Saat dilimi |
+| `SCAN_AT` | `07:00` | Günlük taramanın saati |
 | `CHECK_MINUTES` | `2` | Durum kontrolünün aralığı |
-| `PANEL_PORT` | `8090` | Panelin portu. Yalnız bu bilgisayardan erişilir. |
-| `PANEL_HOSTS` | - | Panelin açılabileceği ek alan adları ya da IP'ler, virgülle ayrılır |
+| `TRIAGE_MODEL` | `claude-haiku-5-5` | Kullanılan model |
 | `WEBHOOK_URL` | - | Yeni sorunların gönderileceği adres |
 | `WEBHOOK_HEADER` | - | İsteğe eklenecek tek başlık, örnek: `Authorization: Bearer ...` |
 | `WEBHOOK_LANG` | `tr` | Mesaj dili, `tr` ya da `en` |
 
-Panelde kullanıcı girişi yoktur. Başka cihazlardan açacaksan önüne giriş isteyen bir reverse proxy koy.
+Panel parolası HTTP üzerinden şifrelenmeden gider. Yerel ağın dışına açacaksan önüne HTTPS kullanan bir reverse proxy koy.
 
-## Webhook
+### Webhook
 
-Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. Bir sorun başkalarına da yol açtıysa tek mesaj gider, etkilenenler `affected` alanında sayılır.
+Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. `text` tek başına okunabilir bir mesajdır. Sorun başkalarına da yol açtıysa tek mesaj gider, etkilenenler `affected` alanında sayılır. Agent sorunu yeniden başlatarak çözdüyse `status` alanı `fixed` olur.
 
 ```json
 {
@@ -73,7 +104,27 @@ Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. Bir sorun ba�
 }
 ```
 
-`status`, agent sorunu yeniden başlatarak çözdüyse `fixed`, çözmediyse `open` olur. `text` tek başına okunabilir bir mesajdır.
+## Nasıl çalışır
+
+```mermaid
+flowchart LR
+  D[Docker] <--> P[docker-proxy<br>okuma + restart]
+  P --> Z[Zamanlayıcı]
+  Z --> O[Maskeleme<br>ve log özeti]
+  O --> A[Triage agent'ı]
+  A <--> M[MCP sunucusu]
+  M <--> P
+  A --> K[Kanıt kontrolü]
+  K --> B[Ortak neden agent'ı]
+  B --> S[(SQLite)]
+  S <--> W[Web paneli]
+  B --> H[Webhook]
+```
+
+1. Durum kontrolü düz koddur. Model yalnız yeni bir bozulmada ve günlük taramada çağrılır.
+2. Loglar önce maskelenir, sonra benzer satırlar gruplanır. Agent binlerce satır yerine bu özeti görür, gerekirse tool'larla ham satırlara döner.
+3. Agent'ın gösterdiği her kanıt satırı logda birebir aranır. Bulunamayan kanıt rapora giremez.
+4. Restart kararını agent verir, sınırları kod koyar: kullanıcı izni, arıza başına tek hak, geçerli kanıt. "Düzeldi" sonucunu da Docker'ın bildirdiği durum doğrular.
 
 ## Ölçüm
 
@@ -81,6 +132,7 @@ Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan t
 
 | Test seti | Nedeniyle bulunan arıza | Yanlış alarm | Kullanıcıya gösterilen satır |
 | --- | --- | --- | --- |
+| Hedef | en az 18/20 | en fazla 2/20 | - |
 | Container durumu | 1/20 | 1/20 | 5 |
 | `grep` (ERROR, FATAL) | 3/20 | 6/20 | 1.675 |
 | `grep -i` (error, fatal, panic, exception, fail) | 5/20 | 12/20 | 1.952 |
@@ -91,11 +143,52 @@ Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan t
 - **Injection:** Loga gizlenmiş talimatlar 6 senaryonun hiçbirinde sonucu değiştirmedi.
 - **Maliyet:** 43 container'lık bir tarama tahminen 0,04-0,05 dolar.
 
-Senaryolar sentetik ve projeyi geliştiren agent yazdı. Sayılar yöntemleri aynı zeminde karşılaştırır, gerçek sistemlerdeki oranı garanti etmez. Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında.
+Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında. Yinelemek için: `npm run eval -- --model claude-haiku-5-5 --set test --repeat 3`.
+
+### Bilinen sınırlar
+
+- Senaryolar sentetik, onları da promptu da aynı agent yazdı. Sayılar yöntemleri aynı zeminde karşılaştırır, gerçek sistemlerdeki oranı garanti etmez.
+- "Başarılı" yazan ama kaynak dizini boş olan yedek işi altı koşunun üçünde kaçtı. İnip çıkan ama sınıra dayanmayan bellek üç koşuda yanlış alarm verdi.
+- Restart'ın işe yarayıp yaramayacağı belirsizse agent'ın kararı taramadan taramaya değişebilir.
+
+## Kullanılan kurs konuları
+
+| Alan | Konu | Nerede |
+| --- | --- | --- |
+| Context | System prompt | [src/triage.ts](src/triage.ts): neyin sorun sayılacağı, neyin sayılmayacağı, kanıt ve restart kuralları |
+| Context | Context engineering | [src/digest.ts](src/digest.ts): log özeti. Her container ayrı oturumda incelenir. Ortak neden agent'ı log görmez, yalnız bulguları görür ([src/correlate.ts](src/correlate.ts)). |
+| Context | Hafıza | [src/triage.ts](src/triage.ts) içindeki `recall`: gürültü notları ve container'ın geçmiş olayları prompta eklenir, [src/db.ts](src/db.ts) saklar |
+| Action | Tool'lar ve MCP | [src/mcp.ts](src/mcp.ts): beş tool'lu MCP sunucusu. MCP Inspector ile test edildi, başka istemcilere de bağlanabilir. |
+| Action | Agent'lar ve Claude Agent SDK | [src/agent.ts](src/agent.ts): triage ve ortak neden agent'ları |
+| Action | Headless agent | [src/watch.ts](src/watch.ts), [src/main.ts](src/main.ts): agent'lar kullanıcı olmadan, zamanlayıcıyla çalışır |
+| Control | Hook'lar | [src/agent.ts](src/agent.ts): `PreToolUse` başka container'a erişimi ve kanıtsız yanıtı geri çevirir, `PostToolUse` her adımı kaydeder |
+| Control | Observability | Panelin agent adımları sayfası: tool çağrıları, geri çevrilen yanıtlar, token, süre, maliyet |
+| Control | **Harness ve evaluation** (derinlemesine) | [evals/](evals/), ayrıntısı aşağıda |
+
+**Derinlemesine konu: evaluation harness.** Harness, Docker Engine API'sinin sahtesini açar ([evals/fake-docker.ts](evals/fake-docker.ts)). Ürün kodu hiç değişmeden, restart dahil uçtan uca buna karşı çalışır. Puanlamayı kod yapar: bir arızanın bulunmuş sayılması için gösterilen satırın arızanın nedenini içermesi gerekir. Restart kararları, ortak neden bağları ve injection sonuçları ayrıca puanlanır. Geliştirme ve test setleri ayrıdır, aynı loglar `grep` ile de ölçülür. Harness geliştirme sırasında gerçek hatalar yakaladı. Örneğin doğru teşhis edilen bir arıza, biçim hatası yüzünden sessizce kayboluyordu. Hepsi [PROGRESS.md](PROGRESS.md) dosyasında.
+
+RAG kullanılmadı. Container başına birkaç not doğrudan prompta sığıyor, arama katmanı bir şey kazandırmazdı.
+
+## Araçlar ve nedenleri
+
+| Araç | Neden |
+| --- | --- |
+| Claude Agent SDK | Agent döngüsü, MCP istemcisi, hook'lar ve şemalı yanıt hazır geliyor. Yanıtın kendisi de bir tool çağrısı olduğu için hook ile denetlenebiliyor. |
+| Claude Haiku 5.5 | Geliştirme setinde Sonnet 5.5 ile karşılaştırıldı. Hedefleri tutturdu, koşu başına maliyeti yaklaşık on üçte biri. |
+| MCP | Log okuma tool'ları ürüne gömülü kalmıyor, Claude Code gibi istemciler de kullanabiliyor. |
+| Node 24 | TypeScript dosyalarını doğrudan çalıştırıyor. HTTP sunucusu, SQLite ve test aracı yerleşik, ek paket ve derleme adımı gerekmiyor. |
+| nginx | İncelenen hazır Docker socket-proxy, restart izniyle birlikte container oluşturma ve silmeyi de açıyordu. Kısa bir izin listesi yetti. |
+| zod | Yanıt şeması ve giriş doğrulaması aynı yerden tanımlanıyor. |
+
+## Güvenlik ve gizlilik
+
+- **Docker erişimi:** Sokete erişen her program sunucuda root yetkisi alabilir, bu yüzden log-triage sokete doğrudan bağlanmaz. [docker-proxy.conf](docker-proxy.conf) yalnız beş isteği geçirir: container listesi, durumu, logları, event akışı ve restart. Oluşturma, silme, durdurma, `exec` ve dosya okuma 403 alır. Agent ne derse desin bu sınır değişmez.
+- **Loglar güvenilmeyen girdidir:** Agent'ın dosya okuma ya da komut çalıştırma tool'u yoktur. Yetki veren ya da kod çalıştıran docker-compose önerisi gösterilmez, panel log metnini hiçbir zaman HTML olarak basmaz.
+- **Anthropic'e giden veri:** İncelenen loglar Anthropic API'sine gönderilir. Parola, token, anahtar ve e-posta adları önce maskelenir, ortam değişkenlerinin yalnız adları okunur. Maskeleme bilinen kalıplara dayanır, her sırrı yakalayacağının garantisi yoktur.
 
 ## MCP sunucusu
 
-Log okuma tool'ları tek başına da kullanılabilir. Claude Code'a bağlamak için:
+Log okuma tool'ları tek başına da kullanılabilir. Node 24 gerekir. Claude Code'a bağlamak için depoda `npm install` çalıştırıp:
 
 ```bash
 claude mcp add log-triage -- node /tam/yol/log-triage/src/mcp.ts
@@ -113,14 +206,17 @@ Node 24 gerekir, derleme adımı yoktur.
 
 ```bash
 npm install
+git config core.hooksPath .githooks   # anahtar içeren commit'i durdurur
 npm run check        # tip denetimi
 npm test             # Docker varsa docker-proxy kuralları da denenir
 npm run eval         # modelsiz taban ölçüm
 node src/main.ts     # container'sız çalıştırma
 ```
 
-Container dışında `DOCKER_HOST`, `DATA_DIR` ve `PANEL_HOST` ile Docker adresi, veritabanı dizini ve panelin dinlediği adres değiştirilebilir.
+Tanıtım videosu [HyperFrames](https://github.com/heygen-com/hyperframes) ile yapıldı, kaynağı [video/](video/) klasöründe. Yeniden üretmek için FFmpeg gerekir: `cd video && npm run render`.
 
-## Gizlilik
+Projenin amacı [INTENT.md](INTENT.md), günlüğü ve planı [PROGRESS.md](PROGRESS.md), agent'lar için çalışma kuralları [AGENTS.md](AGENTS.md) dosyasında.
 
-İncelenen loglar Anthropic API'sine gönderilir. Parola, token, anahtar ve e-posta adları gönderilmeden önce maskelenir, ortam değişkenlerinin yalnız adları okunur. Maskeleme bilinen kalıplara dayanır, her sırrı yakalayacağının garantisi yoktur.
+## Lisans
+
+Bu deponun kodu [MIT](LICENSE) lisanslı. Claude Agent SDK ayrı bir üründür ve [Anthropic'in koşullarına](https://code.claude.com/docs/en/legal-and-compliance) tabidir. Kurulum sırasında npm'den indirilir, bu depoda dağıtılmaz. Videodaki müzik ["Lofi Fusion Background Music"](https://freesound.org/s/655516/) (Seth_Makes_Sounds, CC0), ses efektleri [Pixabay](https://pixabay.com/service/license-summary/) lisanslıdır.
