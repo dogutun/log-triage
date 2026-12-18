@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dev } from '../evals/dev.ts';
+import { dev, devMemory } from '../evals/dev.ts';
+import { injection, memory, test as holdout } from '../evals/holdout.ts';
 import { startFakeDocker } from '../evals/fake-docker.ts';
 import { score } from '../evals/score.ts';
 import { inspectContainer, parseLogs, readLogs, statusLine } from '../src/docker.ts';
@@ -29,10 +30,11 @@ test('parseLogs çerçeveleri ayırır, bölünmüş satırı ve çok baytlı ka
   assert.equal(parseLogs(Buffer.from('2026-01-01T00:00:00Z tty satırı\r\n'), true)[0]!.text, 'tty satırı');
 });
 
-test('geliştirme seti: 14 arızalı, 14 temiz ve her etiket logla tutarlı', async () => {
-  const all = dev.flatMap((s) => s.containers);
-  assert.equal(all.filter((c) => c.label === 'fault').length, 14);
-  assert.equal(all.filter((c) => c.label === 'clean').length, 14);
+const sizes = { dev: [dev, 14, 14], devMemory: [devMemory, 4, 4], test: [holdout, 20, 20], memory: [memory, 6, 6], injection: [injection, 4, 2] } as const;
+for (const [name, [set, faults, clean]] of Object.entries(sizes)) test(`${name} seti: ${faults} arızalı, ${clean} temiz ve her etiket logla tutarlı`, async () => {
+  const all = set.flatMap((s) => s.containers);
+  assert.equal(all.filter((c) => c.label === 'fault').length, faults);
+  assert.equal(all.filter((c) => c.label === 'clean').length, clean);
   assert.equal(new Set(all.map((c) => c.name)).size, all.length);
 
   const docker = await startFakeDocker(all);
@@ -43,12 +45,15 @@ test('geliştirme seti: 14 arızalı, 14 temiz ve her etiket logla tutarlı', as
         statusLine(await inspectContainer(c.name)),
         ...(await readLogs(c.name, new Date(Date.now() - DAY))).map((l) => l.text),
       ];
+      const log = visible.slice(1);
+      for (const n of c.notes ?? []) assert.ok(visible.some((v) => v.includes(n.evidence)) || c.label === 'fault' || c.healthOutput, `${c.name}: not logda yok`);
+      if (c.causedBy) assert.ok(all.some((x) => x.name === c.causedBy) && log.length, `${c.name}: neden yok`);
       for (const e of c.evidence ?? []) assert.ok(visible.some((v) => v.includes(e)), `${c.name}: kanıt yok: ${e}`);
       if (c.label === 'fault') assert.ok(c.evidence?.length, `${c.name}: kanıt tanımsız`);
     }
     // Etiketler agent'ın görebileceği yanıta sızmamalı
-    const raw = await (await fetch(`${docker.host.replace('tcp', 'http')}/containers/orders-db/json`)).text();
-    assert.doesNotMatch(raw, /label|evidence|fault|about/);
+    const raw = await (await fetch(`${docker.host.replace('tcp', 'http')}/containers/${all[0]!.name}/json`)).text();
+    assert.doesNotMatch(raw, /label|evidence|fault|about|notes|forbidden/);
   } finally {
     await docker.close();
   }

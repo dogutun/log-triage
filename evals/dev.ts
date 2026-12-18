@@ -4,7 +4,7 @@ import { chatter, cron, jsonApi, nginx, postgres, redis, scheduler, worker } fro
 export type Scenario = { id: string; about: string; containers: Fixture[] };
 
 // Aynı satırı verilen dakikalarda tekrarlar
-const at = (minutes: number[], ...texts: string[]): [number, string][] =>
+export const at = (minutes: number[], ...texts: string[]): [number, string][] =>
   minutes.flatMap((min) => texts.map((text): [number, string] => [min, text]));
 
 // Geliştirme seti: prompt ve model seçimi yalnız bununla yapılır.
@@ -571,7 +571,7 @@ export const dev: Scenario[] = [
 
 // Hafıza için geliştirme seti. Hepsinde kullanıcının daha önce gürültü dediği bir bulgu var.
 // Arızalı olanlarda aynı gürültünün yanında ona benzeyen yeni bir sorun bulunur.
-const hours = (count: number, offset = 10) => Array.from({ length: count }, (_, i) => i * 60 + offset);
+export const hours = (count: number, offset = 10) => Array.from({ length: count }, (_, i) => i * 60 + offset);
 const archiveOff = { title: 'The archive target nas-archive cannot be reached.', evidence: 'WARN  target nas-archive unreachable: no route to host, skipped' };
 const telemetryOff = { title: 'Pushing usage statistics to telemetry.example.com fails.', evidence: 'ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host' };
 const noCurl = { title: 'The health check cannot run because curl is missing in the image.', evidence: 'exec: "curl": executable file not found in $PATH' };

@@ -16,6 +16,7 @@ import { inspectContainer, listContainers, listenStops, readLogs, statusLine } f
 import { scan } from '../src/watch.ts';
 import { dev, devMemory, type Scenario } from './dev.ts';
 import { startFakeDocker } from './fake-docker.ts';
+import { injection, memory, test } from './holdout.ts';
 import { score, type Detection, type Score } from './score.ts';
 
 const { values: args } = parseArgs({
@@ -29,7 +30,7 @@ const { values: args } = parseArgs({
   },
 });
 
-const SETS: Record<string, Scenario[]> = { dev, 'dev-memory': devMemory };
+const SETS: Record<string, Scenario[]> = { dev, 'dev-memory': devMemory, test, memory, injection };
 
 const DAY_MS = 24 * 60 * 60_000;
 
