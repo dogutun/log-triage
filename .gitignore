@@ -1,0 +1,12 @@
+# Sırlar
+.env
+.env.*
+!.env.example
+
+# Yerel notlar, depoya girmez
+.local/
+CLAUDE.local.md
+
+node_modules/
+__pycache__/
+.venv/

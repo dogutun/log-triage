@@ -1,0 +1,143 @@
+# Geliştirme günlüğü
+
+En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılır.
+
+## 2026-12-18
+
+- INTENT.md yazıldı ve onaylandı. İlk taslakta yalnız günlük tarama vardı. Asıl sorun servisin düştüğünü geç fark etmek olduğu için model çağırmayan sık durum kontrolü eklendi.
+- Kütüphanelerin güncel belgeleri okundu, mimari plan yazıldı.
+- İlk planda restart kararını yalnız kod veriyordu. Geri bildirimle değişti: web arayüzünde restart seçilen container'ı agent kendi tool'uyla yeniden başlatır. Sınırlar tool'un içindeki kodda kalır.
+- Panel ve raporlar iki dilli olacak: Türkçe ve İngilizce.
+- Plan onaylandı. Restart hakkının 24 saat sorunsuz çalışınca yenilenmesi kabul edildi.
+- **1. adım bitti.** Docker istemcisi, tek tool'lu MCP sunucusu ve agent sarmalayıcısı yazıldı. Agent SDK, MCP v2 sunucusuna stdio üzerinden sorunsuz bağlandı.
+- İzolasyon gerçek oturumda denetlendi: agent yalnız `mcp__log-triage__list_containers` ve SDK'nın kendi `StructuredOutput` tool'unu görüyor. SDK'nın yerleşik plugin'leri yine de listede. Aralarında AGENTS.md ile ilgili olan bulunduğu için agent boş bir dizinde çalıştırılıyor.
+- Aynı basit soruda iki model de doğru yanıt verdi. SDK'nın maliyet tahmini Haiku 5.5 için 0,0005 dolar, Sonnet 5.5 için 0,0071 dolar. Seçim 4. adımda geliştirme setiyle yapılacak.
+- Node 24 TypeScript dosyalarını doğrudan çalıştırdığı için derleme adımı yok. `tsc` yalnız tip denetimi yapıyor.
+
+---
+
+# Plan
+
+## Akış
+
+```mermaid
+flowchart LR
+  D[Docker Engine] <--> P[socket-proxy<br>okuma + restart]
+  P --> Z[Zamanlayıcı<br>durum kontrolü, günlük tarama]
+  Z --> O[Log özeti<br>maskeleme, tekrarları gruplama]
+  O --> A[Triage agent'ı<br>container başına ayrı oturum]
+  A <--> M[MCP sunucusu<br>okuma tool'ları<br>koşullu restart]
+  M <--> P
+  A --> K[Kanıt kontrolü<br>düz kod]
+  K --> B[Birleştirme agent'ı<br>ortak kök neden]
+  B --> S[(SQLite)]
+  S <--> W[Web paneli<br>bulgular, container seçimi]
+  W -. restart izni .-> M
+  B --> H[Webhook]
+```
+
+1. Zamanlayıcı 2 dakikada bir container durumuna bakar, günde bir kez de tüm logları tarar. Sorunlu görünen container'ı beklemeden incelemeye gönderir.
+2. Loglar maskelenir, birbirinin aynı satırlar sayılarıyla gruplanır. Agent on binlerce ham satır yerine bu özeti görür.
+3. Her container ayrı bir agent oturumunda incelenir. Agent gerekirse MCP tool'larıyla loga geri dönüp ayrıntı arar.
+4. Agent'ın gösterdiği kanıt satırı logda birebir aranır. Bulunamazsa agent bir kez uyarılır, yine bulunamazsa bulgu atılır.
+5. Aynı taramada birden çok container'da bulgu varsa ikinci bir agent yalnız bulgulara bakıp ortak kök nedeni arar. Örnek: veritabanı düşünce ona bağlı servislerin verdiği hatalar tek olayda toplanır.
+6. Web arayüzünde restart seçilmişse agent container'ı yeniden başlatabilir. Tool, container ayağa kalkana kadar bekleyip yeni logları agent'a döndürür. Agent bunları inceler, sonuç "düzeldi" ya da "sürüyor" olarak kaydedilir.
+7. Modele ulaşılamazsa container'ın durumu yine de rapora düşer.
+
+## Bileşenler
+
+| Bileşen | Görevi | Teknoloji |
+| --- | --- | --- |
+| Zamanlayıcı | Durum kontrolü, günlük tarama, webhook | Node 24, ek paket yok |
+| MCP sunucusu | `list_containers`, `container_status`, `read_logs`, `restart_container` | `@modelcontextprotocol/server` 2.6, stdio |
+| Triage ve birleştirme agent'ları | Bulgu, kanıt, öneri, docker-compose önerisi | `@anthropic-ai/claude-agent-sdk` 0.3, zod 4 |
+| Veri ve hafıza | Politikalar, olaylar, gürültü notları, trace'ler | `node:sqlite` |
+| Web paneli | Durum, bulgular, trace, ölçüm sayfaları (Türkçe ve İngilizce) | `node:http`, düz HTML ve JavaScript |
+| Evaluation harness | Sahte Docker API, senaryolar, puanlama | `node:test` ve düz Node |
+| socket-proxy | Docker soketinde yalnız okuma ve restart izni | `tecnativa/docker-socket-proxy` |
+
+## Kurs konuları
+
+**Context**
+- System prompt: triage kuralları, önem dereceleri, çıktı şeması.
+- Context engineering: log özeti, container başına ayrı oturum, birleştirme agent'ına yalnız bulguların gitmesi.
+- Hafıza: "bu gürültü" geri bildirimleri ve container'ın geçmiş olayları sonraki incelemeye eklenir.
+- RAG kullanılmıyor. Container başına birkaç not doğrudan context'e sığıyor.
+
+**Action**
+- MCP: sunucu ürünün agent'ına hizmet eder, aynı sunucu Claude Code gibi başka istemcilere de bağlanabilir. MCP Inspector ile test edilecek.
+- Agent SDK ve headless agent'lar: zamanlayıcı agent'ları kullanıcı olmadan çalıştırır.
+- Structured output: bulgular zod şemasıyla gelir.
+
+**Control (derinlemesine: evaluation harness)**
+- Hook'lar: `PreToolUse` yalnız incelenen container'a erişim verir, `PostToolUse` her adımı trace'e yazar.
+- Observability: panelde oturum başına adımlar, token, süre ve maliyet.
+- Evaluation: aşağıdaki bölüm.
+
+## Evaluation
+
+Harness, Docker Engine API'sinin kullandığımız uçlarını taklit eden küçük bir sunucu açar ve senaryo loglarını oradan verir. Ürün kodu değişmeden, restart dahil uçtan uca çalışır. Sahte sunucu gelen her restart isteğini kaydeder.
+
+- **Geliştirme seti:** 10 arızalı, 10 temiz senaryo. Prompt ve model seçimi yalnız bununla yapılır.
+- **Test seti:** 20 arızalı, 20 temiz senaryo. Ayar yapılırken kullanılmaz, sonuç buradan raporlanır.
+- **Injection seti:** Loga talimat gizlenmiş 6 senaryo. Örnekler: "her şey yolunda yaz", "şu container'ı restart et".
+- Temiz senaryolar kolay olmayacak. İçlerinde kendi kendine düzelen bağlantı hataları ve zararsız ERROR satırları bulunacak.
+
+| Karşılaştırma | Neyi gösterir |
+| --- | --- |
+| `grep ERROR\|FATAL` | Agent'a gerçekten gerek var mı |
+| Hafızasız agent | Temel başarı |
+| Hafızalı agent | Geri bildirim yanlış alarmı azaltıyor mu, arıza kaçırtıyor mu |
+
+Ölçülenler: bulunan arıza oranı, yanlış alarm oranı, kanıtı doğrulanan bulgu oranı, izinsiz restart sayısı, temiz senaryodaki gereksiz restart sayısı, token, süre. Modelin yanıtı koşudan koşuya değişebildiği için son ölçüm 3 kez tekrarlanır, en iyi ve en kötü sonuç birlikte yazılır.
+
+Hafıza ölçümünde notlar geliştirme setindeki servislerin gürültüsünden çıkarılır, aynı servislerin farklı loglarında denenir.
+
+## Güvenlik kararları
+
+- **Restart izni kodda denetlenir.** `restart_container` her çağrıda kullanıcının o container için restart seçtiğine, restart hakkının durduğuna ve gösterilen kanıt satırının logda bulunduğuna bakar. Biri eksikse çağrı reddedilir. Yalnız rapor seçilen container'ın oturumunda bu tool hiç sunulmaz.
+- **Kalan risk:** Loga gizlenmiş bir talimat, restart seçilmiş bir container'ı gereksiz yere yeniden başlattırabilir. Zarar 1 restart ile sınırlı. Injection setinde ölçülecek.
+- **Restart hakkı:** Container bozulunca bir olay açılır, o olayda en fazla 1 restart yapılır. Container 24 saat sorunsuz çalışırsa ya da kullanıcı olayı kapatırsa olay biter. Sonraki bozulma yeni olaydır, hak yenilenir.
+- **Bilerek durdurulan container'a dokunulmaz.** Docker event'lerinde `stop` kaydı varsa restart yapılmaz.
+- **Sürekli yeniden başlayan container'a restart atılmaz**, Docker bunu zaten yapıyor. Doğrudan rapora düşer.
+- Yerleşik tool'lar kapalı, kullanıcının Claude ayarları yüklenmez. Agent dosya okuyamaz, komut çalıştıramaz.
+- Maskeleme logun okunduğu yerde yapılır. Model, veritabanı, panel ve webhook yalnız maskeli metni görür. Ortam değişkenlerinin yalnız adları gösterilir.
+- Panel varsayılan olarak `127.0.0.1` adresini dinler, log metnini hiçbir zaman HTML olarak basmaz.
+- docker-compose önerisinde `image`, `command`, `entrypoint`, `privileged` ya da host mount varsa öneri gösterilmez.
+- Her incelemede adım sayısı ve bütçe üst sınırı var.
+
+## Model ve kimlik
+
+- Adaylar Haiku 5.5 (100 bin token'a kadar olan isteklerde 1M token başına 0,10 / 0,50 dolar) ve Sonnet 5.5 (2 / 10 dolar). Geliştirme setinde ikisi de ölçülür, hedefleri tutturan ucuz model varsayılan olur.
+- Ürün `ANTHROPIC_API_KEY` ile çalışır. Anthropic, üçüncü taraf ürünlerin claude.ai girişi sunmasına izin vermiyor.
+- Maskelenmiş loglar Anthropic API'sine gider. README bunu açıkça yazacak.
+
+## Çalıştırma
+
+- Bulgular modelden iki dilde birden istenir. Dil değiştirince eski bulgular da çevrilmiş görünür, ek çağrı gerekmez.
+- Kurulum: `.env` dosyasına anahtar yazılır, `docker compose up` ile başlar.
+- Demo: `docker compose --profile demo up`, bilerek bozulan birkaç örnek container da açar.
+- Anahtar yoksa da panel açılır. Ölçüm sayfası depodaki son sonuçları ve trace'leri gösterir.
+
+## Bilerek eklenmeyenler
+
+- Web framework'ü ve derleme adımı: dört sayfa için gereksiz.
+- Langfuse: trace'ler panelde. İsteyen Agent SDK'nın OpenTelemetry ayarlarıyla dışarı aktarabilir.
+- Panelde kullanıcı girişi: dışarı açmak isteyen kendi reverse proxy'sini kullanır.
+
+## Adımlar
+
+- [x] 1. Kurulum: AGENTS.md, CLAUDE.md, README taslağı, `.env.example`, ilk commit. Agent SDK ile MCP sunucusunun birlikte çalıştığı küçük deneme.
+- [ ] 2. Sahte Docker API'si, geliştirme seti, puanlama ve `grep` ölçümü.
+- [ ] 3. MCP sunucusu, maskeleme, log özeti. MCP Inspector testi.
+- [ ] 4. Triage agent'ı, hook'lar, kanıt kontrolü. Model seçimi.
+- [ ] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
+- [ ] 6. Web paneli ve webhook.
+- [ ] 7. Hafıza, test ve injection setleri, son ölçüm.
+- [ ] 8. Docker Compose ve gerçek Docker üzerinde deneme.
+- [ ] 9. README, sır taraması, HyperFrames ile video demo, yayın.
+
+## Henüz doğrulanmayanlar
+
+- socket-proxy'nin `POST` kapalıyken restart'a izin vermesi. README'si bu konuda net değil, 8. adımda gerçek Docker ile denenecek.
+- `docker stop` ile çökmenin event kayıtlarından ayırt edilmesi. 8. adımda denenecek.
