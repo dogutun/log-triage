@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
@@ -50,7 +50,9 @@ CREATE TABLE IF NOT EXISTS note (  -- kullanıcının "bu gürültü" dediği bu
 
 const DEFAULT_DIR = fileURLToPath(new URL('../data', import.meta.url));
 
-// MCP sunucusu ayrı bir süreç olduğu için aynı dosyayı iki süreç açar, WAL bunun için.
+// MCP sunucusu ayrı bir süreç olduğu için aynı dosyayı iki süreç açar, busy_timeout bunun için.
+// Docker Desktop'ta Windows diski için iki önlem var: WAL'ın paylaşımlı belleği programı çökertiyor (SIGBUS),
+// yeni dosyanın inode'u da ilk yazışta değiştiği için SQLite sonrakileri reddediyor. İlk yazış bu yüzden ayrı bir bağlantıyla yapılır.
 let open: { dir: string; db: DatabaseSync } | undefined;
 
 export function db(): DatabaseSync {
@@ -58,8 +60,14 @@ export function db(): DatabaseSync {
   if (open?.dir !== dir) {
     open?.db.close();
     mkdirSync(dir, { recursive: true });
-    const handle = new DatabaseSync(join(dir, 'log-triage.db'));
-    handle.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;');
+    const file = join(dir, 'log-triage.db');
+    if (!existsSync(file)) {
+      const first = new DatabaseSync(file);
+      first.exec('PRAGMA journal_mode = MEMORY; PRAGMA user_version = 1;');
+      first.close();
+    }
+    const handle = new DatabaseSync(file);
+    handle.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = DELETE; PRAGMA foreign_keys = ON;');
     handle.exec(SCHEMA);
     open = { dir, db: handle };
   }

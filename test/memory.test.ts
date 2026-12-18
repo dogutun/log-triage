@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { addNote, deleteNote, ensureIncident, notes, updateIncident } from '../src/db.ts';
+import { addNote, db, deleteNote, ensureIncident, notes, updateIncident } from '../src/db.ts';
 import { recall, type Finding } from '../src/triage.ts';
 
 const DAY = 24 * 60 * 60_000;
@@ -20,6 +20,7 @@ const finding = (en: string): Finding => ({
 test('hafıza: gürültü notu ve kapanmış olay ayrı listelenir, açık olay ve başka container girmez', () => {
   process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'log-triage-test-'));
   assert.equal(recall('web'), null, 'hafıza boşken prompta bir şey eklenmez');
+  assert.equal(db().prepare('PRAGMA journal_mode').get()!.journal_mode, 'delete', 'WAL, Docker Desktop\'ta Windows diskinde çöküyor');
 
   const past = ensureIncident('web', T0);
   updateIncident(past.id, { findings: [finding('Out of memory')], restart_outcome: 'fixed', active: false, closed_at: T0 + DAY });

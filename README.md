@@ -73,7 +73,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 ```
 
-Bulgular ve ayarlar `./log-triage` klasöründe durur, klasörü önceden oluşturman gerekmez.
+Bulgular ve ayarlar `./log-triage` klasöründe durur, klasörü önceden oluşturman gerekmez. Docker Desktop bu klasörü paylaşmak için bir kez izin isteyebilir.
 
 Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayarlar) tablosunda. Compose dosyanı bir depoda tutuyorsan anahtarı, belirteci ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
 

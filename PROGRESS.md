@@ -120,7 +120,8 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Tek container seçeneği de düşünüldü ama seçilmedi. Docker soketini gören nginx ile log okuyan programın ayrı container'larda kalması daha güvenli.
 - Veri artık kullanıcının kendi klasöründe durabiliyor. Docker bu klasörü root adına oluşturduğu için container başlarken sahibini düzeltip programı yetkisiz kullanıcıyla başlatıyor. Veritabanı dosyasını yalnız sahibi okuyabiliyor.
 - Ortak klasör önce kullanıcının diskindeydi. Docker Desktop'a benzetmek için Windows diskinde denenince nginx soketi açamadı (`Not supported`). Klasör artık Docker'ın kendi alanında, docker-proxy onu `volumes_from` ile alıyor. log-triage da başlarken docker-proxy'yi bekliyor.
-- Yeni düzen hem Linux hem Windows diskinde denendi: docker-proxy aniden kapatılıp açıldı, program yeniden başlatıldı, ayar değiştirildi. Docker Desktop'ın kendisinde ve Mac'te denenmedi.
+- Yeni düzen hem Linux hem Windows diskinde denendi: docker-proxy aniden kapatılıp açıldı, program yeniden başlatıldı, ayar değiştirildi. Mac'te denenmedi.
+- Windows'ta gerçek Docker Desktop ile de denendi (Docker VMM). Demo sorunsuz çalıştı, iki servisli örnek ise iki hata gösterdi. Yeniden başlayan program çöküyordu, çünkü SQLite'ın WAL kipindeki paylaşımlı bellek dosyası Windows diskinde çalışmıyor. Yeni veritabanına ilk yazış da reddediliyordu, çünkü dosyanın inode numarası bu sırada değişiyor. WAL bırakıldı, ilk yazış da ayrı bir bağlantıyla yapılıp kapatılıyor. WSL'deki Windows diskiyle yapılan taklit deneme bu hataların ikisini de göstermemişti.
 - README'deki demo komutu PowerShell'de çalışmayan bir yazım kullanıyordu (`DEĞİŞKEN=... komut`), her kabukta çalışan haliyle değiştirildi. Windows'ta satır sonları bozulmasın diye `.gitattributes` eklendi.
 
 ---
