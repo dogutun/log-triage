@@ -109,20 +109,14 @@ Panel parolası HTTP üzerinden şifrelenmeden gider. Yerel ağın dışına aç
 
 ### Webhook
 
-Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. `text` tek başına okunabilir bir mesajdır. Başlığı ve gövdeyi ayrı isteyen bildirim servisleri için aynı mesaj `title` ve `message` alanlarında da bulunur. `level` alanı `critical`, `warn` ya da düzelen sorunda `info` olur. Sorun başkalarına da yol açtıysa tek mesaj gider, etkilenenler `affected` alanında sayılır. Agent sorunu yeniden başlatarak çözdüyse `status` alanı `fixed` olur.
+Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. `title` container'ın adını ve sorunu, `message` nedenini ve sıradaki adımı yazar. Sorun başkalarına da yol açtıysa tek mesaj gider, etkilenenler `message` içinde sayılır. `level` alanı `critical` ya da `warn` olur, agent sorunu yeniden başlatarak çözdüyse `info` olur.
 
 ```json
 {
   "source": "log-triage",
-  "container": "shop-db",
-  "status": "open",
-  "severity": "critical",
   "level": "critical",
   "title": "shop-db: ...",
-  "message": "...",
-  "text": "shop-db: ...\n...",
-  "affected": ["shop-api"],
-  "findings": []
+  "message": "..."
 }
 ```
 

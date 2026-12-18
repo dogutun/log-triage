@@ -135,20 +135,19 @@ test('webhook: yeni sorun bir kez, ortak neden tek mesajda, alıcı bozuksa hata
   await notify([incidentById(db)!, incidentById(api)!], activeIncidents());
   assert.equal(received.length, 1);
   assert.equal(received[0]!.auth, 'Bearer deneme');
-  assert.deepEqual([received[0]!.body.container, received[0]!.body.affected], ['db', ['api']]);
-  assert.match(received[0]!.body.text, /Disk dolu/);
   const sent = received[0]!.body;
-  assert.equal(sent.text, `${sent.title}\n${sent.message}`);
-  assert.equal(sent.title, 'db: Disk dolu');
-  assert.ok(sent.message && !sent.message.includes(sent.title), 'başlık gövdede yinelenmez');
-  assert.equal(sent.level, 'critical');
+  assert.deepEqual(Object.keys(sent).sort(), ['level', 'message', 'source', 'title']);
+  assert.deepEqual([sent.source, sent.level, sent.title], ['log-triage', 'critical', 'db: Disk dolu']);
+  assert.match(sent.message, /Buna bağlı: api/);
   updateIncident(db, { restart_outcome: 'fixed' });
-  assert.equal(webhookBody(incidentById(db)!, [], 'tr').level, 'info', 'düzelen sorun alarm değildir');
+  const fixed = webhookBody(incidentById(db)!, [], 'tr');
+  assert.equal(fixed.level, 'info', 'düzelen sorun alarm değildir');
+  assert.match(fixed.message, /Yeniden başlatıldı, düzeldi/);
   updateIncident(db, { restart_outcome: null });
 
   // Asıl neden eskiden bilinen bir sorunsa yeni etkilenen servis yine bildirilir
   await notify([incidentById(api)!], activeIncidents());
-  assert.equal(received[1]!.body.container, 'api');
+  assert.match(received[1]!.body.title, /^api: /);
 
   status = 500;
   const logged = t.mock.method(console, 'error', () => {});
