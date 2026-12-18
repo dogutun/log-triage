@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isQuoted, keepProven, safeCompose, type Finding } from '../src/triage.ts';
+import { isQuoted } from '../src/evidence.ts';
+import type { ContainerDetail } from '../src/docker.ts';
+import { keepProven, restartObjection, safeCompose, type Finding } from '../src/triage.ts';
 
 const source = ['ERROR:  could not extend file: No space left on device', 'state=exited exitCode=1 oomKilled=false'];
 
@@ -55,4 +57,23 @@ test('docker-compose önerisinde yetki veren ya da kod çalıştıran ayar göst
     assert.equal(safeCompose(bad), null, bad);
   }
   assert.equal(safeCompose(null), null);
+});
+
+test('restart gerekçesi Docker\'ın bildiğiyle çelişemez', () => {
+  const down = (ranMinutes: number) =>
+    ({
+      state: 'exited',
+      exitCode: 137,
+      health: 'none',
+      startedAt: '2026-01-01T00:00:00Z',
+      finishedAt: new Date(Date.parse('2026-01-01T00:00:00Z') + ranMinutes * 60_000).toISOString(),
+    }) as ContainerDetail;
+  assert.match(restartObjection(down(600), 'fixed', false)!, /not restarted/);
+  assert.match(restartObjection(down(600), 'not_needed', false)!, /is down/);
+  assert.match(restartObjection(down(600), 'fails_at_startup', false)!, /ran for 600 minutes/);
+  assert.equal(restartObjection(down(0), 'fails_at_startup', false), null);
+  assert.equal(restartObjection(down(600), 'would_lose_data', false), null);
+  assert.equal(restartObjection(down(600), 'cause_elsewhere', false), null);
+  assert.equal(restartObjection(down(600), 'fixed', true), null);
+  assert.equal(restartObjection({ ...down(600), state: 'running', exitCode: 0 }, 'not_needed', false), null);
 });

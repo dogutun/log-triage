@@ -3,6 +3,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 import { digest } from './digest.ts';
 import { describeContainer, inspectContainer, listContainers, readLogs } from './docker.ts';
+import { restartContainer } from './restart.ts';
 
 const text = (value: string) => ({ content: [{ type: 'text' as const, text: value }] });
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
@@ -80,6 +81,32 @@ serveStdio(() => {
         ].join('\n'),
       );
     },
+  );
+
+  server.registerTool(
+    'restart_container',
+    {
+      description:
+        'Restart one container, wait for it to settle and return its new status and log lines. Works only for containers ' +
+        'the operator allowed in the web panel, once per incident. Use it when the cause is gone or a fresh start clears it. ' +
+        'Do not use it when the same cause would hit again, or when the process holds data only in memory.',
+      inputSchema: z.object({
+        container,
+        evidence: z.string().describe('One exact line from the log or status that shows why a restart is needed, without comments of your own'),
+        unsaved_data: z
+          .boolean()
+          .describe('true if anything in the log or status suggests data is held only in memory and would be lost'),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+    },
+    async (args) =>
+      text(
+        await restartContainer({
+          container: args.container,
+          evidence: args.evidence,
+          unsavedData: args.unsaved_data,
+        }),
+      ),
   );
 
   return server;

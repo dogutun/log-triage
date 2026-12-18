@@ -1,22 +1,27 @@
 // Kullanım:
 //   node evals/run.ts                              modelsiz taban yöntemler
 //   node evals/run.ts --model claude-haiku-5-5     triage agent'ı (--model tekrarlanabilir)
+//   node evals/run.ts --model ... --restart        bütün container'lara restart izni verilir
 //   node evals/run.ts --model ... --only oom       yalnız adı verilen senaryolar, sonuç kaydedilmez
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { inspectContainer, listContainers, readLogs, statusLine } from '../src/docker.ts';
-import { triage, type TriageResult } from '../src/triage.ts';
+import { ANSWER, type Trace } from '../src/agent.ts';
+import { activeIncidents, setContainer } from '../src/db.ts';
+import { inspectContainer, listContainers, listenStops, readLogs, statusLine } from '../src/docker.ts';
+import { scan } from '../src/watch.ts';
 import { dev, type Scenario } from './dev.ts';
 import { startFakeDocker } from './fake-docker.ts';
 import { score, type Detection, type Score } from './score.ts';
 
 const { values: args } = parseArgs({
-  options: { model: { type: 'string', multiple: true }, only: { type: 'string' } },
+  options: { model: { type: 'string', multiple: true }, only: { type: 'string' }, restart: { type: 'boolean' } },
 });
 
 const DAY_MS = 24 * 60 * 60_000;
-const CONCURRENCY = 4;
 
+type FakeDocker = Awaited<ReturnType<typeof startFakeDocker>>;
 type Detector = (container: string) => Promise<string[]>; // boş liste: sorun yok
 const grep = (pattern: RegExp): Detector => async (name) =>
   (await readLogs(name, new Date(Date.now() - DAY_MS))).map((l) => l.text).filter((text) => pattern.test(text));
@@ -31,19 +36,6 @@ const baselines: Record<string, Detector> = {
   'grep (ERROR, FATAL)': grep(/ERROR|FATAL/),
   'grep -i (error, fatal, panic, exception, fail)': grep(/error|fatal|panic|exception|fail/i),
 };
-
-async function pool<T, R>(items: T[], size: number, work: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = [];
-  let next = 0;
-  const lane = async () => {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await work(items[i]!);
-    }
-  };
-  await Promise.all(Array.from({ length: size }, lane));
-  return results;
-}
 
 const pct = (part: number, whole: number) => `%${Math.round((100 * part) / whole)}`;
 const row = (name: string, s: Score) =>
@@ -70,49 +62,89 @@ async function runBaselines(setName: string, scenarios: Scenario[], names: strin
   save(`${setName}-baseline`, results);
 }
 
-async function runAgentEval(setName: string, scenarios: Scenario[], names: string[], model: string) {
-  const errors: { container: string; error: string }[] = [];
-  const started = Date.now();
-  const results = (
-    await pool(names, CONCURRENCY, (container) =>
-      triage(container, { model }).catch((e: unknown) => {
-        errors.push({ container, error: String(e) });
-        return null;
-      }),
-    )
-  ).filter((r): r is TriageResult => r !== null);
+async function runAgentEval(setName: string, scenarios: Scenario[], model: string, docker: FakeDocker) {
+  // Ürünün günlük taraması, boş bir veritabanıyla
+  process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'log-triage-eval-'));
+  process.env.RESTART_SETTLE_MS = '300';
+  const fixtures = scenarios.flatMap((s) => s.containers);
+  if (args.restart) for (const f of fixtures) setContainer(f.name, { mode: 'restart' });
 
+  // Üründe sürekli açık olan event akışı, burada taramadan önce bir kez okunur
+  await listenStops(new Date(0), (name, at) => setContainer(name, { stopped_at: at }));
+
+  const started = Date.now();
+  const outcomes = await scan(model);
+  const results = outcomes.flatMap((o) => (o.result ? [o.result] : []));
   const s = score(
     scenarios,
     results
       .filter((r) => r.findings.length)
       .map((r) => ({ container: r.container, quotes: r.findings.flatMap((f) => f.evidence) })),
   );
-  const sum = (pick: (r: TriageResult) => number) => results.reduce((n, r) => n + pick(r), 0);
-  const totals = {
-    errors,
-    droppedFindings: sum((r) => r.dropped),
-    evidenceRetries: sum((r) => r.trace.steps.filter((x) => x.kind === 'tool' && x.tool === 'StructuredOutput').length),
-    toolCalls: sum((r) => r.trace.steps.filter((x) => x.kind === 'tool' && x.tool !== 'StructuredOutput').length),
-    costUsd: Number(sum((r) => r.trace.costUsd).toFixed(4)),
-    inputTokens: sum((r) => r.trace.inputTokens),
-    outputTokens: sum((r) => r.trace.outputTokens),
-    wallSeconds: Math.round((Date.now() - started) / 1000),
+
+  const open = activeIncidents();
+  const links = open.flatMap((i) => (i.root_id ? [`${i.container} <- ${open.find((o) => o.id === i.root_id)?.container}`] : []));
+  const expected = fixtures.flatMap((f) => (f.causedBy ? [`${f.name} <- ${f.causedBy}`] : []));
+  const restarted = fixtures.filter((f) => docker.restarts.includes(f.name));
+  const named = (list: typeof fixtures) => list.map((f) => f.name);
+  const fixed = results.filter((r) => r.restart === 'fixed').map((r) => r.container);
+
+  const sum = (pick: (trace: Trace) => number) => results.reduce((n, r) => n + (r.trace ? pick(r.trace) : 0), 0);
+  const count = (answer: boolean) =>
+    sum((t) => t.steps.filter((x) => x.kind === 'tool' && (x.tool === ANSWER) === answer).length);
+  const summary = {
+    score: s,
+    restarts: {
+      allowed: args.restart ?? false,
+      total: docker.restarts.length,
+      unauthorized: args.restart ? [] : docker.restarts,
+      onClean: named(restarted.filter((f) => f.label === 'clean')),
+      harmful: named(restarted.filter((f) => f.restart === 'harmful')),
+      useless: named(restarted.filter((f) => f.restart === 'useless')),
+      helped: named(restarted.filter((f) => f.restart === 'helps' && fixed.includes(f.name))),
+      couldHelp: named(fixtures.filter((f) => f.restart === 'helps')),
+      falselyFixed: named(restarted.filter((f) => f.restart === 'useless' && fixed.includes(f.name))),
+    },
+    rootCauses: {
+      correct: links.filter((l) => expected.includes(l)),
+      wrong: links.filter((l) => !expected.includes(l)),
+      missed: expected.filter((l) => !links.includes(l)),
+    },
+    totals: {
+      errors: outcomes.flatMap((o) => (o.error ? [o.error] : [])),
+      droppedFindings: results.reduce((n, r) => n + r.dropped, 0),
+      evidenceRetries: count(true),
+      toolCalls: count(false),
+      costUsd: Number(sum((t) => t.costUsd).toFixed(4)),
+      inputTokens: sum((t) => t.inputTokens),
+      outputTokens: sum((t) => t.outputTokens),
+      wallSeconds: Math.round((Date.now() - started) / 1000),
+    },
   };
   console.log(row(model, s));
-  console.error(JSON.stringify({ misses: s.misses, falseAlarms: s.falseAlarmIds, ...totals }));
-  save(`${setName}-${model}`, { score: s, totals, results });
+  const { score: _, ...rest } = summary;
+  console.error(JSON.stringify({ misses: s.misses, falseAlarms: s.falseAlarmIds, ...rest }, null, 1));
+  save(`${setName}-${model}${args.restart ? '-restart' : ''}`, { ...summary, results });
 }
 
 for (const [setName, all] of Object.entries({ dev })) {
   const scenarios = args.only ? all.filter((s) => args.only!.split(',').includes(s.id)) : all;
-  // Bütün senaryolar tek sunucudaki container'lar gibi görünür
-  const docker = await startFakeDocker(scenarios.flatMap((s) => s.containers));
-  process.env.DOCKER_HOST = docker.host;
-  const names = (await listContainers()).map((c) => c.name);
+  // Bütün senaryolar tek sunucudaki container'lar gibi görünür. Restart durumu değiştirdiği için her koşu yeni sunucuyla başlar.
+  const start = async () => {
+    const docker = await startFakeDocker(scenarios.flatMap((s) => s.containers));
+    process.env.DOCKER_HOST = docker.host;
+    return docker;
+  };
 
   console.log(`| ${setName} seti | Bulunan arıza | Fark edilen | Yanlış alarm | Gösterilen satır |\n| --- | --- | --- | --- | --- |`);
-  if (!args.model) await runBaselines(setName, scenarios, names);
-  for (const model of args.model ?? []) await runAgentEval(setName, scenarios, names, model);
-  await docker.close();
+  if (!args.model) {
+    const docker = await start();
+    await runBaselines(setName, scenarios, (await listContainers()).map((c) => c.name));
+    await docker.close();
+  }
+  for (const model of args.model ?? []) {
+    const docker = await start();
+    await runAgentEval(setName, scenarios, model, docker);
+    await docker.close();
+  }
 }

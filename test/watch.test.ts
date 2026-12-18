@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeEach, test } from 'node:test';
+import { startFakeDocker, type Fixture } from '../evals/fake-docker.ts';
+import { validGroups } from '../src/correlate.ts';
+import { activeIncidents, claimRestart, containerRow, openIncident, setContainer } from '../src/db.ts';
+import { inspectContainer, listenStops } from '../src/docker.ts';
+import { stoppedByUser } from '../src/restart.ts';
+import type { Finding } from '../src/triage.ts';
+import { newlyBroken, nextAt, record } from '../src/watch.ts';
+
+const HOUR = 60 * 60_000;
+const T0 = Date.parse('2026-01-05T07:00:00Z');
+
+const finding: Finding = {
+  severity: 'critical',
+  title: { tr: 'a', en: 'a' },
+  explanation: { tr: 'a', en: 'a' },
+  suggestion: { tr: 'a', en: 'a' },
+  evidence: ['kanıt satırı'],
+  compose_suggestion: null,
+};
+const bad = (restart: 'fixed' | 'persists' | null = null) => ({ container: 'web', findings: [finding], restart, restartSkipped: null });
+const clean = { container: 'web', findings: [], restart: null, restartSkipped: null };
+
+beforeEach(() => {
+  process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'log-triage-test-'));
+});
+
+test('aynı arızada tek restart, 24 saat sorunsuz çalışınca hak yenilenir', () => {
+  // Pazartesi: çöktü, restart düzeltti
+  assert.ok(claimRestart('web', T0));
+  assert.ok(record(bad('fixed'), T0), 'yeni olay bildirilir');
+  assert.equal(openIncident('web')!.restart_outcome, 'fixed');
+  assert.equal(activeIncidents().length, 0, 'düzelen sorun açık görünmez');
+
+  // 20 dakika sonra aynı arıza: hak yok, restart çözmemiş sayılır, yeniden bildirilir
+  assert.equal(claimRestart('web', T0 + HOUR / 3), false);
+  assert.ok(record(bad(), T0 + HOUR / 3));
+  assert.equal(openIncident('web')!.restart_outcome, 'persists');
+  assert.equal(record(bad(), T0 + HOUR / 2), null, 'süren sorun her seferinde bildirilmez');
+
+  // Temiz tarama erken gelirse olay açık kalır, 24 saat dolunca kapanır
+  record(clean, T0 + 10 * HOUR);
+  assert.ok(openIncident('web'));
+  assert.equal(claimRestart('web', T0 + 10 * HOUR), false);
+  record(clean, T0 + 25 * HOUR);
+  assert.equal(openIncident('web'), null);
+
+  // Sonraki bozulma yeni olay, yeni hak
+  assert.ok(claimRestart('web', T0 + 72 * HOUR));
+});
+
+const fixture = (name: string, state: Fixture['state'], extra: Partial<Fixture> = {}): Fixture => ({
+  name,
+  image: 'x',
+  label: 'clean',
+  state,
+  lines: [[30, 'son satır']],
+  ...extra,
+});
+
+test('durum kontrolü yalnız yeni bozulanı seçer', async (t) => {
+  const docker = await startFakeDocker([
+    fixture('ok', {}),
+    fixture('job', { status: 'exited', exitCode: 0 }),
+    fixture('crashed', { status: 'exited', exitCode: 1 }),
+    fixture('sick', { health: 'unhealthy' }),
+    fixture('loop', { status: 'restarting', exitCode: 1 }),
+    fixture('stopped', { status: 'exited', exitCode: 143 }, { stoppedByUser: true }),
+    fixture('ignored', { status: 'exited', exitCode: 1 }, { ignore: true }),
+  ]);
+  t.after(() => docker.close());
+  process.env.DOCKER_HOST = docker.host;
+
+  await listenStops(new Date(0), (name, at) => setContainer(name, { stopped_at: at }));
+  assert.ok(stoppedByUser(await inspectContainer('stopped')));
+  assert.ok(!stoppedByUser(await inspectContainer('crashed')));
+  assert.deepEqual(await newlyBroken(), ['crashed', 'sick', 'loop']);
+
+  // İncelenmiş durum tekrar seçilmez
+  const { finishedAt } = await inspectContainer('crashed');
+  setContainer('crashed', { seen_state: `exited|1|none|${finishedAt}`, triaged_at: Date.now() });
+  setContainer('loop', { seen_state: 'restarting', triaged_at: Date.now() });
+  assert.deepEqual(await newlyBroken(), ['sick']);
+
+  // Aynı container yeniden çökerse bekleme süresinden sonra yine seçilir
+  setContainer('crashed', { seen_state: 'exited|1|none|2020-01-01T00:00:00Z', triaged_at: Date.now() - 60_000 });
+  assert.deepEqual(await newlyBroken(), ['sick']);
+  assert.deepEqual(await newlyBroken(Date.now() + 15 * 60_000), ['crashed', 'sick']);
+});
+
+test('restart edilip hemen çöken container kullanıcı durdurmuş sayılmaz', async (t) => {
+  const docker = await startFakeDocker([
+    fixture('web', { status: 'exited', exitCode: 1 }, { afterRestart: { state: { status: 'exited', exitCode: 1 }, lines: ['yine çöktü'] } }),
+  ]);
+  t.after(() => docker.close());
+  process.env.DOCKER_HOST = docker.host;
+  setContainer('web', { stopped_at: Date.now() - 1 }); // "docker restart" da stop event'i üretir
+  await new Promise((done) => setTimeout(done, 5));
+  await fetch(`${docker.host.replace('tcp', 'http')}/containers/web/restart`, { method: 'POST' });
+  assert.ok(!stoppedByUser(await inspectContainer('web')));
+});
+
+test('container ayarı kısmi güncellemede korunur', () => {
+  setContainer('web', { mode: 'restart' });
+  setContainer('web', { stopped_at: 5 });
+  assert.deepEqual({ ...containerRow('web') }, { mode: 'restart', seen_state: null, triaged_at: null, stopped_at: 5 });
+  assert.equal(containerRow('yok').mode, 'report');
+});
+
+test('ortak neden grupları: uydurma ad, kendine bağlama ve çift kullanım atılır', () => {
+  const reason = { tr: 'a', en: 'a' };
+  assert.deepEqual(
+    validGroups(
+      [
+        { root: 'db', affected: ['api', 'db', 'uydurma', 'api'], reason },
+        { root: 'api', affected: ['web'], reason },
+        { root: 'yok', affected: ['web'], reason },
+        { root: 'web', affected: ['api'], reason },
+      ],
+      ['db', 'api', 'web'],
+    ),
+    [{ root: 'db', affected: ['api'], reason }],
+  );
+});
+
+test('bir sonraki tarama saati', () => {
+  const at = (h: number, m: number) => new Date(2026, 0, 5, h, m);
+  assert.deepEqual(nextAt('07:00', at(6, 59)), at(7, 0));
+  assert.deepEqual(nextAt('07:00', at(7, 0)), new Date(2026, 0, 6, 7, 0));
+  assert.throws(() => nextAt('7:00'));
+  assert.throws(() => nextAt('24:00'));
+});

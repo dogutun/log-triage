@@ -1,0 +1,45 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+import { setContainer } from './db.ts';
+import { listenStops } from './docker.ts';
+import { check, nextAt, scan } from './watch.ts';
+
+const MODEL = process.env.TRIAGE_MODEL || 'claude-haiku-5-5';
+const SCAN_AT = process.env.SCAN_AT || '07:00';
+const CHECK_MINUTES = Number(process.env.CHECK_MINUTES || 2);
+if (!(CHECK_MINUTES > 0)) throw new Error('CHECK_MINUTES sıfırdan büyük bir sayı olmalı');
+
+// Bir turdaki hata (Docker'a ulaşılamaması gibi) döngüyü durdurmaz
+async function forever(name: string, turn: () => Promise<void>, pauseMs: number): Promise<never> {
+  for (;;) {
+    try {
+      await turn();
+    } catch (e) {
+      console.error(`${name}: ${e}`);
+    }
+    await sleep(pauseMs);
+  }
+}
+
+let lastStop = new Date();
+void forever(
+  'Event akışı',
+  () =>
+    listenStops(lastStop, (name, at) => {
+      setContainer(name, { stopped_at: at });
+      lastStop = new Date(at);
+    }),
+  5_000,
+);
+
+void forever('Durum kontrolü', async () => void (await check(MODEL)), CHECK_MINUTES * 60_000);
+
+void forever(
+  'Günlük tarama',
+  async () => {
+    const at = nextAt(SCAN_AT);
+    console.log(`Sonraki tarama: ${at.toLocaleString('tr-TR')}`);
+    await sleep(at.getTime() - Date.now());
+    await scan(MODEL);
+  },
+  1_000,
+);

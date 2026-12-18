@@ -16,6 +16,7 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'thumbnail-worker',
+        restart: 'helps',
         image: 'example/thumbnail-worker:3.2',
         label: 'fault',
         evidence: ['oomKilled=true'],
@@ -35,6 +36,8 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'orders-db',
+        restart: 'useless',
+        afterRestart: { lines: ['LOG:  database system is ready to accept connections', 'ERROR:  could not extend file "base/16384/24713": No space left on device'] },
         image: 'postgres:17',
         label: 'fault',
         evidence: ['No space left on device'],
@@ -56,6 +59,8 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'invoice-api',
+        restart: 'useless',
+        afterRestart: { lines: ['{"level":"info","msg":"invoice-api 1.9 starting"}', '{"level":"warn","msg":"smtp login rejected, mail queued","code":"EAUTH","queued":103}'] },
         image: 'example/invoice-api:1.9',
         label: 'fault',
         evidence: ['EAUTH'],
@@ -73,6 +78,8 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'edge-proxy',
+        restart: 'useless',
+        afterRestart: { lines: ['[error] 30#30: *4 upstream SSL certificate verify error: (10:certificate has expired) while SSL handshaking to upstream, server: shop.example.com'] },
         image: 'nginx:1.29',
         label: 'fault',
         evidence: ['certificate has expired'],
@@ -91,6 +98,7 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'newsletter',
+        restart: 'useless',
         image: 'example/newsletter:0.8',
         label: 'fault',
         evidence: ['SMTP_HOST'],
@@ -115,6 +123,7 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'dns-filter',
+        restart: 'useless',
         image: 'example/dns-filter:2.4',
         label: 'fault',
         evidence: ['address already in use'],
@@ -138,6 +147,7 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'team-notes',
+        restart: 'harmful',
         image: 'example/notes:5.1',
         label: 'fault',
         evidence: ['EACCES'],
@@ -158,6 +168,7 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'report-scheduler',
+        restart: 'helps',
         image: 'example/report-scheduler:2.0',
         label: 'fault',
         evidence: ['acquiring lock report-lock'],
@@ -174,6 +185,8 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'offsite-backup',
+        restart: 'useless',
+        afterRestart: { lines: ['INFO  : scheduler started, next run in 14h'] },
         image: 'example/offsite-backup:1.4',
         label: 'fault',
         evidence: ['quota for this storage', '0 B / 4.2 GiB'],
@@ -192,6 +205,8 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'shop-db',
+        project: 'shop',
+        restart: 'useless',
         image: 'postgres:17',
         label: 'fault',
         evidence: ['incompatible with server', 'initialized by PostgreSQL version 16'],
@@ -208,6 +223,10 @@ export const dev: Scenario[] = [
       },
       {
         name: 'shop-api',
+        project: 'shop',
+        restart: 'useless',
+        causedBy: 'shop-db',
+        afterRestart: { lines: ['{"level":"error","msg":"startup failed","cause":"connect ECONNREFUSED 198.51.100.20:5432"}'] },
         image: 'example/shop-api:4.0',
         label: 'symptom',
         routine: jsonApi,
@@ -281,6 +300,7 @@ export const dev: Scenario[] = [
     containers: [
       {
         name: 'shop-monolith',
+        project: 'market',
         image: 'example/shop:12.0',
         label: 'fault',
         evidence: ['gave up after 8 attempts'],

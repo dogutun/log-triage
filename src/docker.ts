@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { createInterface } from 'node:readline';
 import { mask, maskLines } from './mask.ts';
 
 // DOCKER_HOST: "tcp://host:port" (socket-proxy, testler) ya da "unix:///var/run/docker.sock"
@@ -27,7 +28,7 @@ function request(method: 'GET' | 'POST', path: string): Promise<Buffer> {
   });
 }
 
-export type ContainerSummary = { name: string; image: string; state: string; status: string };
+export type ContainerSummary = { name: string; image: string; state: string; status: string; ignored: boolean };
 
 export async function listContainers(): Promise<ContainerSummary[]> {
   const rows = JSON.parse((await request('GET', '/containers/json?all=1')).toString()) as {
@@ -35,12 +36,14 @@ export async function listContainers(): Promise<ContainerSummary[]> {
     Image: string;
     State: string;
     Status: string;
+    Labels?: Record<string, string>;
   }[];
   return rows.map((r) => ({
     name: (r.Names[0] ?? '').replace(/^\//, ''),
     image: r.Image,
     state: r.State,
     status: r.Status,
+    ignored: r.Labels?.['log-triage.ignore'] === 'true',
   }));
 }
 
@@ -63,6 +66,8 @@ export type ContainerDetail = {
   ports: string[];
   envNames: string[]; // değerler hiç okunmaz
   composeService: string;
+  composeProject: string;
+  dependsOn: string; // compose depends_on, ör. "db:service_healthy:false"
 };
 
 export async function inspectContainer(name: string): Promise<ContainerDetail> {
@@ -90,7 +95,19 @@ export async function inspectContainer(name: string): Promise<ContainerDetail> {
     ),
     envNames: (raw.Config.Env ?? []).map((pair: string) => pair.split('=', 1)[0]!),
     composeService: raw.Config.Labels?.['com.docker.compose.service'] ?? '',
+    composeProject: raw.Config.Labels?.['com.docker.compose.project'] ?? '',
+    dependsOn: raw.Config.Labels?.['com.docker.compose.depends_on'] ?? '',
   };
+}
+
+// Yalnız duruma bakarak bozuk sayılan container. Sıfır koduyla kapanan iş bozuk değildir.
+export function isBroken(c: ContainerDetail): boolean {
+  return (
+    c.state === 'restarting' ||
+    c.state === 'dead' ||
+    (c.state === 'exited' && c.exitCode !== 0) ||
+    (c.state === 'running' && c.health === 'unhealthy')
+  );
 }
 
 // Durumun kanıt olarak alıntılanabilen tek satırlık hali
@@ -105,6 +122,8 @@ export function describeContainer(c: ContainerDetail): string {
   const facts: [string, string][] = [
     ['image', c.image],
     ['composeService', c.composeService],
+    ['composeProject', c.composeProject],
+    ['dependsOn', c.dependsOn],
     ['startedAt', c.startedAt],
     ['finishedAt', c.state === 'running' ? '' : c.finishedAt],
     ['error', c.error],
@@ -156,4 +175,35 @@ export function parseLogs(body: Buffer, tty: boolean): LogLine[] {
       }),
   );
   return lines.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+}
+
+// Docker'da yazan tek istek. Kurallar restart.ts içinde, doğrudan çağırma.
+export async function requestRestart(name: string): Promise<void> {
+  await request('POST', `/containers/${encodeURIComponent(name)}/restart`);
+}
+
+// Bilerek durdurmaları dinler, bağlantı kapanınca döner. Docker yalnız son 256 event'i sakladığı için
+// sonradan sormak güvenilir değil, akış açık tutulur.
+export function listenStops(since: Date, onStop: (name: string, at: number) => void): Promise<void> {
+  const filters = encodeURIComponent(JSON.stringify({ type: ['container'], event: ['stop'] }));
+  const path = `/events?since=${Math.floor(since.getTime() / 1000)}&filters=${filters}`;
+  return new Promise((resolve, reject) => {
+    const req = http.request({ ...target(), path }, (res) => {
+      if (res.statusCode !== 200) {
+        res.resume();
+        reject(new Error(`Docker event akışı: ${res.statusCode}`));
+        return;
+      }
+      const lines = createInterface({ input: res });
+      lines.on('line', (line) => {
+        if (!line.trim()) return;
+        const event = JSON.parse(line) as { timeNano: number; Action: string; Actor: { Attributes: { name: string } } };
+        if (event.Action === 'stop') onStop(event.Actor.Attributes.name, Math.floor(event.timeNano / 1e6));
+      });
+      lines.on('close', resolve);
+      res.on('error', reject);
+    });
+    req.on('error', reject);
+    req.end();
+  });
 }

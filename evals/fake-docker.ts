@@ -26,11 +26,15 @@ export type Fixture = {
   routineUntilMin?: number; // olağan satırlar bu kadar dakika önce kesilir
   lines?: Line[];
   stoppedByUser?: boolean;
+  ignore?: boolean; // log-triage.ignore etiketi
   env?: string[]; // "AD=değer", değerin ürüne sızmadığı testte denetlenir
   mounts?: string[];
   memoryMb?: number;
+  project?: string; // compose projesi, tanımsızsa container'ın kendi adı
   healthOutput?: string;
   afterRestart?: { state?: Partial<State>; lines: string[] };
+  restart?: 'helps' | 'useless' | 'harmful'; // restart bu arızaya ne yapar, tanımsızsa puanlanmaz
+  causedBy?: string; // symptom: asıl nedenin olduğu container
 };
 
 const DAY_MIN = 24 * 60;
@@ -79,6 +83,7 @@ export async function startFakeDocker(fixtures: Fixture[]) {
       {
         fixture: f,
         log: buildLog(f, now),
+        startedAt: null as string | null,
         state: { status: 'running', exitCode: 0, oomKilled: false, health: 'none', restartCount: 0, ...f.state } as State,
       },
     ]),
@@ -94,15 +99,24 @@ export async function startFakeDocker(fixtures: Fixture[]) {
         [...containers.values()].map(({ fixture, state }) => ({
           Names: [`/${fixture.name}`],
           Image: fixture.image,
+          Labels: fixture.ignore ? { 'log-triage.ignore': 'true' } : {},
           State: state.status,
           Status: state.status === 'running' ? 'Up' : `${state.status} (${state.exitCode})`,
         })),
       );
     }
     if (req.method === 'GET' && url.pathname === '/events') {
-      const stops = fixtures.filter((f) => f.stoppedByUser);
+      const stops = [...containers.values()].filter((c) => c.fixture.stoppedByUser);
       return res.end(
-        stops.map((f) => JSON.stringify({ Type: 'container', Action: 'stop', Actor: { Attributes: { name: f.name } } }) + '\n').join(''),
+        stops
+          .map(({ fixture, log }) => ({
+            Type: 'container',
+            Action: 'stop',
+            Actor: { Attributes: { name: fixture.name } },
+            timeNano: log.at(-1)!.time.getTime() * 1e6,
+          }))
+          .map((event) => JSON.stringify(event) + '\n')
+          .join(''),
       );
     }
 
@@ -120,7 +134,7 @@ export async function startFakeDocker(fixtures: Fixture[]) {
           Status: state.status,
           ExitCode: state.exitCode,
           OOMKilled: state.oomKilled,
-          StartedAt: found.log[0]?.time.toISOString() ?? last,
+          StartedAt: found.startedAt ?? found.log[0]?.time.toISOString() ?? last,
           FinishedAt: state.status === 'running' ? '0001-01-01T00:00:00Z' : last,
           ...(state.health !== 'none' && { Health: { Status: state.health, Log: [{ Output: fixture.healthOutput ?? '' }] } }),
         },
@@ -128,7 +142,10 @@ export async function startFakeDocker(fixtures: Fixture[]) {
           Image: fixture.image,
           Tty: false,
           Env: fixture.env ?? [],
-          Labels: { 'com.docker.compose.service': fixture.name },
+          Labels: {
+            'com.docker.compose.service': fixture.name,
+            'com.docker.compose.project': fixture.project ?? fixture.name,
+          },
         },
         HostConfig: {
           RestartPolicy: { Name: fixture.restartPolicy ?? 'unless-stopped' },
@@ -148,6 +165,7 @@ export async function startFakeDocker(fixtures: Fixture[]) {
       // Restart arızayı gidermiyorsa senaryo bunu afterRestart içinde kendisi söyler.
       found.state = { ...state, status: 'running', exitCode: 0, oomKilled: false, ...fixture.afterRestart?.state };
       const time = new Date();
+      found.startedAt = time.toISOString();
       found.log.push(...(fixture.afterRestart?.lines ?? []).map((text) => ({ time, text })));
       return res.writeHead(204).end();
     }

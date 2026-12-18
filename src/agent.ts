@@ -9,15 +9,18 @@ const MCP_ENTRY = new URL('./mcp.ts', import.meta.url).pathname;
 const EMPTY_DIR = mkdtempSync(join(tmpdir(), 'log-triage-'));
 
 const PREFIX = 'mcp__log-triage__';
-const MCP_TOOLS = ['list_containers', 'container_status', 'summarize_logs', 'read_logs'] as const;
+const MCP_TOOLS = ['list_containers', 'container_status', 'summarize_logs', 'read_logs', 'restart_container'] as const;
 export type ToolName = (typeof MCP_TOOLS)[number];
+
+// MCP sunucusuna yalnız bu ayarlar geçer. API anahtarı geçmez.
+const MCP_ENV = ['DOCKER_HOST', 'DATA_DIR', 'RESTART_SETTLE_MS'];
 
 // SDK yapılandırılmış yanıtı bu addaki bir tool çağrısı olarak verir
 export const ANSWER = 'StructuredOutput';
 
 export type Step =
   | { kind: 'text'; text: string }
-  | { kind: 'tool'; tool: string; input: unknown; output?: string; ms?: number; denied?: string };
+  | { kind: 'tool'; tool: string; input: unknown; output?: string; error?: string; ms?: number; denied?: string };
 
 export type Trace = {
   model: string;
@@ -53,7 +56,7 @@ export async function runAgent<T extends z.ZodType>(
 ): Promise<{ output: z.infer<T>; trace: Trace }> {
   const steps: Step[] = [];
   const calls = new Map<string, Extract<Step, { kind: 'tool' }>>();
-  const dockerHost = process.env.DOCKER_HOST;
+  const mcpEnv = Object.fromEntries(MCP_ENV.flatMap((key) => (process.env[key] ? [[key, process.env[key]]] : [])));
 
   const session = query({
     prompt: run.prompt,
@@ -71,15 +74,9 @@ export async function runAgent<T extends z.ZodType>(
       persistSession: false,
       maxTurns: run.maxTurns,
       maxBudgetUsd: run.maxBudgetUsd,
-      mcpServers: {
-        'log-triage': {
-          type: 'stdio',
-          command: process.execPath,
-          args: [MCP_ENTRY],
-          env: dockerHost ? { DOCKER_HOST: dockerHost } : {},
-          alwaysLoad: true,
-        },
-      },
+      mcpServers: run.tools.length
+        ? { 'log-triage': { type: 'stdio', command: process.execPath, args: [MCP_ENTRY], env: mcpEnv, alwaysLoad: true } }
+        : {},
       outputFormat: {
         type: 'json_schema',
         schema: z.toJSONSchema(run.schema, { target: 'draft-7' }) as Record<string, unknown>,
@@ -114,6 +111,18 @@ export async function runAgent<T extends z.ZodType>(
                 if (input.hook_event_name !== 'PostToolUse') return {};
                 const step = calls.get(input.tool_use_id);
                 if (step) Object.assign(step, { output: clip(input.tool_response), ms: input.duration_ms });
+                return {};
+              },
+            ],
+          },
+        ],
+        PostToolUseFailure: [
+          {
+            hooks: [
+              async (input) => {
+                if (input.hook_event_name !== 'PostToolUseFailure') return {};
+                const step = calls.get(input.tool_use_id);
+                if (step) Object.assign(step, { error: clip(input.error), ms: input.duration_ms });
                 return {};
               },
             ],
