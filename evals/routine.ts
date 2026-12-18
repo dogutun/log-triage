@@ -40,3 +40,14 @@ export const redis: Routine = (r) =>
 
 export const scheduler: Routine = (r) =>
   `INFO  scheduler tick finished, ${int(r, 0, 4)} reports sent, next in 120s`;
+
+// Zamanlanmış işler. 14 numaralı iş hiç üretilmez, arıza senaryosu onu kullanır.
+export const cron: Routine = (r) =>
+  `job ${pick(r, [11, 12, 13, 15, 16, 17])} finished exit=0 in ${int(r, 40, 900)}ms`;
+
+// Çok sayıda farklı cümle üreten konuşkan uygulama: özet bütün kalıpları gösteremez
+export const chatter: Routine = (r) =>
+  `${pick(r, ['billing', 'catalog', 'search', 'mailer', 'auth', 'media', 'reports', 'sync'])}: ` +
+  `${pick(r, ['loaded', 'refreshed', 'queued', 'archived', 'indexed', 'published', 'compacted', 'scheduled'])} ` +
+  `${pick(r, ['price list', 'session store', 'thumbnail set', 'invoice batch', 'tag index', 'webhook list', 'user segment', 'feed'])} ` +
+  `for ${pick(r, ['north', 'south', 'east', 'west', 'central'])} region`;

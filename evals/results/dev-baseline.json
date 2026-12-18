@@ -1,9 +1,9 @@
 {
   "durum": {
-    "faults": 10,
+    "faults": 14,
     "flagged": 5,
     "found": 1,
-    "clean": 10,
+    "clean": 14,
     "falseAlarms": 1,
     "quotedLines": 6,
     "misses": [
@@ -15,19 +15,23 @@
       "volume-permission",
       "silent-hang",
       "backup-quota",
-      "db-upgrade-cascade"
+      "db-upgrade-cascade",
+      "job-exit-code",
+      "memory-trend",
+      "latency-climb",
+      "buried-giveup"
     ],
     "falseAlarmIds": [
       "user-stopped"
     ]
   },
   "grep (ERROR, FATAL)": {
-    "faults": 10,
+    "faults": 14,
     "flagged": 2,
     "found": 2,
-    "clean": 10,
-    "falseAlarms": 2,
-    "quotedLines": 11,
+    "clean": 14,
+    "falseAlarms": 3,
+    "quotedLines": 19,
     "misses": [
       "oom",
       "smtp-auth",
@@ -36,24 +40,33 @@
       "port-in-use",
       "volume-permission",
       "silent-hang",
-      "backup-quota"
+      "backup-quota",
+      "job-exit-code",
+      "memory-trend",
+      "latency-climb",
+      "buried-giveup"
     ],
     "falseAlarmIds": [
       "db-client-errors",
-      "health-blip"
+      "health-blip",
+      "ci-user-failures"
     ]
   },
   "grep -i (error, fatal, panic, exception, fail)": {
-    "faults": 10,
+    "faults": 14,
     "flagged": 7,
     "found": 7,
-    "clean": 10,
-    "falseAlarms": 9,
-    "quotedLines": 272,
+    "clean": 14,
+    "falseAlarms": 12,
+    "quotedLines": 295,
     "misses": [
       "oom",
       "smtp-auth",
-      "silent-hang"
+      "silent-hang",
+      "job-exit-code",
+      "memory-trend",
+      "latency-climb",
+      "buried-giveup"
     ],
     "falseAlarmIds": [
       "bot-scan",
@@ -64,7 +77,10 @@
       "one-shot-job",
       "rate-limit-recovered",
       "health-blip",
-      "cert-renewed"
+      "cert-renewed",
+      "ci-user-failures",
+      "planned-read-only",
+      "chatter-recovered"
     ]
   }
 }

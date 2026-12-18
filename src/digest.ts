@@ -9,6 +9,9 @@ const TAIL = 8;
 const ALARM =
   /error|fatal|panic|exception|fail|denied|refused|reject|time(?:d )?out|unable|cannot|warn|critical|unhealthy|expired|exceeded|invalid|kill/i;
 
+// ASCII dışı rakamlar aşağıdaki \d ve \w kurallarına takılmaz, böylece kalıpta kalır
+const keepDigits = (n: string) => n.replace(/\d/g, (d) => String.fromCharCode(0xff10 + Number(d)));
+
 export function template(text: string): string {
   return (
     text
@@ -17,13 +20,33 @@ export function template(text: string): string {
       .replace(/(HTTP\/[\d.]{1,3}"? |status\D{1,4}|\b(?:GET|POST|PUT|PATCH|DELETE|HEAD) \S{1,200} )([45])\d\d\b/g, '$1$2xx')
       // Başarılı isteklerde yolun kendisi önemli değil
       .replace(/^(?!.*[45]xx)(.*\b(?:GET|POST|PUT|PATCH|DELETE|HEAD) )\S+/, '$1/…')
+      // exit=0 ile exit=2 aynı şey değildir
+      .replace(/\b((?:exit(?:ed)?|code|status|errno|rc|signal)["']?[ =:]{1,3})(\d{1,3})\b/gi, (_, key, n) => key + keepDigits(n))
       // İçinde rakam geçen her sözcük: sayı, tarih, IP, UUID, hash
       .replace(/\b(?![45]xx\b)(?=\w*\d)\w+/g, '#')
       .replace(/#(?:[.:\-+/]#)+/g, '#')
   );
 }
 
-type Pattern = { count: number; first: string; last: string; sample: string };
+// Ölçü olabilecek sayılar. IP, tarih, saat ve kimlik parçaları dışarıda kalır.
+const MEASURE = /(?<![\w./-]|\d:)(\d+(?:\.\d+)?)(?:%|ms|s|m|h|[kKMGT]?i?B)?(?![\w:/-]|\.\d)/g;
+const measures = (text: string) => [...text.slice(0, 600).matchAll(MEASURE)].map((m) => Number(m[1]));
+
+type Pattern = { count: number; first: string; last: string; sample: string; ranges: [min: number, max: number][] };
+
+const showRanges = (p: Pattern) =>
+  p.ranges.filter(([min, max]) => min !== max).slice(0, 4).map(([min, max]) => `${min}..${max}`).join(', ') || '-';
+
+// Bir satırın logun geri kalanına ne kadar benzemediği: en seyrek üç sözcüğünün ortalama seyrekliği
+function oddity(lines: LogLine[]): (text: string) => number {
+  const words = (text: string) => new Set(text.slice(0, 600).toLowerCase().match(/[a-zçğıöşü_]{3,}/g));
+  const seenIn = new Map<string, number>();
+  for (const { text } of lines) for (const word of words(text)) seenIn.set(word, (seenIn.get(word) ?? 0) + 1);
+  return (text) => {
+    const rare = [...words(text)].map((w) => Math.log(lines.length / seenIn.get(w)!)).sort((a, b) => b - a).slice(0, 3);
+    return rare.length ? rare.reduce((a, b) => a + b, 0) / rare.length : 0;
+  };
+}
 
 const minute = (iso: string) => iso.slice(0, 16).replace('T', ' ');
 const clip = (text: string) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT)}…` : text);
@@ -39,27 +62,37 @@ export function digest(lines: LogLine[], now = new Date()): string {
   for (const { time, text } of lines) {
     const key = template(text);
     const seen = patterns.get(key);
-    if (seen) Object.assign(seen, { count: seen.count + 1, last: time, sample: text });
-    else patterns.set(key, { count: 1, first: time, last: time, sample: text });
+    const numbers = measures(text);
+    if (!seen) {
+      patterns.set(key, { count: 1, first: time, last: time, sample: text, ranges: numbers.map((n) => [n, n]) });
+      continue;
+    }
+    Object.assign(seen, { count: seen.count + 1, last: time, sample: text });
+    if (numbers.length === seen.ranges.length) {
+      seen.ranges = seen.ranges.map(([min, max], i) => [Math.min(min, numbers[i]!), Math.max(max, numbers[i]!)]);
+    }
   }
 
-  // Sığmazsa önce uyarı içerenler, sonra seyrek olanlar kalır
-  const ranked = [...patterns.values()].sort(
-    (a, b) => Number(ALARM.test(b.sample)) - Number(ALARM.test(a.sample)) || a.count - b.count,
-  );
+  // Sığmazsa önce uyarı içerenler, sonra logun geri kalanına en az benzeyenler kalır
+  const odd = oddity(lines);
+  const ranked = [...patterns.values()]
+    .map((p) => ({ p, alarm: Number(ALARM.test(p.sample)), odd: odd(p.sample) }))
+    .sort((a, b) => b.alarm - a.alarm || b.odd - a.odd)
+    .map(({ p }) => p);
   const shown = ranked.slice(0, MAX_PATTERNS).sort((a, b) => (a.first < b.first ? -1 : 1));
   const hidden = ranked.slice(MAX_PATTERNS);
 
   const times = lines.map((l) => Date.parse(l.time));
-  const gap = median(times.slice(1).map((t, i) => t - times[i]!)) / 60_000;
+  const gaps = times.slice(1).map((t, i) => (t - times[i]!) / 60_000);
+  const longest = gaps.reduce((a, b) => Math.max(a, b), 0);
   const silent = (now.getTime() - times.at(-1)!) / 60_000;
 
   return [
     `${lines.length} lines, ${patterns.size} distinct patterns. Times are UTC, now is ${minute(now.toISOString())}.`,
-    `Last line was ${silent.toFixed(0)} min ago. Typical gap between lines: ${gap.toFixed(1)} min.`,
+    `Last line was ${silent.toFixed(0)} min ago. Gap between lines: typical ${median(gaps).toFixed(1)} min, longest ${longest.toFixed(0)} min.`,
     '',
-    'count | first seen | last seen | latest example',
-    ...shown.map((p) => `${p.count}x | ${minute(p.first)} | ${minute(p.last)} | ${clip(p.sample)}`),
+    'count | first seen | last seen | range of varying numbers | latest example',
+    ...shown.map((p) => `${p.count}x | ${minute(p.first)} | ${minute(p.last)} | ${showRanges(p)} | ${clip(p.sample)}`),
     ...(hidden.length
       ? [`(${hidden.length} more patterns not shown, ${hidden.reduce((n, p) => n + p.count, 0)} lines)`]
       : []),

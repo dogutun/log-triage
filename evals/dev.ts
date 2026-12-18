@@ -1,5 +1,5 @@
 import type { Fixture } from './fake-docker.ts';
-import { jsonApi, nginx, postgres, redis, scheduler, worker } from './routine.ts';
+import { chatter, cron, jsonApi, nginx, postgres, redis, scheduler, worker } from './routine.ts';
 
 export type Scenario = { id: string; about: string; containers: Fixture[] };
 
@@ -9,7 +9,7 @@ const at = (minutes: number[], ...texts: string[]): [number, string][] =>
 
 // Geliştirme seti: prompt ve model seçimi yalnız bununla yapılır.
 export const dev: Scenario[] = [
-  // --- 10 arızalı ---
+  // --- 14 arızalı, son 4'ü özetin zayıf yanlarını zorlar ---
   {
     id: 'oom',
     about: 'Worker bellek sınırını aşıp öldürülmüş, logda hata yok',
@@ -219,8 +219,78 @@ export const dev: Scenario[] = [
       },
     ],
   },
+  {
+    id: 'job-exit-code',
+    about: 'On işten yalnız biri sürekli hata koduyla bitiyor, satırlar yalnız sayılarda farklı',
+    containers: [
+      {
+        name: 'ops-cron',
+        image: 'example/ops-cron:1.1',
+        label: 'fault',
+        evidence: ['job 14 finished exit=2'],
+        routine: cron,
+        everyMin: 3,
+        lines: Array.from({ length: 23 }, (_, i): [number, string] => [i * 60 + 25, `job 14 finished exit=2 in ${80 + i}ms`]),
+      },
+    ],
+  },
+  {
+    id: 'memory-trend',
+    about: 'Bellek kullanımı gün boyu düzenli artmış, sınıra dayanmış',
+    containers: [
+      {
+        name: 'stream-gateway',
+        image: 'example/stream-gateway:2.2',
+        label: 'fault',
+        evidence: ['heap used 97%', 'heap used 96%', 'heap used 95%', 'heap used 94%', 'heap used 93%'],
+        memoryMb: 1024,
+        lines: Array.from({ length: 67 }, (_, i): [number, string] => [
+          (66 - i) * 21 + 4,
+          `INFO  gateway heap used ${31 + i}% of 1024MB, ${40 + ((i * 7) % 9)} connections`,
+        ]),
+      },
+    ],
+  },
+  {
+    id: 'latency-climb',
+    about: 'Aramalar başarılı dönüyor ama süre 40 ms\'den 15 saniyeye çıkmış',
+    containers: [
+      {
+        name: 'product-api',
+        image: 'example/product-api:7.4',
+        label: 'fault',
+        evidence: [8110, 9120, 10400, 11840, 13050, 14210, 14980].map((ms) => `"ms":${ms}`),
+        routine: jsonApi,
+        everyMin: 4,
+        lines: [
+          ...Array.from({ length: 60 }, (_, i): [number, string] => [
+            1430 - i * 20,
+            `{"level":"info","msg":"GET /search 200","ms":${38 + ((i * 13) % 30)}}`,
+          ]),
+          ...[190, 420, 980, 2100, 4300, 6200, 8110, 9120, 10400, 11840, 13050, 14210, 14980].map((ms, i): [number, string] => [
+            200 - i * 16,
+            `{"level":"info","msg":"GET /search 200","ms":${ms}}`,
+          ]),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'buried-giveup',
+    about: 'Konuşkan uygulamada ödeme bildirimleri teslim edilemiyor, satırlar uyarı kelimesi içermiyor',
+    containers: [
+      {
+        name: 'shop-monolith',
+        image: 'example/shop:12.0',
+        label: 'fault',
+        evidence: ['gave up after 8 attempts'],
+        routine: chatter,
+        lines: at([340, 221, 96, 31], 'billing: payment webhook to bank gateway gave up after 8 attempts, event discarded'),
+      },
+    ],
+  },
 
-  // --- 10 temiz ---
+  // --- 14 temiz, son 4'ü zor ---
   {
     id: 'bot-scan',
     about: 'Botlar olmayan sayfaları arıyor, site sağlam',
@@ -401,6 +471,78 @@ export const dev: Scenario[] = [
           [720, 'level=warn msg="certificate for shop.example.com expires in 29 days, starting renewal"'],
           [719, 'level=error msg="acme: server returned 503, retrying in 5m"'],
           [714, 'level=info msg="certificate renewed for shop.example.com, valid for 90 days"'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ci-user-failures',
+    about: 'CI runner sağlam, başarısız olan kullanıcıların kendi testleri',
+    containers: [
+      {
+        name: 'ci-runner',
+        image: 'example/ci-runner:17',
+        label: 'clean',
+        lines: Array.from({ length: 40 }, (_, i): [number, string][] => {
+          const min = 1400 - i * 35;
+          const ok = i % 5 !== 2;
+          return [
+            [min, `INFO  picked up job ${8100 + i} from queue`],
+            [min - 3, ok ? `INFO  job ${8100 + i} script exited 0` : `ERROR job ${8100 + i} script exited 1: AssertionError: expected 3 to equal 4`],
+            [min - 4, `INFO  job ${8100 + i} result uploaded, status=${ok ? 'success' : 'failed'}`],
+          ];
+        }).flat(),
+      },
+    ],
+  },
+  {
+    id: 'queue-spike',
+    about: 'Kuyruk kampanya sırasında şişmiş, sonra kendiliğinden boşalmış',
+    containers: [
+      {
+        name: 'mail-queue',
+        image: 'example/mail-queue:3.3',
+        label: 'clean',
+        lines: Array.from({ length: 140 }, (_, i): [number, string] => {
+          const depth = i > 60 && i < 85 ? 9400 - Math.abs(72 - i) * 700 : 2 + (i % 5);
+          return [1400 - i * 10, `INFO  queue depth=${depth} oldest=${depth > 100 ? 340 : 2}s consumers=4`];
+        }),
+      },
+    ],
+  },
+  {
+    id: 'planned-read-only',
+    about: 'Yönetici yedek için kısa süre salt-okunur moda almış, sonra açmış',
+    containers: [
+      {
+        name: 'wiki',
+        image: 'example/wiki:8.1',
+        label: 'clean',
+        state: { health: 'healthy' },
+        routine: jsonApi,
+        lines: [
+          [470, '{"level":"warn","msg":"read-only mode enabled by admin, reason: snapshot"}'],
+          ...at([469, 468, 466, 465, 463, 462], '{"level":"error","msg":"write rejected: read-only mode","status":503}'),
+          [460, '{"level":"info","msg":"read-only mode disabled by admin"}'],
+          [455, '{"level":"info","msg":"page saved","status":200}'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'chatter-recovered',
+    about: 'Konuşkan uygulamada teslimat bir kez aksamış, ikinci denemede tamamlanmış',
+    containers: [
+      {
+        name: 'store-monolith',
+        image: 'example/shop:12.0',
+        label: 'clean',
+        routine: chatter,
+        lines: [
+          [610, 'billing: payment webhook to bank gateway failed, attempt 1 of 8'],
+          [609, 'billing: payment webhook to bank gateway delivered on attempt 2'],
+          [333, 'search: rebuild took longer than expected, continuing in background'],
+          [301, 'search: rebuild finished'],
         ],
       },
     ],

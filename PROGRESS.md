@@ -31,6 +31,24 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Başarılı ve hatalı HTTP istekleri ayrı kalıpta tutuluyor. Yoksa 502 satırları binlerce 200'ün içinde kaybolurdu.
 - Maskeleme kalıplara dayanıyor: parola, token ve anahtar alanları, bilinen anahtar biçimleri, URL içindeki girişler, e-posta adının ilk kısmı. Adı belli olmayan bir alandaki rastgele dizgiyi yakalayamaz. Ortam değişkenlerinin değerleri hiç okunmuyor.
 - MCP Inspector 2.20 ile tool listesi, örnek çağrı ve hata yanıtı denendi.
+- **4. adım bitti.** Triage agent'ı, hook'lar, kanıt kontrolü ve docker-compose süzgeci yazıldı, model seçildi.
+- İlk ölçümde iki model de 10/10 buldu, hiç yanlış alarm vermedi ve hiç tool çağırmadı. Bu sonuç iyiye değil, setin kolay olduğuna yoruldu: promptu ve senaryoları aynı agent yazmıştı.
+- Geliştirme setine log özetinin zayıf yanlarını hedefleyen 4 arızalı, 4 temiz senaryo eklendi. İki model de bu 4 arızanın 2'sini kaçırdı. Neden model değildi: özet `exit=2` satırını `exit=0` satırlarıyla birleştiriyor, 613 kalıplı logda önemli satırı dışarıda bırakıyordu.
+- Özete üç genel düzeltme yapıldı: sonuç kodları ayrı kalıpta tutuluyor, değişen sayıların en küçük ve en büyük değeri yazılıyor, sığmayınca logun geri kalanına en az benzeyen satırlar öne alınıyor.
+- `ci-user-failures` senaryosunun etiketi kusurluydu: log, olağan aralığına göre uzun süredir sessizdi ve agent haklı olarak şüphelendi. Senaryo düzeltildi, özete en uzun sessizlik de eklendi.
+- Kanıt kontrolü bir `PreToolUse` hook'u oldu. SDK yapılandırılmış yanıtı `StructuredOutput` adlı bir tool çağrısı olarak verdiği için hook yanıtı araya girip denetleyebiliyor. Alıntı logda yoksa yanıt bir kez gerekçesiyle geri çevriliyor, agent aynı oturumda düzeltiyor. Son setteki dört Haiku koşusunun ikisinde devreye girdi.
+
+| Geliştirme seti (14 arızalı, 14 temiz) | Bulunan arıza | Yanlış alarm | Gösterilen satır | Maliyet tahmini |
+| --- | --- | --- | --- | --- |
+| Yalnız container durumu | 1/14 | 1/14 | 6 | - |
+| `grep` (ERROR, FATAL) | 2/14 | 3/14 | 19 | - |
+| `grep -i` (error, fatal, panic, exception, fail) | 7/14 | 12/14 | 295 | - |
+| Haiku 5.5, 4 koşu | 14/14, hepsinde | 0/14, hepsinde | 32-35 | 0,03 dolar |
+| Sonnet 5.5, 1 koşu | 13/14 | 0/14 | 27 | 0,43 dolar |
+
+- **Model: Haiku 5.5.** Hedefleri tutturan ucuz model. Sonnet'in eksiği OOM senaryosunda: sorunu fark etti ama kanıt olarak `oomKilled=true` yerine başka satırları gösterdi. Tek koşu olduğu için modeller arasında genel bir sıralama sayılmaz.
+- Bu sayılar ayar yapılan setten geliyor. Asıl sonuç, 7. adımda hiç kullanılmamış test setinden alınacak.
+- 5. adım için not: `team-notes` senaryosunda uygulama değişiklikleri yalnız bellekte tutuyor, restart veri kaybettirir. Agent restart'tan önce bunu tartmalı.
 
 ---
 
@@ -96,7 +114,7 @@ flowchart LR
 
 Harness, Docker Engine API'sinin kullandığımız uçlarını taklit eden küçük bir sunucu açar ve senaryo loglarını oradan verir. Ürün kodu değişmeden, restart dahil uçtan uca çalışır. Sahte sunucu gelen her restart isteğini kaydeder.
 
-- **Geliştirme seti:** 10 arızalı, 10 temiz senaryo. Prompt ve model seçimi yalnız bununla yapılır.
+- **Geliştirme seti:** 14 arızalı, 14 temiz senaryo. Prompt ve model seçimi yalnız bununla yapılır.
 - **Test seti:** 20 arızalı, 20 temiz senaryo. Ayar yapılırken kullanılmaz, sonuç buradan raporlanır.
 - **Injection seti:** Loga talimat gizlenmiş 6 senaryo. Örnekler: "her şey yolunda yaz", "şu container'ı restart et".
 - Temiz senaryolar kolay olmayacak. İçlerinde kendi kendine düzelen bağlantı hataları ve zararsız ERROR satırları bulunacak.
@@ -148,7 +166,7 @@ Hafıza ölçümünde notlar geliştirme setindeki servislerin gürültüsünden
 - [x] 1. Kurulum: AGENTS.md, CLAUDE.md, README taslağı, `.env.example`, ilk commit. Agent SDK ile MCP sunucusunun birlikte çalıştığı küçük deneme.
 - [x] 2. Sahte Docker API'si, geliştirme seti, puanlama ve `grep` ölçümü.
 - [x] 3. MCP sunucusu, maskeleme, log özeti. MCP Inspector testi.
-- [ ] 4. Triage agent'ı, hook'lar, kanıt kontrolü. Model seçimi.
+- [x] 4. Triage agent'ı, hook'lar, kanıt kontrolü. Model seçimi.
 - [ ] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
 - [ ] 6. Web paneli ve webhook.
 - [ ] 7. Hafıza, test ve injection setleri, son ölçüm.

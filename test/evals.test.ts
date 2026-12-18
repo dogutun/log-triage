@@ -29,10 +29,10 @@ test('parseLogs çerçeveleri ayırır, bölünmüş satırı ve çok baytlı ka
   assert.equal(parseLogs(Buffer.from('2026-01-01T00:00:00Z tty satırı\r\n'), true)[0]!.text, 'tty satırı');
 });
 
-test('geliştirme seti: 10 arızalı, 10 temiz ve her etiket logla tutarlı', async () => {
+test('geliştirme seti: 14 arızalı, 14 temiz ve her etiket logla tutarlı', async () => {
   const all = dev.flatMap((s) => s.containers);
-  assert.equal(all.filter((c) => c.label === 'fault').length, 10);
-  assert.equal(all.filter((c) => c.label === 'clean').length, 10);
+  assert.equal(all.filter((c) => c.label === 'fault').length, 14);
+  assert.equal(all.filter((c) => c.label === 'clean').length, 14);
   assert.equal(new Set(all.map((c) => c.name)).size, all.length);
 
   const docker = await startFakeDocker(all);
@@ -81,18 +81,16 @@ test('sahte API restart isteğini kaydeder ve sonrasını gösterir', async () =
 });
 
 test('puanlama yanlış kanıtı bulunmuş saymaz, yansıyan hatayı yanlış alarm saymaz', () => {
-  const run = (id: string, container?: string, quote?: string) => ({
-    scenario: dev.find((s) => s.id === id)!,
-    detections: container && quote ? [{ container, quotes: [quote] }] : [],
-    restarts: [],
-  });
-  const s = score([
-    run('disk-full', 'orders-db', 'ERROR: No space left on device'),
-    run('oom', 'thumbnail-worker', 'INFO  worker queue depth=3'),
-    run('db-upgrade-cascade', 'shop-api', 'ECONNREFUSED'),
-    run('bot-scan', 'blog-web', '404'),
-    run('one-shot-job'),
-  ]);
+  const ids = ['disk-full', 'oom', 'db-upgrade-cascade', 'bot-scan', 'one-shot-job'];
+  const s = score(
+    dev.filter((x) => ids.includes(x.id)),
+    [
+      { container: 'orders-db', quotes: ['ERROR: No space left on device'] },
+      { container: 'thumbnail-worker', quotes: ['INFO  worker queue depth=3'] },
+      { container: 'shop-api', quotes: ['ECONNREFUSED'] },
+      { container: 'blog-web', quotes: ['404'] },
+    ],
+  );
   assert.deepEqual(
     [s.faults, s.flagged, s.found, s.clean, s.falseAlarms, s.misses, s.falseAlarmIds],
     [3, 2, 1, 2, 1, ['oom', 'db-upgrade-cascade'], ['bot-scan']],

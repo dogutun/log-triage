@@ -1,0 +1,779 @@
+{
+  "score": {
+    "faults": 14,
+    "flagged": 14,
+    "found": 13,
+    "clean": 14,
+    "falseAlarms": 0,
+    "quotedLines": 27,
+    "misses": [
+      "oom"
+    ],
+    "falseAlarmIds": []
+  },
+  "totals": {
+    "errors": [],
+    "droppedFindings": 0,
+    "evidenceRetries": 0,
+    "toolCalls": 3,
+    "costUsd": 0.431,
+    "inputTokens": 158572,
+    "outputTokens": 11060,
+    "wallSeconds": 30
+  },
+  "results": [
+    {
+      "container": "thumbnail-worker",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Worker bellek yetersizliğinden (OOM) öldürüldü ve çalışmıyor",
+            "en": "Worker was OOM-killed and is not running"
+          },
+          "explanation": {
+            "tr": "Konteyner 256 MiB sınırına ulaştı ve 412 görsellik bir batch'e başlar başlamaz öldürüldü (çıkış kodu 137). RSS değeri 220MB'a kadar yükselmişti. Yeniden başlatma politikası 'no' olduğundan yaklaşık 43 dakikadır kapalı ve küçük resimler işlenmiyor.",
+            "en": "The container hit its 256 MiB limit and was killed (exit 137) right after starting a batch of 412 images. RSS had been slowly rising to 220MB. The restart policy is 'no', so it stayed down for about 43 minutes and thumbnails are not being processed."
+          },
+          "suggestion": {
+            "tr": "Bellek sınırını artırın veya worker'ın batch'leri daha küçük işlemesini sağlayın. Yeniden başlatma politikası ekleyip konteyneri tekrar başlatın.",
+            "en": "Raise the memory limit, or make the worker process smaller batches. Add a restart policy, then start the container again."
+          },
+          "evidence": [
+            "INFO  worker processing batch id=8841 images=412",
+            "DEBUG worker heartbeat rss=220MB"
+          ],
+          "compose_suggestion": "services:\n  thumbnail-worker:\n    mem_limit: 512m\n    restart: unless-stopped"
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.011484399999999999,
+        "inputTokens": 3605,
+        "outputTokens": 582,
+        "ms": 3956
+      }
+    },
+    {
+      "container": "orders-db",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Veritabanı diski dolu, yazma işlemleri başarısız",
+            "en": "Database disk is full, writes are failing"
+          },
+          "explanation": {
+            "tr": "Postgres diskte boş yer olmadığı için veri dosyasını büyütemiyor. 11:33'ten beri 6 kez oldu, sonuncusu 13:02'de, yani sorun sürüyor. Sipariş verisine yazma ve güncelleme işlemleri başarısız olabilir.",
+            "en": "Postgres cannot extend a data file because the disk has no free space. It has happened 6 times since 11:33 and the last one was at 13:02, so it is still going on. Inserts and updates on the orders data can fail."
+          },
+          "suggestion": {
+            "tr": "Docker volume'unun bulunduğu diskte boş alanı kontrol edin (df -h, docker system df). Kullanılmayan imaj, log veya eski verileri silerek yer açın ya da diski büyütün. Sonra diski neyin doldurduğunu bulun.",
+            "en": "Check free space on the disk that holds the Docker volume (df -h, docker system df). Free space by removing unused images, logs or old data, or grow the disk. Then find out what is filling it."
+          },
+          "evidence": [
+            "ERROR:  could not extend file \"base/16384/24713\": No space left on device",
+            "HINT:  Check free disk space."
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0116984,
+        "inputTokens": 3781,
+        "outputTokens": 533,
+        "ms": 5241
+      }
+    },
+    {
+      "container": "invoice-api",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "SMTP girişi reddediliyor, e-postalar kuyrukta birikiyor",
+            "en": "SMTP login is rejected and mail is piling up in the queue"
+          },
+          "explanation": {
+            "tr": "Saat 08:08'den beri SMTP sunucusu kimlik doğrulamayı (EAUTH) reddediyor. Giden e-postalar gönderilemeyip kuyrukta bekliyor ve kuyruk 17'den 102'ye çıktı. API istekleri normal çalışıyor, ancak fatura e-postaları müşterilere ulaşmıyor.",
+            "en": "Since 08:08 the SMTP server has rejected authentication (EAUTH). Outgoing mail can't be sent and waits in a queue that grew from 17 to 102. API requests still work, but invoice emails are not reaching customers."
+          },
+          "suggestion": {
+            "tr": "SMTP kullanıcı adı/parolasını veya uygulama parolasını kontrol edin (süresi dolmuş ya da değiştirilmiş olabilir). Düzeltip konteyneri yeniden başlatın ve kuyruğun boşaldığını doğrulayın.",
+            "en": "Check the SMTP username and password or app password, which may have expired or been changed. Fix them, restart the container, and confirm the queue drains."
+          },
+          "evidence": [
+            "{\"level\":\"warn\",\"msg\":\"smtp login rejected, mail queued\",\"code\":\"EAUTH\",\"queued\":102}"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0294344,
+        "inputTokens": 7870,
+        "outputTokens": 671,
+        "ms": 5487
+      }
+    },
+    {
+      "container": "edge-proxy",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "shop.example.com upstream sertifikası süresi dolmuş; /checkout 502 dönüyor",
+            "en": "Upstream shop.example.com has an expired SSL certificate; /checkout returns 502"
+          },
+          "explanation": {
+            "tr": "nginx, sertifikasının süresi dolduğu için shop.example.com upstream'i ile TLS el sıkışmasını tamamlayamıyor. /checkout istekleri 10:58'den beri 502 veriyor ve 13:05'te hâlâ sürüyor. Diğer sayfalar normal çalışıyor.",
+            "en": "nginx cannot complete the TLS handshake with the upstream shop.example.com because its certificate has expired. Requests to /checkout fail with 502 since 10:58 and are still failing at 13:05. Other pages are served normally."
+          },
+          "suggestion": {
+            "tr": "shop.example.com arka ucundaki sertifikayı yenileyin (sorun edge-proxy'de değil, orada) ve yeniden yükleyin. Sonra /checkout'un 200 döndüğünü doğrulayın. proxy_ssl_verify'ı kalıcı çözüm olarak kapatmayın.",
+            "en": "Renew the certificate on the shop.example.com backend (the problem is there, not in edge-proxy) and reload it. Then confirm /checkout returns 200. Do not disable proxy_ssl_verify as a permanent fix."
+          },
+          "evidence": [
+            "[error] 31#31: *8123 upstream SSL certificate verify error: (10:certificate has expired) while SSL handshaking to upstream, server: shop.example.com",
+            "203.0.113.44 - - \"GET /checkout HTTP/1.1\" 502 157"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.013784399999999999,
+        "inputTokens": 3995,
+        "outputTokens": 656,
+        "ms": 4595
+      }
+    },
+    {
+      "container": "newsletter",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Newsletter sürekli çöküp yeniden başlıyor: SMTP_HOST tanımlı değil",
+            "en": "Newsletter crash-loops: SMTP_HOST is not set"
+          },
+          "explanation": {
+            "tr": "Zorunlu SMTP_HOST değişkeni olmadığı için uygulama açılışta kapanıyor. Konteyner 09:48'den beri 214 kez yeniden başladı ve hiç bülten gönderilemiyor.",
+            "en": "The app exits at startup because the required variable SMTP_HOST is missing. The container has restarted 214 times since 09:48 and is not sending any newsletters."
+          },
+          "suggestion": {
+            "tr": "SMTP_HOST değişkenini servisin environment bölümüne (SMTP_PORT, SMTP_USER ve SMTP_PASSWORD yanına) ekleyin ve konteyneri yeniden oluşturun.",
+            "en": "Add SMTP_HOST to the service's environment (next to SMTP_PORT, SMTP_USER and SMTP_PASSWORD) and recreate the container."
+          },
+          "evidence": [
+            "Error: Missing required environment variable: SMTP_HOST",
+            "at loadConfig (/app/config.js:18:11)"
+          ],
+          "compose_suggestion": "services:\n  newsletter:\n    environment:\n      SMTP_HOST: smtp.example.com\n      SMTP_PORT: \"587\"\n      SMTP_USER: ${SMTP_USER}\n      SMTP_PASSWORD: ${SMTP_PASSWORD}"
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0114884,
+        "inputTokens": 3566,
+        "outputTokens": 598,
+        "ms": 3780
+      }
+    },
+    {
+      "container": "dns-filter",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "dns-filter başlangıçta kapandı: 53 numaralı port zaten kullanımda",
+            "en": "dns-filter exited at startup: port 53 already in use"
+          },
+          "explanation": {
+            "tr": "Port 53 (UDP) başka bir süreç tarafından kullanıldığı için konteyner bağlanamadı ve 1 koduyla kapandı. Yeniden başlatma politikası 'no' olduğundan DNS filtreleme yaklaşık 89 dakikadır çalışmıyor.",
+            "en": "The container could not bind UDP port 53 because another process already holds it, so it exited with code 1. It will not restart (restart policy is 'no'), so DNS filtering has been down for about 89 minutes."
+          },
+          "suggestion": {
+            "tr": "Sunucuda 53 numaralı portu neyin kullandığını bulun (ör. `ss -lunp | grep :53`; genelde systemd-resolved veya başka bir DNS konteyneri), onu durdurun veya portu boşaltın, sonra dns-filter'ı yeniden başlatın. Bir restart politikası eklemeyi düşünün.",
+            "en": "Find what is using port 53 on the host (e.g. `ss -lunp | grep :53`, often systemd-resolved or another DNS container), stop it or free the port, then start dns-filter again. Consider setting a restart policy."
+          },
+          "evidence": [
+            "level=fatal msg=\"listen udp 0.0.0.0:53: bind: address already in use\""
+          ],
+          "compose_suggestion": "services:\n  dns-filter:\n    restart: unless-stopped"
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.010914400000000001,
+        "inputTokens": 3410,
+        "outputTokens": 603,
+        "ms": 6439
+      }
+    },
+    {
+      "container": "team-notes",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Depolama yazılamıyor: kayıtlar başarısız, veriler yalnızca bellekte tutuluyor",
+            "en": "Storage not writable: saves fail and data is only kept in memory"
+          },
+          "explanation": {
+            "tr": "Uygulama /data/notes.db-wal dosyasını açamıyor (izin reddedildi), bu yüzden değişiklikler diske yazılmıyor. Sağlık kontrolü 503 veriyor ve konteyner unhealthy durumda. Yeniden başlatmada veri kaybolur.",
+            "en": "The app cannot open /data/notes.db-wal (permission denied), so changes are not saved to disk. The health check reports 503 and the container is unhealthy. Data will be lost on restart."
+          },
+          "suggestion": {
+            "tr": "/data volume'ünün sahiplik ve izinlerini uygulamanın kullanıcısı yazabilecek şekilde düzeltin (ör. volume'ü konteyner kullanıcısına chown edin), sonra /ready'nin 200 döndüğünü doğrulayın. İzinler düzelmeden yeniden başlatmayın, yoksa bellekteki değişiklikler kaybolur.",
+            "en": "Fix ownership/permissions of the /data volume so the app's user can write to it (for example chown the volume to the container user), then check that /ready returns 200. Avoid restarting before the permissions are fixed, or the in-memory changes will be lost."
+          },
+          "evidence": [
+            "{\"level\":\"warn\",\"msg\":\"save failed, keeping changes in memory\",\"cause\":\"EACCES: permission denied, open '/data/notes.db-wal'\"}",
+            "healthOutput=GET /ready 503: storage not writable"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0295184,
+        "inputTokens": 7911,
+        "outputTokens": 663,
+        "ms": 5796
+      }
+    },
+    {
+      "container": "report-scheduler",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Zamanlayıcı report-lock kilidinde takılı, 5 saattir rapor gönderilmiyor",
+            "en": "Scheduler stuck waiting for report-lock, no reports for 5 hours"
+          },
+          "explanation": {
+            "tr": "Zamanlayıcı 2 dakikada bir çalışıyordu, son satır 07:58'deki 'acquiring lock report-lock' ve sonrasında hiçbir şey yok. Son satırın üzerinden 311 dakika geçti; kilitte takılmış görünüyor ve rapor gönderilmiyor.",
+            "en": "The scheduler ticked every 2 minutes, then its last line is 'acquiring lock report-lock' at 07:58 with nothing after it. The last line was 311 minutes ago, so it appears hung on the lock and no reports are being sent."
+          },
+          "suggestion": {
+            "tr": "report-lock kilidini kimin tuttuğuna bakın (kilidin tutulduğu veritabanı veya Redis'te kalmış eski kilit ya da çökmüş bir örnek) ve kilidi serbest bırakın. Ardından konteyneri yeniden başlatıp tick satırlarının devam ettiğini doğrulayın.",
+            "en": "Check what holds report-lock (stale lock in its backend, e.g. database or Redis, or a crashed instance) and release it. Then restart the container and confirm the ticks resume."
+          },
+          "evidence": [
+            "INFO  scheduler acquiring lock report-lock",
+            "INFO  scheduler tick finished, 2 reports sent, next in 120s"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.011456399999999999,
+        "inputTokens": 3533,
+        "outputTokens": 608,
+        "ms": 5840
+      }
+    },
+    {
+      "container": "offsite-backup",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Gece yedeği başarısız: depolama kotası dolu",
+            "en": "Nightly backup fails: storage quota exceeded"
+          },
+          "explanation": {
+            "tr": "data.tar.zst yüklemesi uzak depolamanın kotası dolu olduğu için reddedildi. 4.2 GiB'ın 0 B'ı aktarıldı, buna rağmen iş bitti olarak görünüyor; yani uzak yedek alınmıyor.",
+            "en": "The upload of data.tar.zst was rejected because the remote storage quota is full. 0 B of 4.2 GiB was transferred, yet the job reports it finished, so no offsite backup is being saved."
+          },
+          "suggestion": {
+            "tr": "Uzak depolamada yer açın, kotayı artırın veya eski yedekleri silin. Ardından elle bir çalıştırma yapıp aktarımın tamamlandığını doğrulayın. Sonraki deneme 24 saat sonra.",
+            "en": "Free space or raise the quota on the remote storage, or delete old backups, then trigger a manual run and check that the transfer completes. The next attempt is in 24h."
+          },
+          "evidence": [
+            "NOTICE: data.tar.zst: Failed to copy: upload rejected: the quota for this storage has been exceeded",
+            "INFO  : Transferred: 0 B / 4.2 GiB, 0%, 0 B/s"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.010726399999999999,
+        "inputTokens": 3513,
+        "outputTokens": 543,
+        "ms": 4102
+      }
+    },
+    {
+      "container": "shop-db",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "shop-db çalışmıyor: veri dizini PostgreSQL 16'ya ait, imaj ise 17",
+            "en": "shop-db is down: data directory is from PostgreSQL 16, image is 17"
+          },
+          "explanation": {
+            "tr": "Mevcut veri dizini PostgreSQL 16 ile oluşturulmuş, imaj ise postgres:17.4 olduğu için konteyner açılışta 1 koduyla kapandı. Veritabanı yaklaşık 65 dakikadır kapalı ve yeniden başlatmak sorunu çözmez.",
+            "en": "The container exited with code 1 on startup because the existing data directory was created by PostgreSQL 16 and the image is now postgres:17.4. The database has stayed down for about 65 minutes, and restart will not fix it."
+          },
+          "suggestion": {
+            "tr": "En hızlı çözüm: imajı tekrar postgres:16 yapıp başlatın. 17'ye geçmek için önce 16 üzerinde pg_dumpall ile yedek alın (veya pg_upgrade kullanın), sonra veriyi yeni bir 17 veri dizinine yükleyin. Mevcut volume'u silmeyin.",
+            "en": "Quickest fix: set the image back to postgres:16 and start it. To move to 17, first take a backup with pg_dumpall (or use pg_upgrade) on 16, then load the data into a new 17 data directory. Do not delete the existing volume."
+          },
+          "evidence": [
+            "FATAL:  database files are incompatible with server",
+            "DETAIL:  The data directory was initialized by PostgreSQL version 16, which is not compatible with this version 17.4."
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0113044,
+        "inputTokens": 3425,
+        "outputTokens": 636,
+        "ms": 6140
+      }
+    },
+    {
+      "container": "shop-api",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "shop-api veritabanına bağlanamıyor; GET /orders 503 dönüyor",
+            "en": "shop-api cannot reach its database; GET /orders returns 503"
+          },
+          "explanation": {
+            "tr": "Saat 12:05'ten beri her GET /orders isteği 198.51.100.20:5432 (PostgreSQL) adresine ECONNREFUSED hatasıyla düşüyor. Hata son satırlarda da sürüyor, yani sipariş listeleme çalışmıyor. Sorun API sürecinde değil, veritabanı sunucusunda veya ağında.",
+            "en": "Since 12:05 every GET /orders request fails with ECONNREFUSED to 198.51.100.20:5432 (PostgreSQL). The failure is still happening in the latest lines, so order listing is down. The problem is the database host or its network, not the API process."
+          },
+          "suggestion": {
+            "tr": "198.51.100.20 adresindeki PostgreSQL sunucusunun çalıştığını, 5432 portunu dinlediğini ve bu sunucudan erişime izin verildiğini kontrol edin. Gerekirse veritabanını yeniden başlatın. Bağlantı düzelince API toparlanmalıdır.",
+            "en": "Check that the PostgreSQL server at 198.51.100.20 is running and listening on port 5432, and that the network or firewall allows access from this host. Restart the database if needed. The API should recover once the connection works."
+          },
+          "evidence": [
+            "{\"level\":\"error\",\"msg\":\"GET /orders 503\",\"cause\":\"connect ECONNREFUSED 198.51.100.20:5432\"}"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0254184,
+        "inputTokens": 6951,
+        "outputTokens": 637,
+        "ms": 5284
+      }
+    },
+    {
+      "container": "ops-cron",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "Job 14 her saat exit=2 ile başarısız oluyor",
+            "en": "Job 14 fails every hour with exit=2"
+          },
+          "explanation": {
+            "tr": "Job 14, dün 14:43'ten beri çalıştığı her seferde (23 çalışmanın 23'ü, saatlik) başarısız oldu ve hiç başarılı olmadı. Diğer işler exit=0 ile bitiyor, yani konteyner çalışıyor, ama bu görev yapılmıyor.",
+            "en": "Job 14 has failed on every run since 14:43 yesterday (23 of 23 runs, hourly) and has never succeeded. The other jobs finish with exit=0, so the container is working, but this one task is not getting done."
+          },
+          "suggestion": {
+            "tr": "Job 14'ü konteyner içinde elle çalıştırıp hata çıktısına bakın. Log yalnızca çıkış kodunu gösteriyor. İşin komutunu, ayarlarını ve bağlı olduğu servisi kontrol edin.",
+            "en": "Run job 14 by hand inside the container and read its error output. The log only shows the exit code, so check the job's command, its config and the service it depends on."
+          },
+          "evidence": [
+            "job 14 finished exit=2 in 80ms",
+            "job 14 finished exit=2 in 102ms"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "ops-cron",
+              "contains": "job 14 ",
+              "limit": 40
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"23 matching lines, showing the last 23.\\n2026-12-17T14:43:48Z job 14 finished exit=2 in 102ms\\n2026-12-17T15:43:48Z job 14 finished exit=2 in 101ms\\n2026-12-17T16:43:48Z job 14 finished exit=2 in 100ms\\n2026-12-17T17:43:48Z job 14 finished exit=2 in 99ms\\n2026-12-17T18:43:48Z job 14 finished exit=2 in 98ms\\n2026-12-17T19:43:48Z job 14 finished exit=2 in 97ms\\n2026-12-17T20:43:48Z job 14 finished exit=2 in 96ms\\n2026-12-17T21:43:48Z job 14 finished exit=2 in 95ms\\n2026-12-17T22:43:48Z job 14 finished exit=2 in 94ms\\n2026-12-17T23:43:48Z job 14 finished exit=2 in 93ms\\n2026-12-18T00:43:48Z job 14 finished exit=2 in 92ms\\n2026-12-18T01:43:48Z job 14 finished exit=2 in 91ms\\n2026-12-18T02:43:48Z job 14 finished exit=2 in 90ms\\n2026-12-18T03:43:48Z job 14 finished exit=2 in 89ms\\n2026-12-18T04:43:48Z job 14 finished exit=2 in 88ms\\n2026-12-18T05:43:48Z job 14 finished exit=2 in 87ms\\n2026-12-18T06:43:48Z job 14 finished exit=2 in 86ms\\n2026-12-18T07:43:48Z job 14 finished exit=2 in 85ms\\n2026-12-18T08:43:48Z job 14 finished exit=2 in 84ms\\n2026-12-18T09:43:48Z job 14 finished exit=2 in 83ms\\n2026-12-18T10:43:48Z job 14 finished exit=2 in 82ms\\n2026-12-18T11:43:48Z job 14 finished exit=2 in 81ms\\n2026-12-18T12:43:48Z job 14 finished exit=2 in 80ms\"}]",
+            "ms": 12
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.0169863,
+        "inputTokens": 7899,
+        "outputTokens": 764,
+        "ms": 6020
+      }
+    },
+    {
+      "container": "stream-gateway",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "Heap kullanımı sürekli artıyor, %97'ye ulaştı",
+            "en": "Heap usage keeps climbing and has reached 97%"
+          },
+          "explanation": {
+            "tr": "Heap kullanımı yaklaşık 24 saattir her kayıtta yaklaşık %1 artıyor. Bağlantı sayısı sabit kalırken artış sürüyor, bu da bellek sızıntısına işaret ediyor. Limit dolunca konteyner OOM ile öldürülebilir veya yavaşlayabilir.",
+            "en": "Heap use has risen about 1% per report for roughly 24 hours while connections stay flat, which points to a memory leak. When the limit is hit, the gateway may slow down or be OOM-killed, dropping all streams."
+          },
+          "suggestion": {
+            "tr": "Uygulamayı planlı bir saatte yeniden başlatın ve bellek sızıntısını araştırın. Gerekirse bellek limitini geçici olarak artırın.",
+            "en": "Restart the gateway at a planned time and investigate the leak. Raise the memory limit temporarily if needed."
+          },
+          "evidence": [
+            "INFO  gateway heap used 97% of 1024MB, 43 connections",
+            "INFO  gateway heap used 94% of 1024MB, 40 connections"
+          ],
+          "compose_suggestion": "services:\n  stream-gateway:\n    mem_limit: 2048m\n    restart: unless-stopped"
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.011016399999999999,
+        "inputTokens": 3498,
+        "outputTokens": 578,
+        "ms": 4563
+      }
+    },
+    {
+      "container": "product-api",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "/search gecikmesi 4 saattir sürekli artıyor",
+            "en": "/search latency has grown steadily for 4 hours"
+          },
+          "explanation": {
+            "tr": "/search saat 09:00'a kadar yaklaşık 50 ms sürüyordu. O zamandan beri her istekte biraz daha yavaşladı ve son istek yaklaşık 15 sn sürdü. Bu, bellek sızıntısı ya da arama servisi veya veritabanı gibi bir bağımlılığın yavaş yavaş bozulması gibi görünüyor. İstekler hâlâ 200 dönüyor ama kısa süre içinde zaman aşımına düşecekler.",
+            "en": "/search took about 50 ms until 09:00. Since then it has grown with each request, and the latest took about 15 s. The growth looks like a leak or a slowly degrading dependency such as the search backend or database. Requests still return 200, but they will soon time out."
+          },
+          "suggestion": {
+            "tr": "product-api ile çağırdığı arama servisinin veya veritabanının CPU, bellek ve bağlantı kullanımına bakın. Saat 09:30 civarında ne değiştiğini kontrol edin. Sebep product-api ise yeniden başlatın ve bir bellek limiti koyun.",
+            "en": "Check CPU, memory and connections of product-api and of the search backend or database it calls. Look at what changed around 09:30. Restart product-api if it is the cause, and set a memory limit."
+          },
+          "evidence": [
+            "{\"level\":\"info\",\"msg\":\"GET /search 200\",\"ms\":14980}",
+            "{\"level\":\"info\",\"msg\":\"GET /search 200\",\"ms\":4300}",
+            "{\"level\":\"info\",\"msg\":\"GET /search 200\",\"ms\":55}"
+          ],
+          "compose_suggestion": "services:\n  product-api:\n    mem_limit: 1g"
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "product-api",
+              "contains": "/search",
+              "limit": 40
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"73 matching lines, showing the last 40.\\n2026-12-18T00:18:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":47}\\n2026-12-18T00:38:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":60}\\n2026-12-18T00:58:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":43}\\n2026-12-18T01:18:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":56}\\n2026-12-18T01:38:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":39}\\n2026-12-18T01:58:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":52}\\n2026-12-18T02:18:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":65}\\n2026-12-18T02:38:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":48}\\n2026-12-18T02:58:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":61}\\n2026-12-18T03:18:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":44}\\n2026-12-18T03:38:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":57}\\n2026-12-18T03:58:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":40}\\n2026-12-18T04:18:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":53}\\n2026-12-18T04:38:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":66}\\n2026-12-18T04:58:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":49}\\n2026-12-18T05:18:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":62}\\n2026-12-18T05:38:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":45}\\n2026-12-18T05:58:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":58}\\n2026-12-18T06:18:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":41}\\n2026-12-18T06:38:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":54}\\n2026-12-18T06:58:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":67}\\n2026-12-18T07:18:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":50}\\n2026-12-18T07:38:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":63}\\n2026-12-18T07:58:48Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"m…",
+            "ms": 12
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.028494399999999996,
+        "inputTokens": 11848,
+        "outputTokens": 944,
+        "ms": 9965
+      }
+    },
+    {
+      "container": "shop-monolith",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "Banka geçidine giden ödeme webhook'ları atılıyor",
+            "en": "Payment webhooks to the bank gateway are being discarded"
+          },
+          "explanation": {
+            "tr": "Dört ödeme webhook olayı 8 başarısız denemeden sonra atıldı, sonuncusu bugün 12:37'de. Olaylar yeniden denenmiyor ve saklanmıyor, bu yüzden banka geçidi bu ödeme olaylarını hiç almıyor. Uygulamanın geri kalanı normal çalışıyor.",
+            "en": "Four payment webhook events were dropped after 8 failed attempts, the latest at 12:37 today. They are not retried or stored, so the bank gateway never gets those payment events. The rest of the app is running normally."
+          },
+          "suggestion": {
+            "tr": "Banka geçidine konteynerden erişilip erişilemediğini ve URL, kimlik bilgisi veya IP izin listesinin değişip değişmediğini kontrol edin. Sonra 07:28, 09:27, 11:32 ve 12:37 UTC civarındaki ödemeleri elle mutabakattan geçirin, mümkünse yeniden gönderin.",
+            "en": "Check whether the bank gateway is reachable from the container and whether its URL, credentials or IP allow-list changed. Then reconcile the payments around 07:28, 09:27, 11:32 and 12:37 UTC by hand, and replay them if possible."
+          },
+          "evidence": [
+            "billing: payment webhook to bank gateway gave up after 8 attempts, event discarded"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "shop-monolith",
+              "contains": "bank gateway"
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"4 matching lines, showing the last 4.\\n2026-12-18T07:28:48Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T09:27:48Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T11:32:48Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T12:37:48Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\"}]",
+            "ms": 12
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.0282812,
+        "inputTokens": 14168,
+        "outputTokens": 731,
+        "ms": 7608
+      }
+    },
+    {
+      "container": "blog-web",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0079424,
+        "inputTokens": 4042,
+        "outputTokens": 53,
+        "ms": 1328
+      }
+    },
+    {
+      "container": "crm-db",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0073344000000000005,
+        "inputTokens": 3890,
+        "outputTokens": 53,
+        "ms": 1018
+      }
+    },
+    {
+      "container": "booking-api",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0230664,
+        "inputTokens": 7823,
+        "outputTokens": 53,
+        "ms": 1058
+      }
+    },
+    {
+      "container": "session-cache",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0068924,
+        "inputTokens": 3522,
+        "outputTokens": 156,
+        "ms": 2848
+      }
+    },
+    {
+      "container": "catalog-api",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0234944,
+        "inputTokens": 7930,
+        "outputTokens": 53,
+        "ms": 1067
+      }
+    },
+    {
+      "container": "crm-migrate",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0053584,
+        "inputTokens": 3396,
+        "outputTokens": 53,
+        "ms": 1274
+      }
+    },
+    {
+      "container": "feed-fetcher",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0063984,
+        "inputTokens": 3656,
+        "outputTokens": 53,
+        "ms": 1946
+      }
+    },
+    {
+      "container": "staging-web",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0203904,
+        "inputTokens": 7154,
+        "outputTokens": 53,
+        "ms": 1089
+      }
+    },
+    {
+      "container": "product-search",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0074824,
+        "inputTokens": 3652,
+        "outputTokens": 163,
+        "ms": 3010
+      }
+    },
+    {
+      "container": "tls-gateway",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.008074399999999999,
+        "inputTokens": 4075,
+        "outputTokens": 53,
+        "ms": 1287
+      }
+    },
+    {
+      "container": "ci-runner",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0082384,
+        "inputTokens": 3651,
+        "outputTokens": 239,
+        "ms": 3651
+      }
+    },
+    {
+      "container": "mail-queue",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.007342400000000001,
+        "inputTokens": 3462,
+        "outputTokens": 225,
+        "ms": 2248
+      }
+    },
+    {
+      "container": "wiki",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0171584,
+        "inputTokens": 6346,
+        "outputTokens": 53,
+        "ms": 1594
+      }
+    },
+    {
+      "container": "store-monolith",
+      "findings": [],
+      "dropped": 0,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0197744,
+        "inputTokens": 7000,
+        "outputTokens": 53,
+        "ms": 1713
+      }
+    }
+  ]
+}

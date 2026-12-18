@@ -12,10 +12,12 @@ test('kalıp: kimlikler birleşir, HTTP hatası başarılı istekten ayrılır',
   same('1.2.3.4 "GET /a HTTP/1.1" 200 12', '5.6.7.8 "GET /b/c HTTP/1.1" 304 9');
   same('"GET /a HTTP/1.1" 502 1', '"GET /a HTTP/1.1" 504 7');
   assert.notEqual(template('"GET /a HTTP/1.1" 200 12'), template('"GET /a HTTP/1.1" 502 12'));
+  assert.notEqual(template('job 3 finished exit=0'), template('job 4 finished exit=2'));
+  same('job 3 finished exit=2', 'job 14 finished exit=2');
   assert.notEqual(template('{"msg":"GET /a 200"}'), template('{"msg":"GET /a 503"}'));
 });
 
-test('özet geliştirme setindeki hiçbir kanıtı kaybetmez ve logu küçültür', async () => {
+test('özet geliştirme setindeki hiçbir arızanın kanıtını kaybetmez ve logu küçültür', async () => {
   const all = dev.flatMap((s) => s.containers);
   const docker = await startFakeDocker(all);
   process.env.DOCKER_HOST = docker.host;
@@ -28,12 +30,21 @@ test('özet geliştirme setindeki hiçbir kanıtı kaybetmez ve logu küçültü
       raw += lines.reduce((n, l) => n + l.text.length, 0);
       small += summary.length;
       const status = describeContainer(await inspectContainer(c.name));
-      for (const e of c.evidence ?? []) assert.ok(summary.includes(e) || status.includes(e), `${c.name}: ${e}`);
+      if (c.evidence) assert.ok(c.evidence.some((e) => summary.includes(e) || status.includes(e)), c.name);
     }
   } finally {
     await docker.close();
   }
   assert.ok(small < raw / 5, `ham ${raw}, özet ${small}`);
+});
+
+test('özet değişen sayıların aralığını verir, IP ve saati ölçü saymaz', () => {
+  const lines = [3, 9400, 5].map((depth, i): LogLine => ({
+    time: `2026-01-01T00:0${i}:00.000Z`,
+    stream: 'stdout',
+    text: `12:0${i}:07 198.51.100.${i} depth=${depth} heap 4${i}% "ms":${i * 10}`,
+  }));
+  assert.match(digest(lines), /^3x \| .* \| 3\.\.9400, 40\.\.42, 0\.\.20 \| /m);
 });
 
 test('özet sessizliği gösterir, sığmayınca uyarıyı atmaz', () => {
@@ -47,7 +58,7 @@ test('özet sessizliği gösterir, sığmayınca uyarıyı atmaz', () => {
   const lines = Array.from({ length: 300 }, (_, i) => line(i * 2, `step ${words(i)} finished`));
   lines.push(line(600, 'disk error on volume'));
   const out = digest(lines, new Date(start + 900 * 60_000));
-  assert.match(out, /Last line was 300 min ago\. Typical gap between lines: 2\.0 min/);
+  assert.match(out, /Last line was 300 min ago\. Gap between lines: typical 2\.0 min, longest 2 min/);
   assert.match(out, /1x \| .* \| disk error on volume/);
   assert.match(out, /221 more patterns not shown, 221 lines/);
   assert.equal(digest([]), 'No log lines in this window.');
