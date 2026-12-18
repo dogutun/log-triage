@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
-import { digest } from './digest.ts';
+import { cutNote, digest } from './digest.ts';
 import { describeContainer, inspectContainer, listContainers, readLogs } from './docker.ts';
 import { restartContainer } from './restart.ts';
 
@@ -70,13 +70,15 @@ serveStdio(() => {
     async (args) => {
       const until = minutesAgo(args.until_minutes).toISOString();
       const needle = args.contains?.toLowerCase();
-      const matches = (await readLogs(args.container, minutesAgo(args.since_minutes))).filter(
+      const lines = await readLogs(args.container, minutesAgo(args.since_minutes));
+      const matches = lines.filter(
         (l) => l.time <= until && (!needle || l.text.toLowerCase().includes(needle)),
       );
       const shown = matches.slice(-args.limit);
       return text(
         [
           `${matches.length} matching lines, showing the last ${shown.length}.`,
+          ...cutNote(lines),
           ...shown.map((l) => `${l.time.slice(0, 19)}Z ${l.text.slice(0, MAX_LINE)}`),
         ].join('\n'),
       );

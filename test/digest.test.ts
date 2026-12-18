@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { dev } from '../evals/dev.ts';
 import { startFakeDocker } from '../evals/fake-docker.ts';
 import { digest, template } from '../src/digest.ts';
-import { describeContainer, inspectContainer, readLogs, type LogLine } from '../src/docker.ts';
+import { describeContainer, inspectContainer, MAX_LINES, readLogs, type LogLine } from '../src/docker.ts';
 
 test('kalıp: kimlikler birleşir, HTTP hatası başarılı istekten ayrılır', () => {
   const same = (a: string, b: string) => assert.equal(template(a), template(b));
@@ -36,6 +36,31 @@ test('özet geliştirme setindeki hiçbir arızanın kanıtını kaybetmez ve lo
     await docker.close();
   }
   assert.ok(small < raw / 5, `ham ${raw}, özet ${small}`);
+});
+
+test('sınırda kesilen log agent\'a söylenir', async () => {
+  const log = (name: string, count: number) => ({
+    name,
+    image: 'chatty:1',
+    label: 'fault' as const,
+    lines: Array.from({ length: count }, (_, i): [number, string] => [
+      (count - i) / 100,
+      i > count - 50 ? `disk error ${i}` : `sync failed, attempt ${i}`,
+    ]),
+  });
+  const docker = await startFakeDocker([log('cut', MAX_LINES + 50), log('whole', 500)]);
+  process.env.DOCKER_HOST = docker.host;
+  try {
+    const read = (name: string) => readLogs(name, new Date(Date.now() - 24 * 60 * 60_000));
+    const cut = await read('cut');
+    assert.equal(cut.length, MAX_LINES);
+    assert.ok(digest(cut).includes(`Nothing before ${cut[0]!.time.slice(0, 16).replace('T', ' ')} was seen`));
+    assert.match(digest(cut), /x \| before [^|]+ \| [^|]+ \| [^|]+ \| sync failed/);
+    assert.match(digest(cut), /^49x \| 2[^|]+ \| [^|]+ \| [^|]+ \| disk error/m, 'sonradan başlayan sorunun saati kesindir');
+    assert.doesNotMatch(digest(await read('whole')), /Only the newest|before/);
+  } finally {
+    await docker.close();
+  }
 });
 
 test('özet değişen sayıların aralığını verir, IP ve saati ölçü saymaz', () => {

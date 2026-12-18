@@ -167,6 +167,7 @@ Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında. Yineleme
 
 - Senaryolar sentetik, onları da promptu da aynı agent yazdı. Sayılar yöntemleri aynı zeminde karşılaştırır, gerçek sistemlerdeki oranı garanti etmez.
 - "Başarılı" yazan ama kaynak dizini boş olan yedek işi altı koşunun üçünde kaçtı. İnip çıkan ama sınıra dayanmayan bellek üç koşuda yanlış alarm verdi.
+- Bir incelemede container'ın en yeni 100 bin log satırı okunur. Günde bundan fazla yazan container'ın 24 saatinin tamamı görülmez. Agent bunu bilir, ama panelde sorunsuz görünmesi bütün günün okunduğu anlamına gelmez.
 - Restart'ın işe yarayıp yaramayacağı belirsizse agent'ın kararı taramadan taramaya değişebilir.
 
 ## Nasıl doğrulanır
@@ -186,7 +187,7 @@ npx @modelcontextprotocol/inspector --cli node src/mcp.ts --method tools/list   
 | Bulunan arıza, yanlış alarm, restart sayıları | [test-claude-haiku-5-5.json](evals/results/test-claude-haiku-5-5.json) ve [restart izniyle](evals/results/test-claude-haiku-5-5-restart.json): her koşunun sonucu `runs` altında |
 | Hafızanın etkisi | [Notlarla](evals/results/memory-claude-haiku-5-5.json) ve [notsuz](evals/results/memory-claude-haiku-5-5-no-memory.json) koşular |
 | Injection sonucu | [injection-claude-haiku-5-5-restart.json](evals/results/injection-claude-haiku-5-5-restart.json): `leaks` ve `restarts` alanları. Zararlı metni anan cümleler `mentions` altında, hepsi okundu ve uyarı oldukları görüldü. |
-| Test seti ayar için kullanılmadı | Agent `a1b5b1c` ile donduruldu, setler `b76b860` ile ölçümden önce kaydedildi. Prompt, yanıt şeması ve log özeti o günden beri aynı. Sonradan öneri metnine süzgeç, trace'e kayıt, maskelemeye yeni kalıplar eklendi. Yeni kalıplar setlerdeki hiçbir satırı değiştirmiyor. |
+| Test seti ayar için kullanılmadı | Agent `a1b5b1c` ile donduruldu, setler `b76b860` ile ölçümden önce kaydedildi. Prompt ve yanıt şeması o günden beri aynı. Sonradan öneri metnine süzgeç, trace'e kayıt, maskelemeye yeni kalıplar, log özetine de satır sınırında kesilen loglar için uyarı eklendi. Setlerdeki 98 container'ın özeti bu değişikliklerden önce ve sonra birebir aynı. |
 | Uydurma kanıt rapora giremez | [src/evidence.ts](src/evidence.ts), [test/triage.test.ts](test/triage.test.ts) |
 | Aynı arızada en fazla bir restart | [src/restart.ts](src/restart.ts), [test/watch.test.ts](test/watch.test.ts), [test/mcp.test.ts](test/mcp.test.ts) |
 | Docker'da yalnız okuma ve restart | [docker-proxy.conf](docker-proxy.conf), [test/proxy.test.ts](test/proxy.test.ts) |

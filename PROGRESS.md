@@ -4,6 +4,12 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 
 ## 2026-12-19
 
+- Ürün gerçek bir sunucuda ilk günlük taramasını yaptı. Bulgular ve agent'ın gördüğü özetler tek tek okundu, en önemli açık kapatıldı:
+  - **Çok log yazan container'ın gününün yalnız bir kısmı okunuyordu ve bunu kimse bilmiyordu.** Sınır 20 bin satırdı. Üç container bu sınıra takıldı, birinin yalnız son 48 dakikası incelenip sorunsuz sayıldı. Bir başkasında agent, okunan ilk satırın saatini sorunun başlangıcı sandı.
+  - Sınır 100 bin satıra çıktı (ölçüm: en çok 300 MB bellek, 1 saniyenin altında). Log yine de kesilirse özet bunu söylüyor.
+  - Yalnız uyarı yazmak yetmedi: gerçek model üç denemenin üçünde de uyarıyı yok saydı. Bunun üzerine saat kodla işaretlendi, kesilen logun başından beri yinelenen kalıbın ilk saati artık `before ...` diye yazılıyor. Beş denemenin dördünde yanlış başlangıç verilmedi. Kalan denemede agent, `read_logs` ile gördüğü son satırların ilkini başlangıç sandı.
+  - Ölçüm setlerindeki en uzun log 710 satır. 98 container'ın özeti eski ve yeni kodda birebir aynı, bu yüzden setler yeniden ölçülmedi.
+  - Açık kalanlar: agent başka bir container'ın durumunu göremediği için adı logda geçen sağlam bir servisi "kontrol edin" diye bildirebiliyor. Kapanmış birkaç dış adrese giden DNS sorgularını bütün DNS'in arızası sanıp kritik dedi. İkisi de prompt ya da tool değişikliği ister, o zaman bütün setler yeniden ölçülür.
 - Gerçek bir sunucuya kurmadan önce depo dışarıdan bakan biri gibi incelendi. İddialar koda bakılarak değil denenerek sınandı. Kurulumu engelleyecek bir açık çıkmadı, beş eksik giderildi:
   - **Maskeleme, adresin içindeki anahtarları kaçırıyordu.** Torrent tracker'larının `passkey` değeri, RSS indirme bağlantısı, Telegram bot belirteci ve webhook adresleri olduğu gibi modele gidebilirdi. `parola=` ve `şifre:` de tanınmıyordu. Yeni kalıplar eklendi.
   - **docker-proxy yolun sonundaki satır sonunu kabul ediyordu.** nginx'te `$` satır sonunu da geçiriyor, `/containers/web/restart%0a` Docker'a bozuk bir istek olarak ulaşıyordu. Gerçek Docker aynı biçimde bozuk bir okuma isteğini 400 ile reddetti, yani bir açığa dönüşmedi. `\z` ile kapatıldı, testi eklendi.

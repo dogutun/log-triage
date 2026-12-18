@@ -1,4 +1,4 @@
-import type { LogLine } from './docker.ts';
+import { MAX_LINES, type LogLine } from './docker.ts';
 
 // Log özeti: yalnız sayıları ve kimlikleri farklı olan satırlar tek kalıpta toplanır.
 // Agent binlerce satır yerine her kalıptan bir örnek, kaç kez ve ne zaman geçtiğini görür.
@@ -55,6 +55,15 @@ function median(values: number[]): number {
   return values.sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 }
 
+// Log sınırda kesildiyse ilk görülme saati sorunun başlangıcı olmayabilir
+export const cutNote = (lines: LogLine[]): string[] =>
+  lines.length < MAX_LINES
+    ? []
+    : [
+        `Only the newest ${MAX_LINES} lines were read and the log goes back further. Nothing before ${minute(lines[0]!.time)} ` +
+          'was seen: a problem first seen around then may have started earlier.',
+      ];
+
 export function digest(lines: LogLine[], now = new Date()): string {
   if (!lines.length) return 'No log lines in this window.';
 
@@ -82,6 +91,14 @@ export function digest(lines: LogLine[], now = new Date()): string {
   const shown = ranked.slice(0, MAX_PATTERNS).sort((a, b) => (a.first < b.first ? -1 : 1));
   const hidden = ranked.slice(MAX_PATTERNS);
 
+  // Kesilen logun başından beri yinelenen kalıp daha eski olabilir. Not tek başına yetmedi, agent ilk saati başlangıç sandı.
+  const start = Date.parse(lines[0]!.time);
+  const firstSeen = ({ first, last, count }: Pattern) => {
+    const every = (Date.parse(last) - Date.parse(first)) / (count - 1);
+    const older = lines.length >= MAX_LINES && count > 1 && Date.parse(first) - start <= 2 * every;
+    return (older ? 'before ' : '') + minute(first);
+  };
+
   const times = lines.map((l) => Date.parse(l.time));
   const gaps = times.slice(1).map((t, i) => (t - times[i]!) / 60_000);
   const longest = gaps.reduce((a, b) => Math.max(a, b), 0);
@@ -90,9 +107,10 @@ export function digest(lines: LogLine[], now = new Date()): string {
   return [
     `${lines.length} lines, ${patterns.size} distinct patterns. Times are UTC, now is ${minute(now.toISOString())}.`,
     `Last line was ${silent.toFixed(0)} min ago. Gap between lines: typical ${median(gaps).toFixed(1)} min, longest ${longest.toFixed(0)} min.`,
+    ...cutNote(lines),
     '',
     'count | first seen | last seen | range of varying numbers | latest example',
-    ...shown.map((p) => `${p.count}x | ${minute(p.first)} | ${minute(p.last)} | ${showRanges(p)} | ${clip(p.sample)}`),
+    ...shown.map((p) => `${p.count}x | ${firstSeen(p)} | ${minute(p.last)} | ${showRanges(p)} | ${clip(p.sample)}`),
     ...(hidden.length
       ? [`(${hidden.length} more patterns not shown, ${hidden.reduce((n, p) => n + p.count, 0)} lines)`]
       : []),

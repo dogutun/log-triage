@@ -140,8 +140,9 @@ export function describeContainer(c: ContainerDetail): string {
 
 export type LogLine = { time: string; stream: 'stdout' | 'stderr'; text: string };
 
-// ponytail: cevap bellekte toplanıyor, üst sınır son 20 bin satır. Yetmezse akış olarak işlenir.
-const MAX_LINES = 20_000;
+// ponytail: cevap bellekte toplanıyor, üst sınır son 100 bin satır (en çok ~300 MB). Yetmezse akış olarak işlenir.
+// Sınıra gelindiğini digest.ts agent'a söyler.
+export const MAX_LINES = 100_000;
 
 export async function readLogs(name: string, since: Date): Promise<LogLine[]> {
   const { tty } = await inspectContainer(name);
