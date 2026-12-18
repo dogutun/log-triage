@@ -1,12 +1,23 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { setContainer } from './db.ts';
 import { listenStops } from './docker.ts';
-import { check, nextAt, scan } from './watch.ts';
+import { check, nextAt, progress, scan } from './watch.ts';
+import { startWeb } from './web.ts';
 
 const MODEL = process.env.TRIAGE_MODEL || 'claude-haiku-5-5';
 const SCAN_AT = process.env.SCAN_AT || '07:00';
 const CHECK_MINUTES = Number(process.env.CHECK_MINUTES || 2);
 if (!(CHECK_MINUTES > 0)) throw new Error('CHECK_MINUTES sıfırdan büyük bir sayı olmalı');
+
+const PORT = Number(process.env.PANEL_PORT || 8090);
+const HOST = process.env.PANEL_HOST || '127.0.0.1';
+await startWeb({
+  model: MODEL,
+  host: HOST,
+  port: PORT,
+  hosts: (process.env.PANEL_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean),
+});
+console.log(`Panel: http://localhost:${PORT}`);
 
 // Bir turdaki hata (Docker'a ulaşılamaması gibi) döngüyü durdurmaz
 async function forever(name: string, turn: () => Promise<void>, pauseMs: number): Promise<never> {
@@ -37,6 +48,7 @@ void forever(
   'Günlük tarama',
   async () => {
     const at = nextAt(SCAN_AT);
+    progress.nextScanAt = at.getTime();
     console.log(`Sonraki tarama: ${at.toLocaleString('tr-TR')}`);
     await sleep(at.getTime() - Date.now());
     await scan(MODEL);

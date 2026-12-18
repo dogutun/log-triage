@@ -17,6 +17,55 @@ npm test
 npm run eval
 ```
 
+## Çalıştırma
+
+```bash
+node src/main.ts
+```
+
+Panel http://localhost:8090 adresinde açılır. Program 2 dakikada bir container durumuna bakar, her gün 07:00'de bütün logları tarar. Yeni bozulan container'ı beklemeden inceler.
+
+- **Bulgular:** Açık sorunlar, nedeni, logdaki kanıt satırı ve öneri. Yanlış alarmı "Bu gürültü" ile işaretleyebilirsin.
+- **Container'lar:** Her container için "Yalnız raporla" ya da "Yeniden başlat" seçimi. Varsayılan yalnız rapordur.
+- **Agent adımları:** Her incelemede çağrılan tool'lar, token, süre ve tahmini maliyet.
+- **Ölçüm:** Depodaki son ölçüm sonuçları. API anahtarı olmadan da açılır.
+
+Ayarlar ortam değişkenleriyle verilir:
+
+| Değişken | Varsayılan | Görevi |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | - | Modele erişim. Yoksa yalnız container durumu raporlanır. |
+| `DOCKER_HOST` | `/var/run/docker.sock` | Docker adresi |
+| `TRIAGE_MODEL` | `claude-haiku-5-5` | Kullanılan model |
+| `SCAN_AT` | `07:00` | Günlük taramanın saati |
+| `CHECK_MINUTES` | `2` | Durum kontrolünün aralığı |
+| `PANEL_HOST`, `PANEL_PORT` | `127.0.0.1`, `8090` | Panelin dinlediği adres |
+| `PANEL_HOSTS` | - | Panelin açılabileceği ek alan adları ya da IP'ler, virgülle ayrılır |
+| `WEBHOOK_URL` | - | Yeni sorunların gönderileceği adres |
+| `WEBHOOK_HEADER` | - | İsteğe eklenecek tek başlık, örnek: `Authorization: Bearer ...` |
+| `WEBHOOK_LANG` | `tr` | Mesaj dili, `tr` ya da `en` |
+| `DATA_DIR` | `data/` | Veritabanının yeri |
+
+Panelde kullanıcı girişi yoktur. Başka cihazlardan açacaksan önüne giriş isteyen bir reverse proxy koy.
+
+### Webhook
+
+Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. Bir sorun başkalarına da yol açtıysa tek mesaj gider, etkilenenler `affected` alanında sayılır.
+
+```json
+{
+  "source": "log-triage",
+  "container": "shop-db",
+  "status": "open",
+  "severity": "critical",
+  "text": "shop-db: ...",
+  "affected": ["shop-api"],
+  "findings": []
+}
+```
+
+`status`, agent sorunu yeniden başlatarak çözdüyse `fixed`, çözmediyse `open` olur. `text` tek başına okunabilir bir mesajdır.
+
 ## MCP sunucusu
 
 Log okuma tool'ları tek başına da kullanılabilir. Claude Code'a bağlamak için:

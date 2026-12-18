@@ -69,6 +69,12 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 
 - Ana program sahte Docker'a karşı uçtan uca çalıştırıldı: yalnız yeni bozulan container'lar incelendi, aynı durum için ikinci model çağrısı yapılmadı.
 - Sınır: geliştirme setinde yalnız bir ortak neden örneği ve restart'ın işe yaradığı iki arıza var. Test setinde bunlardan daha çok olmalı.
+- **6. adım bitti.** Web paneli ve webhook yazıldı, yeni paket eklenmedi.
+- Panelde giriş olmadığı için yabancı bir sitenin tarayıcı üzerinden restart izni vermesi engellendi: sunucu `Host` ve `Origin` başlıklarını denetliyor, yalnız JSON kabul ediyor. CSP satır içi script'e izin vermiyor.
+- "Olayı kapat" restart hakkını yeniliyor, container hâlâ bozuksa sonraki kontrolde yeniden inceleniyor. "Bu gürültü" bulguyu not olarak kaydediyor. Agent notları 7. adımda okumaya başlayacak.
+- Webhook belirli bir servise bağlı değil, düz JSON gönderiyor. Ortak nedeni olan sorunlar tek mesajda toplanıyor. Adres gizli anahtar içerebileceği için hata loguna yazılmıyor.
+- Panel sahte Docker'daki 29 container ile gerçek bir taramadan sonra Chrome'da denendi: açık ve koyu tema, dar ekran, iki dil, düğmelere gerçek tıklama. Denemede iç içe listelerin ekrana basılmadığı ve dar ekranda restart seçiminin sağda kaldığı görüldü, ikisi de düzeltildi.
+- Program API anahtarı olmadan çalıştırıldı. Panel açıldı, bozuk 5 container durumlarına bakılarak raporlandı ve webhook'a düştü. Bu deneme bir hata yakaladı: modele ulaşılamayan inceleme tamamlanmış sayılıyor, günlük taramaya kadar yinelenmiyordu. Artık bir saat sonra yeniden deneniyor.
 
 ---
 
@@ -188,7 +194,7 @@ Hafıza ölçümünde notlar geliştirme setindeki servislerin gürültüsünden
 - [x] 3. MCP sunucusu, maskeleme, log özeti. MCP Inspector testi.
 - [x] 4. Triage agent'ı, hook'lar, kanıt kontrolü. Model seçimi.
 - [x] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
-- [ ] 6. Web paneli ve webhook.
+- [x] 6. Web paneli ve webhook.
 - [ ] 7. Hafıza, test ve injection setleri, son ölçüm.
 - [ ] 8. Docker Compose ve gerçek Docker üzerinde deneme.
 - [ ] 9. README, sır taraması, HyperFrames ile video demo, yayın.

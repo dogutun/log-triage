@@ -90,6 +90,11 @@ test('durum kontrolü yalnız yeni bozulanı seçer', async (t) => {
   setContainer('crashed', { seen_state: 'exited|1|none|2020-01-01T00:00:00Z', triaged_at: Date.now() - 60_000 });
   assert.deepEqual(await newlyBroken(), ['sick']);
   assert.deepEqual(await newlyBroken(Date.now() + 15 * 60_000), ['crashed', 'sick']);
+
+  // Modele ulaşılamadıysa günlük tarama beklenmez, bir saat sonra yeniden denenir
+  setContainer('crashed', { seen_state: 'failed', triaged_at: Date.now() });
+  assert.deepEqual(await newlyBroken(Date.now() + 15 * 60_000), ['sick']);
+  assert.deepEqual(await newlyBroken(Date.now() + HOUR + 1_000), ['crashed', 'sick']);
 });
 
 test('restart edilip hemen çöken container kullanıcı durdurmuş sayılmaz', async (t) => {

@@ -3,13 +3,16 @@ import {
   activeIncidents,
   containerRow,
   ensureIncident,
+  incidentById,
   openIncident,
+  pruneRuns,
   saveRun,
   setContainer,
   updateIncident,
   type Incident,
 } from './db.ts';
 import { inspectContainer, isBroken, listContainers, statusLine, type ContainerDetail } from './docker.ts';
+import { notify } from './notify.ts';
 import { stoppedByUser } from './restart.ts';
 import { triage, type Finding, type TriageResult } from './triage.ts';
 
@@ -18,6 +21,8 @@ const CONCURRENCY = 3;
 // 24 saat sorunsuz çalışınca olay kapanır. Günlük tarama birkaç dakika erken koşabilir diye pay var.
 const CLOSE_AFTER = 23.5 * 60 * MINUTE;
 const COOLDOWN = 10 * MINUTE; // aynı container için iki durum incelemesi arasındaki en kısa süre
+const FAILED = 'failed'; // son inceleme hata verdi
+const RETRY_FAILED = 60 * MINUTE; // yarıda kalan inceleme de para harcamış olabilir, sık denenmez
 const STABLE_AFTER = 10 * MINUTE; // bu kadar ayakta kalmadan "düzeldi" sayılmaz
 
 export async function pool<T, R>(items: T[], size: number, work: (item: T) => Promise<R>): Promise<R[]> {
@@ -37,12 +42,15 @@ export async function pool<T, R>(items: T[], size: number, work: (item: T) => Pr
 function stateFinding(c: ContainerDetail): Finding {
   return {
     severity: 'critical',
-    title: { tr: `${c.name} çalışmıyor`, en: `${c.name} is not working` },
+    title:
+      c.state === 'running'
+        ? { tr: `${c.name} sağlık kontrolünden geçemiyor`, en: `${c.name} is failing its health check` }
+        : { tr: `${c.name} çalışmıyor`, en: `${c.name} is not running` },
     explanation: {
       tr: 'Modele ulaşılamadığı için loglar incelenemedi. Bu kayıt yalnız container durumuna dayanıyor.',
       en: 'The model could not be reached, so the log was not analysed. This record is based on container state only.',
     },
-    suggestion: { tr: 'Container loglarına bak.', en: 'Check the container logs.' },
+    suggestion: { tr: 'Container loglarına bakın.', en: 'Check the container logs.' },
     evidence: [statusLine(c)],
     compose_suggestion: null,
   };
@@ -72,12 +80,16 @@ export function record(result: Pick<TriageResult, 'container' | 'findings' | 're
 
 const busy = new Set<string>();
 
+// Panelin gösterdiği ilerleme
+export const progress = { scanning: false, nextScanAt: null as number | null };
+
 type Outcome = { result: TriageResult | null; news: Incident | null; error: string | null };
 
 async function inspectOne(container: string, kind: 'scan' | 'check', model: string): Promise<Outcome> {
   if (busy.has(container)) return { result: null, news: null, error: null };
   busy.add(container);
   const at = Date.now();
+  let failed = false;
   try {
     const result = await triage(container, { model });
     const news = record(result, at);
@@ -86,6 +98,7 @@ async function inspectOne(container: string, kind: 'scan' | 'check', model: stri
     }
     return { result, news, error: null };
   } catch (e) {
+    failed = true;
     const error = String(e);
     console.error(`${container} incelenemedi: ${error}`);
     const detail = await inspectContainer(container).catch(() => null);
@@ -96,9 +109,9 @@ async function inspectOne(container: string, kind: 'scan' | 'check', model: stri
     saveRun({ kind, container, incidentId: openIncident(container)?.id ?? null, at, trace: null, error });
     return { result: null, news, error };
   } finally {
-    // İncelenen son durum, restart olduysa sonrası. Aynı durum için bir daha model çağrılmaz.
+    // İncelenen son durum, restart olduysa sonrası. İnceleme tamamlandıysa aynı durum için bir daha model çağrılmaz.
     const last = await inspectContainer(container).catch(() => null);
-    setContainer(container, { triaged_at: at, seen_state: last && isBroken(last) ? signature(last) : null });
+    setContainer(container, { triaged_at: at, seen_state: last && isBroken(last) ? (failed ? FAILED : signature(last)) : null });
     busy.delete(container);
   }
 }
@@ -123,14 +136,27 @@ async function linkIncidents(model: string): Promise<void> {
 
 async function inspectMany(names: string[], kind: 'scan' | 'check', model: string): Promise<Outcome[]> {
   const outcomes = await pool(names, CONCURRENCY, (name) => inspectOne(name, kind, model));
-  if (outcomes.some((o) => o.news)) await linkIncidents(model);
+  const news = outcomes.flatMap((o) => (o.news ? [o.news.id] : []));
+  if (news.length) {
+    await linkIncidents(model);
+    const current = news.flatMap((id) => incidentById(id) ?? []);
+    await notify(current, activeIncidents());
+  }
   return outcomes;
 }
 
 // Günlük tarama: bütün container'ların son 24 saati
 export async function scan(model: string): Promise<Outcome[]> {
-  const names = (await listContainers()).filter((c) => !c.ignored).map((c) => c.name);
-  return inspectMany(names, 'scan', model);
+  if (progress.scanning) return []; // elle başlatılan ile günlük tarama üst üste binmesin
+  progress.scanning = true;
+  try {
+    const names = (await listContainers()).filter((c) => !c.ignored).map((c) => c.name);
+    const outcomes = await inspectMany(names, 'scan', model);
+    pruneRuns(Date.now());
+    return outcomes;
+  } finally {
+    progress.scanning = false;
+  }
 }
 
 // Sürekli yeniden başlayan container'da bitiş zamanı her turda değişir, imzaya girerse her turda model çağrılır
@@ -155,7 +181,7 @@ export async function newlyBroken(now = Date.now()): Promise<string[]> {
       if (open) updateIncident(open.id, { last_seen_at: now });
       continue;
     }
-    if (row.triaged_at && now - row.triaged_at < COOLDOWN) continue;
+    if (row.triaged_at && now - row.triaged_at < (row.seen_state === FAILED ? RETRY_FAILED : COOLDOWN)) continue;
     todo.push(name);
   }
   return todo;

@@ -37,6 +37,14 @@ CREATE TABLE IF NOT EXISTS run (
   trace TEXT,
   error TEXT
 );
+CREATE INDEX IF NOT EXISTS run_by_container ON run(container, at);
+CREATE TABLE IF NOT EXISTS note (  -- kullanıcının "bu gürültü" dediği bulgular
+  id INTEGER PRIMARY KEY,
+  container TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  evidence TEXT NOT NULL
+);
 `;
 
 const DEFAULT_DIR = fileURLToPath(new URL('../data', import.meta.url));
@@ -149,4 +157,64 @@ export function saveRun(run: {
   db()
     .prepare('INSERT INTO run (kind, container, incident_id, at, trace, error) VALUES (?, ?, ?, ?, ?, ?)')
     .run(run.kind, run.container, run.incidentId, run.at, run.trace && JSON.stringify(run.trace), run.error ?? null);
+}
+
+const DAY = 24 * 60 * 60_000;
+
+export type Run = { id: number; kind: string; container: string | null; at: number; trace: Trace | null; error: string | null };
+
+export function runsOf(container: string): Run[] {
+  return db()
+    .prepare('SELECT id, kind, container, at, trace, error FROM run WHERE container = ? ORDER BY at DESC LIMIT 10')
+    .all(container)
+    .map((r) => ({ ...r, trace: r.trace ? JSON.parse(r.trace as string) : null }) as Run);
+}
+
+// Her container'ın son incelemesi
+export function lastRuns(): { container: string; at: number; error: string | null }[] {
+  return db()
+    .prepare('SELECT container, MAX(at) AS at, error FROM run WHERE container IS NOT NULL GROUP BY container')
+    .all() as { container: string; at: number; error: string | null }[];
+}
+
+export function lastScanAt(): number | null {
+  return db().prepare("SELECT MAX(at) AS at FROM run WHERE kind = 'scan'").get()!.at as number | null;
+}
+
+export function pruneRuns(now: number): void {
+  db().prepare('DELETE FROM run WHERE at < ?').run(now - 30 * DAY);
+}
+
+// Açık olaylar ve son 30 günde kapananlar
+export function recentIncidents(now = Date.now()): Incident[] {
+  return db()
+    .prepare("SELECT * FROM incident WHERE findings <> '[]' AND (closed_at IS NULL OR closed_at > ?) ORDER BY last_seen_at DESC LIMIT 200")
+    .all(now - 30 * DAY)
+    .map(toIncident);
+}
+
+export function incidentById(id: number): Incident | null {
+  const row = db().prepare('SELECT * FROM incident WHERE id = ?').get(id);
+  return row ? toIncident(row) : null;
+}
+
+export type Note = { id: number; container: string; at: number; title: { tr: string; en: string }; evidence: string[] };
+
+export function notes(container?: string): Note[] {
+  return db()
+    .prepare('SELECT * FROM note WHERE ?1 IS NULL OR container = ?1 ORDER BY at DESC')
+    .all(container ?? null)
+    .map((r) => ({ ...r, title: JSON.parse(r.title as string), evidence: JSON.parse(r.evidence as string) }) as Note);
+}
+
+export function addNote(container: string, findings: Finding[]): void {
+  for (const f of findings) {
+    db()
+      .prepare('INSERT INTO note (container, at, title, evidence) VALUES (?, ?, ?, ?)')
+      .run(container, Date.now(), JSON.stringify(f.title), JSON.stringify(f.evidence));
+  }
+}
+
+export function deleteNote(id: number): void {
+  db().prepare('DELETE FROM note WHERE id = ?').run(id);
 }
