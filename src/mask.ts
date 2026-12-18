@@ -20,12 +20,16 @@ const RULES: [RegExp, string][] = [
   [/\bAKIA[0-9A-Z]{16}\b/g, '***'],
   [/\bAIza[\w-]{35}/g, '***'],
   [/\beyJ[\w-]{5,}\.[\w-]{5,}\.[\w-]*/g, '***'],
-  // Adresin yolunda duran anahtarlar: torrent tracker'ı, RSS indirme bağlantısı, Telegram botu, webhook
+  // Telegram bot belirteci, adresin içinde ya da düz yazıda
+  [/(?<!\d)\d{5,12}:[\w-]{30,}/g, '***'],
+  // Adreste duran anahtarlar: torrent tracker'ı, RSS indirme bağlantısı, webhook, imzalı bağlantı
   [/(\/announce(?:\.php)?\/)[\w-]{8,}/gi, '$1***'],
   [/\/[\w-]{16,}(\/announce\b)/gi, '/***$1'],
   [/(\/(?:rss|download|torrents?)\/[^\s"'?]{0,80}?)\b[0-9a-f]{32}\b/gi, '$1***'],
-  [/(\/bot)\d{5,}:[\w-]{20,}/g, '$1***'],
-  [/(\/webhooks?\/(?:\d{1,30}\/)?)(?=[\w-]{0,100}\d)[\w-]{16,}/gi, '$1***'],
+  [/(\/webhooks?\/\d{1,30}\/)[\w-]{16,}/gi, '$1***'],
+  [/(\/webhooks?\/)(?!\d{1,30}\/)(?=[\w-]{0,100}\d)[\w-]{16,}/gi, '$1***'],
+  [/(\/IncomingWebhook\/)[\w/-]+/gi, '$1***'],
+  [/([?&]sig=)[^\s"'&]+/gi, '$1***'],
   [/(hooks\.slack\.com\/services\/)[\w/-]+/gi, '$1***'],
   // E-posta: alan adı teşhis için kalır
   [/\b[\w.+-]{1,64}@((?:[\w-]{1,63}\.){1,5}[a-z]{2,24})\b/gi, '***@$1'],

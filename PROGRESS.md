@@ -12,6 +12,9 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
   - **README'deki `WEBHOOK_HEADER` yazımı çalışmıyordu.** Değerde iki nokta olduğu için liste biçiminde tırnak gerekiyor. Örneği kurup denerken çıktı.
 - Agent'ın promptu, şeması, log özeti ve modeli değişmedi. Maskeleme özetten önce çalıştığı için ayrıca denetlendi: beş setteki 98 container'ın 39.207 satırında eski ve yeni maske birebir aynı metni üretiyor. Ölçüm sonuçları geçerli.
 - Güncel README örneği depodaki kodla kurulup denendi: parolasız istek 401 aldı, bozuk demo container'ları webhook ile bildirildi, yeniden başlatınca kayıtlar korundu. Bu denemede model çağrılmadı.
+- Bu değişiklikler ikinci bir oturumda gözden geçirildi. Yeni testlerin eski kodda kırıldığı doğrulandı, üç şey düzeltildi:
+  - Telegram belirteci düz yazıda, Teams webhook'unun gizli kodu da adresin sonunda açıkta kalıyordu. İkisi de maskeleniyor, imzalı bağlantılardaki `sig` değeri de eklendi.
+  - Kodu bir commit'e sabitleme tavsiyesi kısa commit koduyla çalışmıyordu. README artık tam kodu istiyor.
 - Bilerek bırakılanlar: toplam harcama sınırı programda yok, README bunun için Claude Console'daki sınırı öneriyor. IP adresleri, kullanıcı adları ve oturum numaraları maskelenmiyor, README bunu artık açıkça söylüyor.
 
 ## 2026-12-18

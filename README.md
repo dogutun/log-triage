@@ -85,7 +85,7 @@ services:
 
 Bulgular ve ayarlar `./log-triage` klasöründe durur, klasörü önceden oluşturman gerekmez. Docker Desktop bu klasörü paylaşmak için bir kez izin isteyebilir.
 
-Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayarlar) tablosunda. Compose dosyanı bir depoda tutuyorsan anahtarı, belirteci ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. Kodun sen istemeden değişmesini istemiyorsan iki adresin de sonuna bir commit ekle: `log-triage.git#<commit>`. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
+Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayarlar) tablosunda. Compose dosyanı bir depoda tutuyorsan anahtarı, belirteci ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. Kodun sen istemeden değişmesini istemiyorsan iki adresin de sonuna commit'in 40 karakterlik tam kodunu ekle: `log-triage.git#<commit>`. Kısa kodla kurulum hata verir. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
 
 ### Ayarlar
 
