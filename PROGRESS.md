@@ -106,13 +106,14 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - 7. adımdan sonra agent'ın promptu, şeması ve log özeti değişmedi. Değişenler Docker bağlantısı ve event dinleme, ölçüm sonuçları geçerli.
 - Panel bir saat açık kalınca program çöktü: sessiz event bağlantısı kapanınca oluşan hata yakalanmıyordu. Düzeltildi, testi eklendi. Uzun süreli çalışma henüz denenmedi.
 - API anahtarının yanlışlıkla yayınlanmasına karşı önlem alındı: anahtar git'in yok saydığı `compose.override.yaml` dosyasında duruyor, `.githooks/pre-commit` de anahtara benzeyen bir değer ya da bu dosya eklenirse commit'i durduruyor.
-- **9. adım sürüyor.** Panel ağa açılabiliyor, kurulum compose parametreleriyle yapılıyor, README son halini aldı, MIT lisansı ve tanıtım videosu eklendi.
+- **9. adım bitti.** Panel ağa açılabiliyor, kurulum compose parametreleriyle yapılıyor, README son halini aldı, MIT lisansı ve tanıtım videosu eklendi.
 - Panele isteğe bağlı parola geldi (`PANEL_PASSWORD`, HTTP Basic). İlk planda giriş yoktu, dışarı açmak isteyen reverse proxy kuracaktı. Yerel ağdan erişim istenince bu yetmedi, çünkü panelden restart izni verilebiliyor. Kullanıcı tablosu ve oturum eklenmedi: tek kullanıcılı bir panel için giriş penceresini tarayıcının açması yeterli.
 - Panel yalnız bilgisayarın kendisine açıksa parola gerekmez. Ağa açılıyor ama parola yoksa program hata verip başlamaz. Container kendi portunun nereye bağlandığını göremediği için bunu `PANEL_BIND` söyler.
 - Hazır image yayınlanmadı. Image, Claude Agent SDK ile birlikte gelen Claude Code programını da içerir. Anthropic'in koşulları bunun herkese açık bir image içinde dağıtılıp dağıtılamayacağını açıkça söylemiyor. Bunun yerine compose `build` alanına GitHub adresi yazılıyor: Docker kodu çekip image'ı kullanıcının makinesinde kuruyor, SDK da npm'den iniyor. Git sunucusu taklit edilerek denendi.
 - docker-proxy ayarı image'ın içine alındı. Kendi compose dosyasına ekleyen kişinin ayrı bir ayar dosyası taşıması gerekmiyor.
 - Docker'ın event akışı sessiz kalınca nginx bağlantıyı bir saatte kesiyordu. Süre 24 saate çıkarıldı. Bağlantının 15 saniyede bir kesildiği denemede program çökmedi, bu sırada bozulan container'ı da buldu. Gerçek ayarla 1 saat 12 dakika kesintisiz çalıştı, sonunda bozulan container'ı yine yakaladı.
 - Video için demo container'ları gerçek modelle bir kez daha incelendi: `demo-bridge` yeniden başlatılıp düzeldi, `demo-notes` veri kaybı riski yüzünden başlatılmadı, `demo-shop-api` veritabanı sorununa bağlandı. Videodaki hook reddi de bu koşudan, agent logda birebir geçmeyen bir alıntı vermişti.
+- Depo GitHub'da yayınlandı. Testler GitHub'da da geçti. README'deki iki servisli örnek yayınlanan adresten kurulup denendi, bozulan container'ı raporladı.
 
 ---
 
@@ -236,7 +237,7 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 - [x] 6. Web paneli ve webhook.
 - [x] 7. Hafıza, test ve injection setleri, son ölçüm.
 - [x] 8. Docker Compose ve gerçek Docker üzerinde deneme.
-- [ ] 9. README, sır taraması, HyperFrames ile video demo, yayın.
+- [x] 9. README, sır taraması, HyperFrames ile video demo, yayın.
 
 ## Henüz doğrulanmayanlar
 
