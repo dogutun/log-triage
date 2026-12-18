@@ -73,7 +73,8 @@ Compose dosyanı bir depoda tutuyorsan anahtarı ve parolayı oraya yazma, `${AN
 
 | Değişken | Varsayılan | Görevi |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | - | Modele erişim. Yoksa yalnız container durumu raporlanır. |
+| `ANTHROPIC_API_KEY` | - | Modele erişim, önerilen yol. Yoksa yalnız container durumu raporlanır. |
+| `CLAUDE_CODE_OAUTH_TOKEN` | - | İsteğe bağlı, API anahtarı boşsa kullanılır. `claude setup-token` ile kendi hesabın için ürettiğin belirteç, yalnız kendi kurulumunda kullan. Koşullar [Anthropic'in belgesinde](https://code.claude.com/docs/en/legal-and-compliance). |
 | `PANEL_PASSWORD` | - | Panelin parolası. Kullanıcı adı alanına ne yazıldığı önemsiz. |
 | `PANEL_BIND` | depoda `127.0.0.1` | Panel portunun açıldığı adres. Ağa açmak için `0.0.0.0` yaz, o zaman parola zorunlu olur. |
 | `PANEL_PORT` | `8090` | Depodaki `compose.yaml` için panelin portu |

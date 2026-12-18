@@ -14,6 +14,7 @@ services:
     ports: ['${PANEL_BIND:-127.0.0.1}:${PANEL_PORT:-8090}:8090']
     environment:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-} # isteğe bağlı, koşulu README'de
       TZ: ${TZ:-UTC}
       TRIAGE_MODEL: ${TRIAGE_MODEL:-}
       SCAN_AT: ${SCAN_AT:-}

@@ -211,7 +211,7 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 ## Model ve kimlik
 
 - Adaylar Haiku 5.5 (100 bin token'a kadar olan isteklerde 1M token başına 0,10 / 0,50 dolar) ve Sonnet 5.5 (2 / 10 dolar). Geliştirme setinde ikisi de ölçülür, hedefleri tutturan ucuz model varsayılan olur.
-- Ürün `ANTHROPIC_API_KEY` ile çalışır. Anthropic, üçüncü taraf ürünlerin claude.ai girişi sunmasına izin vermiyor.
+- Ürünün belgelenen yolu `ANTHROPIC_API_KEY`. Anthropic, üçüncü taraf ürünlerin claude.ai girişi sunmasına izin vermiyor. `CLAUDE_CODE_OAUTH_TOKEN` compose dosyasında isteğe bağlı bir parametre: kişinin kendi hesabıyla kendi kurulumunu çalıştırması için container'a olduğu gibi aktarılır, program onu okumaz ve saklamaz.
 - Maskelenmiş loglar Anthropic API'sine gider. README bunu açıkça yazacak.
 
 ## Çalıştırma
