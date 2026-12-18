@@ -1,0 +1,11 @@
+#!/bin/sh
+# Anthropic anahtarı ya da kişisel compose dosyası commit'e girmesin.
+# Etkinleştirmek için: git config core.hooksPath .githooks
+if git diff --cached --name-only --diff-filter=d | grep -E '(^|/)(docker-)?compose\.override\.ya?ml$'; then
+  echo "Durduruldu: yukarıdaki dosya kişisel ayarların, depoya girmez." >&2
+  exit 1
+fi
+if git diff --cached -U0 | grep -qE '^\+.*sk-ant-[A-Za-z0-9_-]{40,}'; then
+  echo "Durduruldu: eklenen satırlarda Anthropic anahtarına benzeyen bir değer var." >&2
+  exit 1
+fi

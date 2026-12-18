@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Kişisel compose ayarları, API anahtarı burada durur
+compose.override.y*ml
+docker-compose.override.y*ml
+
 # Yerel notlar, depoya girmez
 .local/
 CLAUDE.local.md

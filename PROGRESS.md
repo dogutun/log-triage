@@ -104,6 +104,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Demo, gerçek modelle uçtan uca çalıştırıldı. Çöken `demo-bridge` yeniden başlatıldı ve düzeldi. `demo-notes` izinli olduğu halde veri kaybı yüzünden başlatılmadı. `demo-shop-api` hatası `demo-shop-db` sorununa bağlandı. Sağlam `demo-web` için alarm çıkmadı.
 - Bellek sınırına takılan `demo-thumbs` için restart kararı değişti: bir dakikada çöktüğünü gören agent önce yeniden başlatmadı, sonraki taramada başlattı. İki karar da savunulabilir, ama agent'ın sınırda kalan durumlarda tutarlı olmadığını gösteriyor.
 - 7. adımdan sonra agent'ın promptu, şeması ve log özeti değişmedi. Değişenler Docker bağlantısı ve event dinleme, ölçüm sonuçları geçerli.
+- API anahtarının yanlışlıkla yayınlanmasına karşı önlem alındı: anahtar git'in yok saydığı `compose.override.yaml` dosyasında duruyor, `.githooks/pre-commit` de anahtara benzeyen bir değer ya da bu dosya eklenirse commit'i durduruyor.
 
 ---
 
