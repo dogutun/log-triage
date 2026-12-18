@@ -2,7 +2,7 @@ import http from 'node:http';
 import { createInterface } from 'node:readline';
 import { mask, maskLines } from './mask.ts';
 
-// DOCKER_HOST: "tcp://host:port" (docker-proxy, testler) ya da "unix:///var/run/docker.sock"
+// DOCKER_HOST: "unix:///run/proxy/docker.sock" (docker-proxy) ya da "tcp://host:port" (testler)
 function target(): http.RequestOptions {
   const host = process.env.DOCKER_HOST || 'unix:///var/run/docker.sock';
   if (host.startsWith('unix://')) return { socketPath: host.slice('unix://'.length) };

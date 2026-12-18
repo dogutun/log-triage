@@ -115,6 +115,13 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Video için demo container'ları gerçek modelle bir kez daha incelendi: `demo-bridge` yeniden başlatılıp düzeldi, `demo-notes` veri kaybı riski yüzünden başlatılmadı, `demo-shop-api` veritabanı sorununa bağlandı. Videodaki hook reddi de bu koşudan, agent logda birebir geçmeyen bir alıntı vermişti.
 - Depo GitHub'da yayınlandı. Testler GitHub'da da geçti. README'deki iki servisli örnek yayınlanan adresten kurulup denendi, bozulan container'ı raporladı.
 - Container içinden gerçek model çağrısı denendi. Demo'daki altı sorunun altısı nedeniyle bulundu, sağlam `demo-web` raporlanmadı. `demo-bridge` yeniden başlatılıp düzeldi, `demo-notes` izinli olduğu halde veri kaybı riski yüzünden başlatılmadı, `demo-shop-api` veritabanı sorununa bağlandı. Denemede geliştiricinin kendi Claude hesabı kullanıldı, ürünün belgelenen yolu API anahtarı.
+- README'deki kurulum örneği sadeleşti: bütün ayarlar servislerin altında, dosyanın sonunda `volumes` ve `networks` bölümü yok. Kullanıcı bu bölümleri başka compose dosyalarında görmediği için anlamamıştı.
+- `networks` bölümünü yalnız silmek güvenliği zayıflatırdı: aynı dosyadaki her servis docker-proxy'ye ulaşıp container'ların ham loglarını ve ortam değişkenlerini okuyabilirdi. Bunun yerine docker-proxy ağdan tamamen çıkarıldı (`network_mode: none`), log-triage ile ortak bir klasördeki Unix soketinden konuşuyor. Klasöre yalnız root ve program kullanıcısı girebiliyor.
+- Tek container seçeneği de düşünüldü ama seçilmedi. Docker soketini gören nginx ile log okuyan programın ayrı container'larda kalması daha güvenli.
+- Veri artık kullanıcının kendi klasöründe durabiliyor. Docker bu klasörü root adına oluşturduğu için container başlarken sahibini düzeltip programı yetkisiz kullanıcıyla başlatıyor. Veritabanı dosyasını yalnız sahibi okuyabiliyor.
+- Ortak klasör önce kullanıcının diskindeydi. Docker Desktop'a benzetmek için Windows diskinde denenince nginx soketi açamadı (`Not supported`). Klasör artık Docker'ın kendi alanında, docker-proxy onu `volumes_from` ile alıyor. log-triage da başlarken docker-proxy'yi bekliyor.
+- Yeni düzen hem Linux hem Windows diskinde denendi: docker-proxy aniden kapatılıp açıldı, program yeniden başlatıldı, ayar değiştirildi. Docker Desktop'ın kendisinde ve Mac'te denenmedi.
+- README'deki demo komutu PowerShell'de çalışmayan bir yazım kullanıyordu (`DEĞİŞKEN=... komut`), her kabukta çalışan haliyle değiştirildi. Windows'ta satır sonları bozulmasın diye `.gitattributes` eklendi.
 
 ---
 

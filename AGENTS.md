@@ -36,7 +36,7 @@ Node 24 gerekir. TypeScript dosyaları doğrudan çalışır, derleme adımı yo
 - `src/web.ts`: panelin HTTP sunucusu, API'si ve erişim denetimi. `public/`: panelin kendisi, framework ve derleme yok.
 - `src/notify.ts`: webhook.
 - `src/db.ts`: SQLite. Ayarlar, olaylar, gürültü notları ve trace'ler.
-- `compose.yaml`, `Dockerfile`: kurulum ve demo profili. Dockerfile iki image kurar: `app` ve `proxy`. `docker-proxy.conf`: Docker soketinin önündeki izin listesi.
+- `compose.yaml`, `Dockerfile`: kurulum ve demo profili. Dockerfile iki image kurar: `app` ve `proxy`. `docker-proxy.conf`: Docker soketinin önündeki izin listesi. docker-proxy'nin ağı yoktur, log-triage ona `/run/proxy/docker.sock` üzerinden bağlanır.
 - `evals/fake-docker.ts`: Docker Engine API'sinin sahtesi. Ürün kodu `DOCKER_HOST` ile buna bağlanır, değişmeden çalışır.
 - `evals/dev.ts`: geliştirme senaryoları. `evals/holdout.ts`: test, hafıza ve injection setleri. `evals/routine.ts` olağan log gürültüsünü üretir.
 - `evals/score.ts`, `evals/run.ts`: puanlama ve koşu.

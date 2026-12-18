@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { setContainer } from './db.ts';
-import { listenStops } from './docker.ts';
+import { listContainers, listenStops } from './docker.ts';
 import { check, nextAt, progress, scan } from './watch.ts';
 import { startWeb } from './web.ts';
 
@@ -37,6 +37,14 @@ async function forever(name: string, turn: () => Promise<void>, pauseMs: number)
     }
     await sleep(pauseMs);
   }
+}
+
+process.once('SIGTERM', () => process.exit()); // container hemen dursun
+
+// docker-proxy biraz sonra açılabilir. Beklenmezse ilk kontrol CHECK_MINUTES kadar gecikir.
+for (let i = 0; i < 30; i++) {
+  if (await listContainers().then(() => true, () => false)) break;
+  await sleep(1_000);
 }
 
 let lastStop = new Date(0); // log-triage kapalıyken yapılan durdurmalar, Docker'ın hâlâ sakladığı kadarı

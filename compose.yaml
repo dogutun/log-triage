@@ -25,21 +25,21 @@ services:
       WEBHOOK_URL: ${WEBHOOK_URL:-}
       WEBHOOK_HEADER: ${WEBHOOK_HEADER:-}
       WEBHOOK_LANG: ${WEBHOOK_LANG:-}
-    volumes: ['data:/data']
-    networks: [default, docker-api]
+    volumes: ['data:/data', 'proxy:/run/proxy']
     cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID] # yalnız başlangıçta, program yetkisiz kullanıcıyla çalışır
     security_opt: ['no-new-privileges:true']
 
-  # Soketi gören tek container. Dışarı port açmaz, internete çıkamaz.
+  # Docker soketini gören tek container. Ağı yok, log-triage ile ortak klasördeki soketten konuşur.
   docker-proxy:
     build: { context: ., target: proxy }
     restart: unless-stopped
-    volumes: ['/var/run/docker.sock:/var/run/docker.sock:ro']
-    networks: [docker-api]
+    network_mode: none
+    volumes: ['proxy:/run/proxy', '/var/run/docker.sock:/var/run/docker.sock:ro']
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
-    cap_add: [SETGID, SETUID]
+    cap_add: [CHOWN, SETGID, SETUID]
     security_opt: ['no-new-privileges:true']
 
   # --- Demo: gerçek arızalar, uydurma servisler ---
@@ -184,8 +184,5 @@ services:
 
 volumes:
   data:
+  proxy:
   demo-notes:
-
-networks:
-  docker-api:
-    internal: true

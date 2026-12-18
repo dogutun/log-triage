@@ -27,13 +27,14 @@ Docker ve Docker Compose yeterli.
 Bilerek bozulan yedi örnek container ile başlar:
 
 ```bash
-git clone https://github.com/dogutun/log-triage && cd log-triage
-ANTHROPIC_API_KEY=... docker compose --profile demo up -d
+git clone https://github.com/dogutun/log-triage
+cd log-triage
+docker compose --profile demo up -d
 ```
 
-Panel http://localhost:8090 adresinde açılır. Anahtar olmadan da çalışır: loglar incelenmez, bozuk container'lar durumlarına göre listelenir, Ölçüm sayfası da gerçek sonuçları gösterir. Kaldırmak için `docker compose --profile demo down -v`.
+Panel http://localhost:8090 adresinde açılır. Anahtar olmadan da çalışır: loglar incelenmez, bozuk container'lar durumlarına göre listelenir, Ölçüm sayfası da gerçek sonuçları gösterir.
 
-Anahtarı her seferinde yazmamak için `.env.example` dosyasını `.env` adıyla kopyalayıp oraya yazabilirsin. Git bu dosyayı yok sayar.
+Logların da incelenmesi için `.env.example` dosyasını `.env` adıyla kopyala, API anahtarını oraya yaz ve son komutu yeniden çalıştır. Git bu dosyayı yok sayar. Kaldırmak için `docker compose --profile demo down -v`.
 
 ### Kendi sistemine eklemek için
 
@@ -42,32 +43,37 @@ Depoyu indirmen gerekmez. Şu iki servisi kendi `docker-compose.yml` dosyana ekl
 ```yaml
 services:
   log-triage:
-    build: { context: 'https://github.com/dogutun/log-triage.git', target: app }
+    build:
+      context: https://github.com/dogutun/log-triage.git
+      target: app
+    container_name: log-triage
     restart: unless-stopped
-    ports: ['8090:8090']
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./log-triage:/data
     environment:
-      # İkisinden birini doldur, diğerini boş bırak
-      ANTHROPIC_API_KEY: ''         # önerilen: Claude Console'dan alınan API anahtarı
-      CLAUDE_CODE_OAUTH_TOKEN: ''   # ya da kendi aboneliğin: `claude setup-token` çıktısı
-      PANEL_PASSWORD: '...'         # panel ağa açık olduğu için zorunlu
-      TZ: Europe/Istanbul
-      SCAN_AT: '07:00'
-    volumes: ['log-triage-data:/data']
-    networks: [default, log-triage]
+      # İlk ikisinden birini doldur, diğerini boş bırak
+      - ANTHROPIC_API_KEY=          # önerilen: Claude Console'dan alınan API anahtarı
+      - CLAUDE_CODE_OAUTH_TOKEN=    # ya da kendi aboneliğin: `claude setup-token` çıktısı
+      - PANEL_PASSWORD=             # zorunlu, panel ağa açık
+      - TZ=Europe/Istanbul
+      - SCAN_AT=07:00
 
   docker-proxy:
-    build: { context: 'https://github.com/dogutun/log-triage.git', target: proxy }
+    build:
+      context: https://github.com/dogutun/log-triage.git
+      target: proxy
+    container_name: log-triage-proxy
     restart: unless-stopped
-    volumes: ['/var/run/docker.sock:/var/run/docker.sock:ro']
-    networks: [log-triage]
-
-volumes:
-  log-triage-data:
-
-networks:
-  log-triage:
-    internal: true
+    network_mode: none
+    volumes_from:
+      - log-triage    # iki servisin konuştuğu ortak klasör
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
 ```
+
+Bulgular ve ayarlar `./log-triage` klasöründe durur, klasörü önceden oluşturman gerekmez.
 
 Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayarlar) tablosunda. Compose dosyanı bir depoda tutuyorsan anahtarı, belirteci ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
 
@@ -185,7 +191,7 @@ RAG kullanılmadı. Container başına birkaç not doğrudan prompta sığıyor,
 
 ## Güvenlik ve gizlilik
 
-- **Docker erişimi:** Sokete erişen her program sunucuda root yetkisi alabilir, bu yüzden log-triage sokete doğrudan bağlanmaz. [docker-proxy.conf](docker-proxy.conf) yalnız beş isteği geçirir: container listesi, durumu, logları, event akışı ve restart. Oluşturma, silme, durdurma, `exec` ve dosya okuma 403 alır. Agent ne derse desin bu sınır değişmez.
+- **Docker erişimi:** Sokete erişen her program sunucuda root yetkisi alabilir, bu yüzden log-triage sokete doğrudan bağlanmaz. [docker-proxy.conf](docker-proxy.conf) yalnız beş isteği geçirir: container listesi, durumu, logları, event akışı ve restart. Oluşturma, silme, durdurma, `exec` ve dosya okuma 403 alır. Agent ne derse desin bu sınır değişmez. docker-proxy hiçbir ağa bağlı değildir, log-triage ona ortak klasördeki bir soket dosyasından ulaşır. Diğer container'lar bu sokete erişemez.
 - **Loglar güvenilmeyen girdidir:** Agent'ın dosya okuma ya da komut çalıştırma tool'u yoktur. Yetki veren ya da kod çalıştıran docker-compose önerisi gösterilmez, panel log metnini hiçbir zaman HTML olarak basmaz.
 - **Anthropic'e giden veri:** İncelenen loglar Anthropic API'sine gönderilir. Parola, token, anahtar ve e-posta adları önce maskelenir, ortam değişkenlerinin yalnız adları okunur. Maskeleme bilinen kalıplara dayanır, her sırrı yakalayacağının garantisi yoktur.
 

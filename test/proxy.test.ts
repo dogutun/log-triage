@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,19 +22,26 @@ test('docker-proxy yalnız okuma ve restart isteklerini geçirir', { skip: noDoc
   chmodSync(socket, 0o666);
   t.after(() => docker.close());
 
+  const proxyDir = join(dir, 'proxy');
+  mkdirSync(proxyDir);
+  chmodSync(proxyDir, 0o777);
+  const socketPath = join(proxyDir, 'docker.sock');
+
   // Ayarlar compose.yaml'daki docker-proxy ile aynı
   const id = execFileSync('docker', [
-    ...['run', '--rm', '-d', '-p', '127.0.0.1::2375', '--read-only', '--tmpfs', '/tmp'],
+    ...['run', '--rm', '-d', '--network', 'none', '--read-only', '--tmpfs', '/tmp'],
     ...['--cap-drop', 'ALL', '--cap-add', 'SETGID', '--cap-add', 'SETUID', '--label', 'log-triage.ignore=true'],
-    ...['-v', `${socket}:/var/run/docker.sock:ro`, '-v', `${join(import.meta.dirname, '../docker-proxy.conf')}:/etc/nginx/nginx.conf:ro`],
+    ...['-v', `${proxyDir}:/run/proxy`, '-v', `${socket}:/var/run/docker.sock:ro`, '-v', `${join(import.meta.dirname, '../docker-proxy.conf')}:/etc/nginx/nginx.conf:ro`],
     ...['--entrypoint', 'nginx', 'nginx:1.30-alpine', '-g', 'daemon off;'],
   ]).toString().trim();
-  t.after(() => execFileSync('docker', ['rm', '-f', id]));
-  const port = Number(execFileSync('docker', ['port', id, '2375']).toString().split(':').at(-1));
+  t.after(() => {
+    execFileSync('docker', ['rm', '-f', id]);
+    rmSync(dir, { recursive: true, force: true });
+  });
 
   const call = (method: string, path: string) =>
     new Promise<number>((resolve, reject) => {
-      const req = request({ host: '127.0.0.1', port, method, path }, (res) => {
+      const req = request({ socketPath, method, path }, (res) => {
         res.resume().on('end', () => resolve(res.statusCode!));
       });
       req.on('error', reject).end();
