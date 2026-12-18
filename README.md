@@ -34,7 +34,7 @@ docker compose --profile demo up -d
 
 Panel http://localhost:8090 adresinde açılır. Anahtar olmadan da çalışır: loglar incelenmez, bozuk container'lar durumlarına göre listelenir, Ölçüm sayfası da gerçek sonuçları gösterir.
 
-Logların da incelenmesi için `.env.example` dosyasını `.env` adıyla kopyala, API anahtarını oraya yaz ve son komutu yeniden çalıştır. Git bu dosyayı yok sayar. Kaldırmak için `docker compose --profile demo down -v`.
+Logların da incelenmesi için `.env.example` dosyasını `.env` adıyla kopyala, içindeki iki kimlik seçeneğinden birini doldur ve son komutu yeniden çalıştır. Git bu dosyayı yok sayar. Kaldırmak için `docker compose --profile demo down -v`.
 
 ### Kendi sistemine eklemek için
 
