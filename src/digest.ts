@@ -1,4 +1,4 @@
-import { MAX_LINES, type LogLine } from './docker.ts';
+import type { Log, LogLine } from './docker.ts';
 
 // Log özeti: yalnız sayıları ve kimlikleri farklı olan satırlar tek kalıpta toplanır.
 // Agent binlerce satır yerine her kalıptan bir örnek, kaç kez ve ne zaman geçtiğini görür.
@@ -55,16 +55,16 @@ function median(values: number[]): number {
   return values.sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 }
 
-// Log sınırda kesildiyse ilk görülme saati sorunun başlangıcı olmayabilir
-export const cutNote = (lines: LogLine[], now = new Date()): string[] =>
-  lines.length < MAX_LINES
+// Logun başı okunmadıysa ilk görülme saati sorunun başlangıcı olmayabilir
+export const cutNote = (lines: Log, now = new Date()): string[] =>
+  !lines.cut
     ? []
     : [
-        `Only the newest ${MAX_LINES} lines were read, the last ${((now.getTime() - Date.parse(lines[0]!.time)) / 3_600_000).toFixed(1)} hours. ` +
+        `Only the newest ${lines.length} lines were read, the last ${((now.getTime() - Date.parse(lines[0]!.time)) / 3_600_000).toFixed(1)} hours. ` +
           'The log goes back further, so when a problem that was already there began is unknown.',
       ];
 
-export function digest(lines: LogLine[], now = new Date()): string {
+export function digest(lines: Log, now = new Date()): string {
   if (!lines.length) return 'No log lines in this window.';
 
   const patterns = new Map<string, Pattern>();
@@ -98,7 +98,7 @@ export function digest(lines: LogLine[], now = new Date()): string {
   const slack = (Date.parse(lines.at(-1)!.time) - start) / 100;
   const firstSeen = ({ first, last, count }: Pattern) => {
     const every = (Date.parse(last) - Date.parse(first)) / (count - 1);
-    const older = lines.length >= MAX_LINES && count > 1 && Date.parse(first) - start <= Math.max(2 * every, slack);
+    const older = lines.cut && count > 1 && Date.parse(first) - start <= Math.max(2 * every, slack);
     return older ? 'unknown, log cut' : minute(first);
   };
 

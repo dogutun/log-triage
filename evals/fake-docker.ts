@@ -27,6 +27,7 @@ export type Fixture = {
   lines?: Line[];
   stoppedByUser?: boolean;
   ignore?: boolean; // log-triage.ignore etiketi
+  corruptLine?: number; // sondan kaçıncı satır bozuk: Docker okumayı orada hata vermeden keser
   env?: string[]; // "AD=değer", değerin ürüne sızmadığı testte denetlenir
   mounts?: string[];
   memoryMb?: number;
@@ -160,8 +161,10 @@ export async function startFakeDocker(fixtures: Fixture[]) {
     if (req.method === 'GET' && action === 'logs') {
       const since = Number(url.searchParams.get('since') ?? 0) * 1000;
       const tail = url.searchParams.get('tail') ?? 'all';
-      const entries = found.log.filter((e) => e.time.getTime() >= since);
-      return res.end(Buffer.concat((tail === 'all' ? entries : entries.slice(-Number(tail))).map(frame)));
+      const asked = tail === 'all' ? found.log : found.log.slice(-Number(tail));
+      const bad = fixture.corruptLine ?? Infinity;
+      const entries = asked.length >= bad ? asked.slice(0, asked.length - bad) : asked;
+      return res.end(Buffer.concat(entries.filter((e) => e.time.getTime() >= since).map(frame)));
     }
     if (req.method === 'POST' && action === 'restart') {
       restarts.push(fixture.name);

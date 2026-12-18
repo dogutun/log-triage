@@ -65,6 +65,30 @@ test('sınırda kesilen log agent\'a söylenir', async () => {
   }
 });
 
+test('log dosyasındaki bozuk satır en yeni satırları gizlemez', async () => {
+  const log = (name: string, corruptLine: number) => ({
+    name,
+    image: 'x',
+    label: 'clean' as const,
+    corruptLine,
+    lines: Array.from({ length: 3000 }, (_, i): [number, string] => [3000 - i, `line ${i}`]), // dakikada bir, iki günden uzun
+  });
+  const docker = await startFakeDocker([log('before', 2500), log('inside', 700), log('last', 1)]);
+  process.env.DOCKER_HOST = docker.host;
+  try {
+    const read = (name: string) => readLogs(name, new Date(Date.now() - 24 * 60 * 60_000));
+    const before = await read('before');
+    assert.equal(before.at(-1)!.text, 'line 2999');
+    assert.ok(before.length >= 1439 && !before.cut, 'bozukluk pencereden eskiyse 24 saatin tamamı okunur');
+    const inside = await read('inside');
+    assert.equal(inside.at(-1)!.text, 'line 2999');
+    assert.ok(inside.length > 350 && inside.cut, 'bozukluk pencerenin içindeyse sonrası okunur, kesildiği söylenir');
+    assert.equal((await read('last')).at(-1)?.text, 'line 2998', 'son satır bozuksa okunabilen kısım kalır');
+  } finally {
+    await docker.close();
+  }
+});
+
 test('özet değişen sayıların aralığını verir, IP ve saati ölçü saymaz', () => {
   const lines = [3, 9400, 5].map((depth, i): LogLine => ({
     time: `2026-01-01T00:0${i}:00.000Z`,

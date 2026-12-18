@@ -141,19 +141,37 @@ export function describeContainer(c: ContainerDetail): string {
 export type LogLine = { time: string; stream: 'stdout' | 'stderr'; text: string };
 
 // ponytail: cevap bellekte toplanıyor, üst sınır son 100 bin satır (en çok ~300 MB). Yetmezse akış olarak işlenir.
-// Sınıra gelindiğini digest.ts agent'a söyler.
 export const MAX_LINES = 100_000;
 
-export async function readLogs(name: string, since: Date): Promise<LogLine[]> {
+// cut: pencerenin başı okunmadı. digest.ts bunu agent'a söyler.
+export type Log = LogLine[] & { cut?: boolean };
+
+export async function readLogs(name: string, since: Date): Promise<Log> {
   const { tty } = await inspectContainer(name);
-  const body = await request(
-    'GET',
-    `/containers/${encodeURIComponent(name)}/logs?stdout=1&stderr=1&timestamps=1` +
-      `&since=${Math.floor(since.getTime() / 1000)}&tail=${MAX_LINES}`,
-  );
-  const lines = parseLogs(body, tty);
+  const read = async (tail: number) =>
+    parseLogs(
+      await request(
+        'GET',
+        `/containers/${encodeURIComponent(name)}/logs?stdout=1&stderr=1&timestamps=1` +
+          `&since=${Math.floor(since.getTime() / 1000)}&tail=${tail}`,
+      ),
+      tty,
+    );
+  // Log dosyasında bozuk satır varsa (ör. elektrik kesintisi) Docker okumayı orada keser, 200 döner ve hata vermez.
+  // since'ten eski bir bozukluk bile yanıtı boşaltır. En yeni satıra ulaşana kadar daha yakından başlanır.
+  // ponytail: yarılayarak küçülür, bozuk satırdan sonrasının en çok yarısı okunmadan kalabilir. Yetmezse aralıkta ikili arama.
+  const newest = (await read(1)).at(-1)?.time ?? '';
+  let tail = MAX_LINES;
+  let lines = await read(tail);
+  while (tail > 1 && (lines.at(-1)?.time ?? '') < newest) {
+    tail = Math.floor(tail / 2);
+    lines = await read(tail);
+  }
   const masked = maskLines(lines.map((l) => l.text));
-  return lines.map((l, i) => ({ ...l, text: masked[i]! }));
+  return Object.assign(
+    lines.map((l, i) => ({ ...l, text: masked[i]! })),
+    { cut: lines.length >= tail },
+  );
 }
 
 // TTY kapalıyken Docker her parçanın başına 8 bayt koyar: [akış, 0, 0, 0, uzunluk (uint32 BE)]
