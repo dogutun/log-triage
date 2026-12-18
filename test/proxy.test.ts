@@ -82,6 +82,9 @@ test('docker-proxy yalnız okuma ve restart isteklerini geçirir', { skip: noDoc
     'GET /secrets',
     'GET /info',
     'POST /v1.50/containers/web/restart',
+    'POST /containers/web/restart%0a',
+    'GET /containers/web/json%0a',
+    'GET /events%0a?since=1',
     'POST /images/create?fromImage=x',
     'POST /build',
   ];

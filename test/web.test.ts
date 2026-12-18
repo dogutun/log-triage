@@ -8,7 +8,7 @@ import { beforeEach, test } from 'node:test';
 import { dev } from '../evals/dev.ts';
 import { startFakeDocker } from '../evals/fake-docker.ts';
 import { activeIncidents, containerRow, incidentById, notes, openIncident, updateIncident } from '../src/db.ts';
-import { notify } from '../src/notify.ts';
+import { notify, webhookBody } from '../src/notify.ts';
 import type { Finding } from '../src/triage.ts';
 import { record } from '../src/watch.ts';
 import { startWeb } from '../src/web.ts';
@@ -137,6 +137,14 @@ test('webhook: yeni sorun bir kez, ortak neden tek mesajda, alıcı bozuksa hata
   assert.equal(received[0]!.auth, 'Bearer deneme');
   assert.deepEqual([received[0]!.body.container, received[0]!.body.affected], ['db', ['api']]);
   assert.match(received[0]!.body.text, /Disk dolu/);
+  const sent = received[0]!.body;
+  assert.equal(sent.text, `${sent.title}\n${sent.message}`);
+  assert.equal(sent.title, 'db: Disk dolu');
+  assert.ok(sent.message && !sent.message.includes(sent.title), 'başlık gövdede yinelenmez');
+  assert.equal(sent.level, 'critical');
+  updateIncident(db, { restart_outcome: 'fixed' });
+  assert.equal(webhookBody(incidentById(db)!, [], 'tr').level, 'info', 'düzelen sorun alarm değildir');
+  updateIncident(db, { restart_outcome: null });
 
   // Asıl neden eskiden bilinen bir sorunsa yeni etkilenen servis yine bildirilir
   await notify([incidentById(api)!], activeIncidents());

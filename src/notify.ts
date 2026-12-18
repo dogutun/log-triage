@@ -7,13 +7,14 @@ const OUTCOME = {
   en: { fixed: 'Restarted, working again.', persists: 'Restarted, the problem remains.', affected: 'Also affected' },
 };
 
-// Genel bir JSON gövdesi. "text" alanı tek başına okunabilir bir mesajdır.
+// Genel bir JSON gövdesi. "text" alanı tek başına okunabilir bir mesajdır. Başlığı ve gövdeyi ayrı isteyen
+// bildirim servisleri için aynı mesaj "title" ve "message" olarak, önemi de "level" olarak verilir.
 export function webhookBody(incident: Incident, affected: string[], lang: Lang) {
   const main = incident.findings[0];
   const words = OUTCOME[lang];
   const status = incident.restart_outcome === 'fixed' ? 'fixed' : 'open';
-  const text = [
-    `${incident.container}: ${main?.title[lang] ?? ''}`,
+  const title = `${incident.container}: ${main?.title[lang] ?? ''}`;
+  const message = [
     main?.explanation[lang],
     incident.restart_outcome && words[incident.restart_outcome],
     affected.length && `${words.affected}: ${affected.join(', ')}`,
@@ -21,7 +22,10 @@ export function webhookBody(incident: Incident, affected: string[], lang: Lang) 
   ]
     .filter(Boolean)
     .join('\n');
-  return { source: 'log-triage', container: incident.container, status, severity: main?.severity ?? 'warning', text, affected, findings: incident.findings };
+  const severity = main?.severity ?? 'warning';
+  const level = status === 'fixed' ? 'info' : severity === 'critical' ? 'critical' : 'warn';
+  const text = `${title}\n${message}`;
+  return { source: 'log-triage', container: incident.container, status, severity, level, title, message, text, affected, findings: incident.findings };
 }
 
 // Yeni sorunları gönderir. Asıl nedeni de yeni olan sorun ayrı mesaj olmaz, nedenin mesajında sayılır.

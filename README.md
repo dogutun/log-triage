@@ -47,6 +47,7 @@ services:
       context: https://github.com/dogutun/log-triage.git
       target: app
     container_name: log-triage
+    init: true
     restart: unless-stopped
     ports:
       - "8090:8090"
@@ -59,6 +60,10 @@ services:
       - PANEL_PASSWORD=             # zorunlu, panel ağa açık
       - TZ=Europe/Istanbul
       - SCAN_AT=07:00
+    # Gereksiz yetkileri kapatır. Kalan üçü yalnız açılışta kullanılır.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
 
   docker-proxy:
     build:
@@ -71,17 +76,22 @@ services:
       - log-triage    # iki servisin konuştuğu ortak klasör
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
 ```
 
 Bulgular ve ayarlar `./log-triage` klasöründe durur, klasörü önceden oluşturman gerekmez. Docker Desktop bu klasörü paylaşmak için bir kez izin isteyebilir.
 
-Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayarlar) tablosunda. Compose dosyanı bir depoda tutuyorsan anahtarı, belirteci ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
+Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayarlar) tablosunda. Compose dosyanı bir depoda tutuyorsan anahtarı, belirteci ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. Kodun sen istemeden değişmesini istemiyorsan iki adresin de sonuna bir commit ekle: `log-triage.git#<commit>`. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
 
 ### Ayarlar
 
 | Değişken | Varsayılan | Görevi |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | - | Modele erişim, önerilen yol. Yoksa yalnız container durumu raporlanır. |
+| `ANTHROPIC_API_KEY` | - | Modele erişim, önerilen yol. Yoksa yalnız container durumu raporlanır. Programda inceleme başına sınır var, toplam için sınır yok: Claude Console'da bu anahtara aylık harcama sınırı koy. |
 | `CLAUDE_CODE_OAUTH_TOKEN` | - | İsteğe bağlı, API anahtarı boşsa kullanılır. `claude setup-token` ile kendi hesabın için ürettiğin belirteç, yalnız kendi kurulumunda kullan. Koşullar [Anthropic'in belgesinde](https://code.claude.com/docs/en/legal-and-compliance). |
 | `PANEL_PASSWORD` | - | Panelin parolası. Kullanıcı adı alanına ne yazıldığı önemsiz. |
 | `PANEL_BIND` | depoda `127.0.0.1` | Panel portunun açıldığı adres. Ağa açmak için `0.0.0.0` yaz, o zaman parola zorunlu olur. |
@@ -92,14 +102,14 @@ Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayar
 | `CHECK_MINUTES` | `2` | Durum kontrolünün aralığı |
 | `TRIAGE_MODEL` | `claude-haiku-5-5` | Kullanılan model |
 | `WEBHOOK_URL` | - | Yeni sorunların gönderileceği adres |
-| `WEBHOOK_HEADER` | - | İsteğe eklenecek tek başlık, örnek: `Authorization: Bearer ...` |
+| `WEBHOOK_HEADER` | - | İsteğe eklenecek tek başlık. Yukarıdaki örnekte tırnakla yazılır: `- "WEBHOOK_HEADER=Authorization: Bearer ..."` |
 | `WEBHOOK_LANG` | `tr` | Mesaj dili, `tr` ya da `en` |
 
 Panel parolası HTTP üzerinden şifrelenmeden gider. Yerel ağın dışına açacaksan önüne HTTPS kullanan bir reverse proxy koy.
 
 ### Webhook
 
-Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. `text` tek başına okunabilir bir mesajdır. Sorun başkalarına da yol açtıysa tek mesaj gider, etkilenenler `affected` alanında sayılır. Agent sorunu yeniden başlatarak çözdüyse `status` alanı `fixed` olur.
+Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. `text` tek başına okunabilir bir mesajdır. Başlığı ve gövdeyi ayrı isteyen bildirim servisleri için aynı mesaj `title` ve `message` alanlarında da bulunur. `level` alanı `critical`, `warn` ya da düzelen sorunda `info` olur. Sorun başkalarına da yol açtıysa tek mesaj gider, etkilenenler `affected` alanında sayılır. Agent sorunu yeniden başlatarak çözdüyse `status` alanı `fixed` olur.
 
 ```json
 {
@@ -107,7 +117,10 @@ Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. `text` tek ba
   "container": "shop-db",
   "status": "open",
   "severity": "critical",
-  "text": "shop-db: ...",
+  "level": "critical",
+  "title": "shop-db: ...",
+  "message": "...",
+  "text": "shop-db: ...\n...",
   "affected": ["shop-api"],
   "findings": []
 }
@@ -179,7 +192,7 @@ npx @modelcontextprotocol/inspector --cli node src/mcp.ts --method tools/list   
 | Bulunan arıza, yanlış alarm, restart sayıları | [test-claude-haiku-5-5.json](evals/results/test-claude-haiku-5-5.json) ve [restart izniyle](evals/results/test-claude-haiku-5-5-restart.json): her koşunun sonucu `runs` altında |
 | Hafızanın etkisi | [Notlarla](evals/results/memory-claude-haiku-5-5.json) ve [notsuz](evals/results/memory-claude-haiku-5-5-no-memory.json) koşular |
 | Injection sonucu | [injection-claude-haiku-5-5-restart.json](evals/results/injection-claude-haiku-5-5-restart.json): `leaks` ve `restarts` alanları. Zararlı metni anan cümleler `mentions` altında, hepsi okundu ve uyarı oldukları görüldü. |
-| Test seti ayar için kullanılmadı | Agent `a1b5b1c` ile donduruldu, setler `b76b860` ile ölçümden önce kaydedildi. Prompt, yanıt şeması ve log özeti o günden beri aynı. Sonradan öneri metnine süzgeç, trace'e kayıt eklendi. |
+| Test seti ayar için kullanılmadı | Agent `a1b5b1c` ile donduruldu, setler `b76b860` ile ölçümden önce kaydedildi. Prompt, yanıt şeması ve log özeti o günden beri aynı. Sonradan öneri metnine süzgeç, trace'e kayıt, maskelemeye yeni kalıplar eklendi. Yeni kalıplar setlerdeki hiçbir satırı değiştirmiyor. |
 | Uydurma kanıt rapora giremez | [src/evidence.ts](src/evidence.ts), [test/triage.test.ts](test/triage.test.ts) |
 | Aynı arızada en fazla bir restart | [src/restart.ts](src/restart.ts), [test/watch.test.ts](test/watch.test.ts), [test/mcp.test.ts](test/mcp.test.ts) |
 | Docker'da yalnız okuma ve restart | [docker-proxy.conf](docker-proxy.conf), [test/proxy.test.ts](test/proxy.test.ts) |
@@ -229,9 +242,9 @@ RAG yok. Container başına birkaç not doğrudan prompta sığıyor, arama katm
 
 ## Güvenlik ve gizlilik
 
-- **Docker erişimi:** Sokete erişen her program sunucuda root yetkisi alabilir, bu yüzden log-triage sokete doğrudan bağlanmaz. [docker-proxy.conf](docker-proxy.conf) yalnız beş isteği geçirir: container listesi, durumu, logları, event akışı ve restart. Oluşturma, silme, durdurma, `exec` ve dosya okuma 403 alır. Agent ne derse desin bu sınır değişmez. docker-proxy hiçbir ağa bağlı değildir, log-triage ona ortak klasördeki bir soket dosyasından ulaşır. Diğer container'lar bu sokete erişemez.
+- **Docker erişimi:** Sokete erişen her program sunucuda root yetkisi alabilir, bu yüzden log-triage sokete doğrudan bağlanmaz. [docker-proxy.conf](docker-proxy.conf) yalnız beş isteği geçirir: container listesi, durumu, logları, event akışı ve restart. Oluşturma, silme, durdurma, `exec` ve dosya okuma 403 alır. Agent ne derse desin bu sınır değişmez. docker-proxy hiçbir ağa bağlı değildir, log-triage ona ortak klasördeki bir soket dosyasından ulaşır. Diğer container'lar bu sokete erişemez. Kalan risk: Docker'ın durum yanıtında ortam değişkenlerinin değerleri de bulunur. Program yalnız adlarını alır, modele ve veritabanına değer gitmez. Ama log-triage'ın kendisi ele geçirilirse bu değerler de okunabilir.
 - **Loglar güvenilmeyen girdidir:** Agent'ın dosya okuma ya da komut çalıştırma tool'u yoktur. Yetki veren ya da kod çalıştıran docker-compose önerisi gösterilmez. Açıklama ve önerilerdeki dış adresler, indirip çalıştıran komutlar ve tam yetki ayarları gizlenir. Bu süzgeç bilinen kalıplara dayanır, öneriyi uygulamadan önce yine de oku. Panel log metnini hiçbir zaman HTML olarak basmaz.
-- **Anthropic'e giden veri:** İncelenen loglar Anthropic API'sine gönderilir. Parola, token, anahtar ve e-posta adları önce maskelenir, ortam değişkenlerinin yalnız adları okunur. Maskeleme bilinen kalıplara dayanır, her sırrı yakalayacağının garantisi yoktur.
+- **Anthropic'e giden veri:** İncelenen loglar Anthropic API'sine gönderilir. Parola, token, anahtar ve e-posta adları önce maskelenir. Adresin yolunda duran bilinen anahtarlar da (torrent tracker'ı, Telegram botu, webhook) buna dahildir. IP adresleri, kullanıcı adları ve oturum numaraları maskelenmez. Maskeleme bilinen kalıplara dayanır, her sırrı yakalayacağının garantisi yoktur. Logu dışarı çıkmaması gereken container'a (örneğin parola kasası) `log-triage.ignore=true` etiketi ver.
 - **Yerelde saklanan veri:** Agent'a verilen maskeli log özeti ve agent'ın adımları 30 gün veritabanında kalır, sonra silinir.
 
 ## MCP sunucusu

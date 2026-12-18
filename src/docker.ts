@@ -66,7 +66,7 @@ export type ContainerDetail = {
   memoryLimit: number; // bayt, 0: sınırsız
   mounts: string[];
   ports: string[];
-  envNames: string[]; // değerler hiç okunmaz
+  envNames: string[]; // değerler burada atılır, programın geri kalanı görmez
   composeService: string;
   composeProject: string;
   dependsOn: string; // compose depends_on, ör. "db:service_healthy:false"

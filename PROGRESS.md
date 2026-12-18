@@ -2,6 +2,18 @@
 
 En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılır.
 
+## 2026-12-19
+
+- Gerçek bir sunucuya kurmadan önce depo dışarıdan bakan biri gibi incelendi. İddialar koda bakılarak değil denenerek sınandı. Kurulumu engelleyecek bir açık çıkmadı, beş eksik giderildi:
+  - **Maskeleme, adresin içindeki anahtarları kaçırıyordu.** Torrent tracker'larının `passkey` değeri, RSS indirme bağlantısı, Telegram bot belirteci ve webhook adresleri olduğu gibi modele gidebilirdi. `parola=` ve `şifre:` de tanınmıyordu. Yeni kalıplar eklendi.
+  - **docker-proxy yolun sonundaki satır sonunu kabul ediyordu.** nginx'te `$` satır sonunu da geçiriyor, `/containers/web/restart%0a` Docker'a bozuk bir istek olarak ulaşıyordu. Gerçek Docker aynı biçimde bozuk bir okuma isteğini 400 ile reddetti, yani bir açığa dönüşmedi. `\z` ile kapatıldı, testi eklendi.
+  - **Webhook gövdesi bazı bildirim servislerine uymuyordu.** Başlığı ayrı isteyen servis isteği reddediyordu. `title`, `message` ve `level` alanları eklendi, eskiler yerinde duruyor.
+  - **README'deki iki servisli örnek, depodaki `compose.yaml` kadar sıkı değildi.** Yetki kısıtlamaları örneğe de eklendi. Kullanıcının istediği gibi bütün ayarlar yine servislerin altında.
+  - **README'deki `WEBHOOK_HEADER` yazımı çalışmıyordu.** Değerde iki nokta olduğu için liste biçiminde tırnak gerekiyor. Örneği kurup denerken çıktı.
+- Agent'ın promptu, şeması, log özeti ve modeli değişmedi. Maskeleme özetten önce çalıştığı için ayrıca denetlendi: beş setteki 98 container'ın 39.207 satırında eski ve yeni maske birebir aynı metni üretiyor. Ölçüm sonuçları geçerli.
+- Güncel README örneği depodaki kodla kurulup denendi: parolasız istek 401 aldı, bozuk demo container'ları webhook ile bildirildi, yeniden başlatınca kayıtlar korundu. Bu denemede model çağrılmadı.
+- Bilerek bırakılanlar: toplam harcama sınırı programda yok, README bunun için Claude Console'daki sınırı öneriyor. IP adresleri, kullanıcı adları ve oturum numaraları maskelenmiyor, README bunu artık açıkça söylüyor.
+
 ## 2026-12-18
 
 - INTENT.md yazıldı ve onaylandı. İlk taslakta yalnız günlük tarama vardı. Asıl sorun servisin düştüğünü geç fark etmek olduğu için model çağırmayan sık durum kontrolü eklendi.

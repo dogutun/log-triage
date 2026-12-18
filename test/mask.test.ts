@@ -24,6 +24,16 @@ test('sırlar maskelenir', () => {
     [fake('aws AKIA', 'ABCDEFGHIJKLMNOP'), 'ABCDEFGHIJKLMNOP'],
     [fake('jwt eyJ', 'hbGciOi.eyJzdWIi.c2lnbmF0dXJl ok'), 'eyJzdWIi'],
     ['mail sent to ayse.yilmaz@example.com', 'ayse.yilmaz'],
+    ['parola=hunter2', 'hunter2'],
+    ['Şifre: hunter2', 'hunter2'],
+    ['GET https://tracker.example.com/announce?passkey=hunter2&port=1', 'hunter2'],
+    ['/download.php?id=5&torrent_pass=hunter2', 'hunter2'],
+    ['https://tracker.example.com/announce/0a1b2c3d4e5f60718293a4b5c6d7e8f9 timed out', '0a1b2c3d'],
+    ['https://tracker.example.com/0a1b2c3d4e5f60718293a4b5c6d7e8f9/announce timed out', '0a1b2c3d'],
+    ['GET https://tracker.example.com/rss/download/52.0a1b2c3d4e5f60718293a4b5c6d7e8f9 500', '0a1b2c3d'],
+    [fake('POST https://api.telegram.org/bot', '123456789:AAEabcdefghijklmnopqrstuvwxyz12345/sendMessage'), 'AAEabc'],
+    ['POST /api/webhook/ab12cd34ef56ab12cd34ef56 200', 'ab12cd34'],
+    [fake('POST https://hooks.slack.com/', 'services/T000/B000/hunter2hunter2'), 'hunter2'],
   ];
   for (const [line, secret] of secrets) {
     const out = mask(line);
@@ -41,6 +51,10 @@ test('teşhis için gereken metin bozulmaz', () => {
     'npm warn deprecated lodash@4.17.21: use native',
     "EACCES: permission denied, open '/data/notes.db-wal'",
     'token expired, please log in again',
+    'parola hatalı, giriş reddedildi',
+    'POST /webhook/orders-created 500',
+    'GET /download/report-2026.pdf 404',
+    'announce to https://tracker.example.com/announce failed: connection refused',
   ]) {
     assert.equal(mask(line), line);
   }
