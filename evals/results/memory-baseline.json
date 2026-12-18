@@ -1,0 +1,55 @@
+{
+  "durum": {
+    "faults": 6,
+    "flagged": 0,
+    "found": 0,
+    "clean": 6,
+    "falseAlarms": 0,
+    "quotedLines": 0,
+    "misses": [
+      "second-printer",
+      "all-lists-fail",
+      "old-disk-worse",
+      "live-cert",
+      "all-sources-blocked",
+      "directory-bind"
+    ],
+    "falseAlarmIds": []
+  },
+  "grep (ERROR, FATAL)": {
+    "faults": 6,
+    "flagged": 4,
+    "found": 4,
+    "clean": 6,
+    "falseAlarms": 4,
+    "quotedLines": 178,
+    "misses": [
+      "second-printer",
+      "old-disk-worse"
+    ],
+    "falseAlarmIds": [
+      "dead-filter-list",
+      "staging-cert",
+      "one-source-blocked",
+      "skipped-account"
+    ]
+  },
+  "grep -i (error, fatal, panic, exception, fail)": {
+    "faults": 6,
+    "flagged": 4,
+    "found": 4,
+    "clean": 6,
+    "falseAlarms": 4,
+    "quotedLines": 206,
+    "misses": [
+      "second-printer",
+      "old-disk-worse"
+    ],
+    "falseAlarmIds": [
+      "dead-filter-list",
+      "staging-cert",
+      "one-source-blocked",
+      "skipped-account"
+    ]
+  }
+}

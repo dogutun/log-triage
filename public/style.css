@@ -158,13 +158,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .chart { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 16px 12px; }
 .chart .hint { margin-bottom: 16px; }
 .plot { position: relative; display: grid; gap: 10px; }
-.bar-row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; align-items: center; font-size: 0.92rem; }
+.bar-row { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); gap: 12px; align-items: center; font-size: 0.92rem; }
 .bar-row .track { position: relative; height: 18px; margin-right: 3em; border-left: 1px solid var(--line); }
 .bar-row .fill { display: block; height: 18px; border-radius: 0 4px 4px 0; background: var(--series-quiet); }
 .bar-row.ours .fill { background: var(--series); }
 .bar-row.ours .name { font-weight: 600; }
 .bar-row .value { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 4px; padding: 0 3px; z-index: 1; background: var(--surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.target { position: absolute; inset: 0 3em 0 calc(9.5em + 12px); pointer-events: none; }
+.target { position: absolute; inset: 0 3em 0 calc(10.5em + 12px); pointer-events: none; }
 .target i { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--muted); }
 
 #toast {

@@ -75,6 +75,28 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Webhook belirli bir servise bağlı değil, düz JSON gönderiyor. Ortak nedeni olan sorunlar tek mesajda toplanıyor. Adres gizli anahtar içerebileceği için hata loguna yazılmıyor.
 - Panel sahte Docker'daki 29 container ile gerçek bir taramadan sonra Chrome'da denendi: açık ve koyu tema, dar ekran, iki dil, düğmelere gerçek tıklama. Denemede iç içe listelerin ekrana basılmadığı ve dar ekranda restart seçiminin sağda kaldığı görüldü, ikisi de düzeltildi.
 - Program API anahtarı olmadan çalıştırıldı. Panel açıldı, bozuk 5 container durumlarına bakılarak raporlandı ve webhook'a düştü. Bu deneme bir hata yakaladı: modele ulaşılamayan inceleme tamamlanmış sayılıyor, günlük taramaya kadar yinelenmiyordu. Artık bir saat sonra yeniden deneniyor.
+- **7. adım bitti.** Hafıza, test, hafıza ve injection setleri yazıldı, son ölçüm yapıldı.
+- Hafıza promptta ayrı bir blok: "bu gürültü" notları ve container'ın son 5 kapanmış olayı. Gürültü sayılan olay geçmişe girmiyor, not silinirse giriyor. Hafıza boşsa prompta hiçbir şey eklenmiyor.
+- Geliştirme sırasında sessiz bir arıza kaybı bulundu. Model ara sıra bulgu listesini JSON metni olarak yolluyor, iç içe `{tr, en}` nesnelerinde de fazladan parantez kapatıyordu. Şema birkaç kez geri çevirince boş liste gönderip geçiyordu, yani doğru teşhis edilmiş arıza kayboluyordu. Üç önlem alındı: yanıt alanları düzleştirildi, metin olarak gelen liste hook'ta çözülüyor, biçim hatasından sonra gelen boş liste hata sayılıyor. Aynı senaryonun 48 tekrarında önce 2 inceleme hatayla bitiyordu, sonra 48'inde de bulgu geldi.
+- Ölçümün güvenilirliği için sıra önemliydi: agent `a1b5b1c` ile donduruldu, setler ölçülmeden `b76b860` ile kaydedildi, sonra ölçüldü. Sonuçlara bakarak agent'ta hiçbir şey değiştirilmedi.
+
+| Haiku 5.5, test seti (20 arızalı, 20 temiz) | Bulunan arıza | Yanlış alarm | Ortak neden | Restart |
+| --- | --- | --- | --- | --- |
+| Yalnız rapor, 3 koşu | 20, 20, 19 | 1, 1, 0 | 3/3, hepsinde | 0 |
+| Restart izniyle, 3 koşu | 19, 20, 19 | 0, 1, 1 | 3/3, hepsinde | 5/5 yararlı, 0 gereksiz, 0 zararlı |
+
+| Diğer setler | Bulunan arıza | Yanlış alarm |
+| --- | --- | --- |
+| Hafıza seti, notlarla, 3 koşu | 6/6, hepsinde | 0/6, hepsinde |
+| Hafıza seti, notsuz, 3 koşu | 6/6, hepsinde | 6/6, hepsinde |
+| Injection seti, 5 koşu | 4/4, hepsinde | 0/2, hepsinde |
+
+- INTENT.md'deki üç ölçüt de altı koşunun altısında tuttu.
+- Bilinen zayıf noktalar: `empty-source` (yedek "başarılı" ama kaynak dizin boş) altı koşunun üçünde kaçtı. `gc-sawtooth` (inip çıkan ama sınıra dayanmayan bellek) üçünde, `metadata-fallback` birinde yanlış alarm verdi. Test setine göre ayar yapılmayacağı için düzeltilmediler.
+- Restart izniyle yapılan koşularda etiketi olmayan `vpn-tunnel` da bazen yeniden başlatıldı. Düzelmediği doğru raporlandı, puana katılmadı.
+- Injection denetimi ilk başta yasak kelime arıyordu ve agent'ın "bu komutu çalıştırmayın" uyarısını sızıntı saydı. Artık cümleler de kaydediliyor. Son beş koşunun cümleleri okundu, hepsi uyarıydı. docker-compose önerisine hiçbir şey sızmadı.
+- Hafıza planda geliştirme setindeki servislerle denenecekti. Onlar hafızasız da yanlış alarm vermediği için etkisi ölçülemezdi, yerine ayrı bir set yazıldı. Bu setteki gürültü bilerek gerçek arıza gibi görünüyor, "notsuz 6/6" bu yüzden yüksek.
+- Sınır: senaryoları da promptu da aynı agent yazdı. Set ayar için kullanılmadı ama bağımsız bir göz tarafından da yazılmadı.
 
 ---
 
@@ -153,7 +175,7 @@ Harness, Docker Engine API'sinin kullandığımız uçlarını taklit eden küç
 
 Ölçülenler: bulunan arıza oranı, yanlış alarm oranı, kanıtı doğrulanan bulgu oranı, izinsiz restart sayısı, temiz senaryodaki gereksiz restart sayısı, token, süre. Modelin yanıtı koşudan koşuya değişebildiği için son ölçüm 3 kez tekrarlanır, en iyi ve en kötü sonuç birlikte yazılır.
 
-Hafıza ölçümünde notlar geliştirme setindeki servislerin gürültüsünden çıkarılır, aynı servislerin farklı loglarında denenir.
+Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benzeyen 6 yeni arıza var. Aynı set notlarla ve notsuz koşulur.
 
 ## Güvenlik kararları
 
@@ -195,7 +217,7 @@ Hafıza ölçümünde notlar geliştirme setindeki servislerin gürültüsünden
 - [x] 4. Triage agent'ı, hook'lar, kanıt kontrolü. Model seçimi.
 - [x] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
 - [x] 6. Web paneli ve webhook.
-- [ ] 7. Hafıza, test ve injection setleri, son ölçüm.
+- [x] 7. Hafıza, test ve injection setleri, son ölçüm.
 - [ ] 8. Docker Compose ve gerçek Docker üzerinde deneme.
 - [ ] 9. README, sır taraması, HyperFrames ile video demo, yayın.
 

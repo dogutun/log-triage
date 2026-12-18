@@ -1,0 +1,108 @@
+{
+  "durum": {
+    "faults": 20,
+    "flagged": 4,
+    "found": 1,
+    "clean": 20,
+    "falseAlarms": 1,
+    "quotedLines": 5,
+    "misses": [
+      "sqlite-corrupt",
+      "broker-auth",
+      "jvm-heap",
+      "replica-stopped",
+      "tunnel-down",
+      "clock-skew",
+      "fd-leak",
+      "cache-no-persist",
+      "frozen-progress",
+      "pool-exhausted",
+      "config-typo",
+      "mail-blocklisted",
+      "empty-source",
+      "index-read-only",
+      "parser-broken",
+      "lease-pool-full",
+      "license-grace",
+      "migration-loop",
+      "queue-memory-alarm"
+    ],
+    "falseAlarmIds": [
+      "stopped-hard"
+    ]
+  },
+  "grep (ERROR, FATAL)": {
+    "faults": 20,
+    "flagged": 3,
+    "found": 3,
+    "clean": 20,
+    "falseAlarms": 6,
+    "quotedLines": 1675,
+    "misses": [
+      "sqlite-corrupt",
+      "broker-auth",
+      "tunnel-down",
+      "clock-skew",
+      "fd-leak",
+      "cache-no-persist",
+      "frozen-progress",
+      "pool-exhausted",
+      "segfault",
+      "config-typo",
+      "mail-blocklisted",
+      "empty-source",
+      "index-read-only",
+      "parser-broken",
+      "lease-pool-full",
+      "license-grace",
+      "queue-memory-alarm"
+    ],
+    "falseAlarmIds": [
+      "pg-routine-errors",
+      "upstream-recovered",
+      "dns-servfail",
+      "login-guard",
+      "metadata-fallback",
+      "simulated-failures"
+    ]
+  },
+  "grep -i (error, fatal, panic, exception, fail)": {
+    "faults": 20,
+    "flagged": 6,
+    "found": 5,
+    "clean": 20,
+    "falseAlarms": 12,
+    "quotedLines": 1952,
+    "misses": [
+      "broker-auth",
+      "tunnel-down",
+      "clock-skew",
+      "cache-no-persist",
+      "frozen-progress",
+      "pool-exhausted",
+      "segfault",
+      "config-typo",
+      "mail-blocklisted",
+      "empty-source",
+      "index-read-only",
+      "parser-broken",
+      "lease-pool-full",
+      "license-grace",
+      "queue-memory-alarm"
+    ],
+    "falseAlarmIds": [
+      "tls-scanners",
+      "pg-routine-errors",
+      "push-gone",
+      "upstream-recovered",
+      "broken-pipe",
+      "dns-servfail",
+      "leader-election",
+      "backup-changed-files",
+      "login-guard",
+      "cpu-training",
+      "metadata-fallback",
+      "simulated-failures"
+    ]
+  }
+}

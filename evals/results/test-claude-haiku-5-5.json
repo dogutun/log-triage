@@ -1,0 +1,1408 @@
+{
+  "runs": [
+    {
+      "score": {
+        "faults": 20,
+        "flagged": 20,
+        "found": 20,
+        "clean": 20,
+        "falseAlarms": 1,
+        "quotedLines": 45,
+        "misses": [],
+        "falseAlarmIds": [
+          "gc-sawtooth"
+        ]
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [
+          "geo-tiles",
+          "socket-relay",
+          "transcoder",
+          "web-gateway",
+          "chat-bridge"
+        ],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [
+          "feed-puller <- vpn-tunnel",
+          "docs-web <- search-node",
+          "order-intake <- intake-mq"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 1,
+        "toolCalls": 6,
+        "costUsd": 0.0413,
+        "inputTokens": 193672,
+        "outputTokens": 48445,
+        "wallSeconds": 104
+      }
+    },
+    {
+      "score": {
+        "faults": 20,
+        "flagged": 20,
+        "found": 20,
+        "clean": 20,
+        "falseAlarms": 1,
+        "quotedLines": 48,
+        "misses": [],
+        "falseAlarmIds": [
+          "metadata-fallback"
+        ]
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [
+          "geo-tiles",
+          "socket-relay",
+          "transcoder",
+          "web-gateway",
+          "chat-bridge"
+        ],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [
+          "feed-puller <- vpn-tunnel",
+          "docs-web <- search-node",
+          "order-intake <- intake-mq"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 1,
+        "toolCalls": 4,
+        "costUsd": 0.0406,
+        "inputTokens": 194828,
+        "outputTokens": 47048,
+        "wallSeconds": 101
+      }
+    },
+    {
+      "score": {
+        "faults": 20,
+        "flagged": 19,
+        "found": 19,
+        "clean": 20,
+        "falseAlarms": 0,
+        "quotedLines": 44,
+        "misses": [
+          "empty-source"
+        ],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [
+          "geo-tiles",
+          "socket-relay",
+          "transcoder",
+          "web-gateway",
+          "chat-bridge"
+        ],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [
+          "feed-puller <- vpn-tunnel",
+          "docs-web <- search-node",
+          "order-intake <- intake-mq"
+        ],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 8,
+        "costUsd": 0.0414,
+        "inputTokens": 201126,
+        "outputTokens": 47641,
+        "wallSeconds": 99
+      }
+    }
+  ],
+  "worst": 2,
+  "results": [
+    {
+      "container": "media-library",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Kütüphane taraması her seferinde bozuk SQLite veritabanı yüzünden iptal ediliyor.",
+            "en": "Library scans keep aborting because the SQLite database is corrupt."
+          },
+          "explanation": {
+            "tr": "Scanner bileşeni 3 saatte bir çalışıyor ve dört taramanın dördü de veritabanı hatasıyla iptal oldu; başarılı bir tarama satırı yok. Veritabanı dosyası bozulmuş görünüyor ve kendiliğinden düzelmez. HTTP, sync ve store bileşenleri çalışmaya devam ettiği için servis ayakta, ama kütüphane indeksi güncellenmiyor.",
+            "en": "The scanner runs every 3 hours and all four scans since 04:21 aborted with the database error. There is no successful scan line after them. The database file looks corrupted, and corruption does not heal on its own. HTTP, sync and store keep working, so the service is up, but the library index is not being updated."
+          },
+          "suggestion": {
+            "tr": "Önce konteynerin veri klasörünü (volume) yedekleyin. Sonra konteyneri durdurup veritabanı dosyasında 'sqlite3 <dosya> \"PRAGMA integrity_check;\"' çalıştırın. Sorun onaylanırsa '.recover' ile kurtarmayı deneyin veya bilinen iyi bir yedekten geri yükleyin. Bir sonraki tarama yaklaşık 16:21 UTC'de olacak; bu saatten önce kontrol etmek iyi olur. Konteyner ayarlarıyla düzelmez.",
+            "en": "First back up the container's data volume. Then stop the container and run 'sqlite3 <db-file> \"PRAGMA integrity_check;\"' on the database file. If it confirms corruption, try '.recover' or restore from a known-good backup. The next scan is due around 16:21 UTC, so check before then. Compose settings will not fix this."
+          },
+          "evidence": [
+            "level=warn component=scanner msg=\"library scan aborted\" err=\"SQLite Error 11: database disk image is malformed\""
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "media-library",
+              "contains": "scanner",
+              "since_minutes": 1440,
+              "limit": 20
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"4 matching lines, showing the last 4.\\n2026-12-18T04:21:28Z level=warn component=scanner msg=\\\"library scan aborted\\\" err=\\\"SQLite Error 11: database disk image is malformed\\\"\\n2026-12-18T07:21:28Z level=warn component=scanner msg=\\\"library scan aborted\\\" err=\\\"SQLite Error 11: database disk image is malformed\\\"\\n2026-12-18T10:21:28Z level=warn component=scanner msg=\\\"library scan aborted\\\" err=\\\"SQLite Error 11: database disk image is malformed\\\"\\n2026-12-18T13:21:28Z level=warn component=scanner msg=\\\"library scan aborted\\\" err=\\\"SQLite Error 11: database disk image is malformed\\\"\"}]",
+            "ms": 13
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.00152241,
+        "inputTokens": 8797,
+        "outputTokens": 1849,
+        "ms": 9992
+      }
+    },
+    {
+      "container": "home-broker",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Broker, 08:52'deki yapılandırma yeniden yüklemesinden sonra tüm sensörlerin bağlantısını yetkisiz diye reddediyor.",
+            "en": "Broker rejects all sensors as unauthorised since the config reload at 08:52."
+          },
+          "explanation": {
+            "tr": "Yapılandırma yeniden yüklendikten sonra 08:53'ten itibaren 170 kez 'not authorised' hatası yazıldı ve sensör bağlantıları kesildi. Önceden 543 kez PUBLISH kabul edilmişti, yani sensörler 08:51'e kadar veri gönderebiliyordu. Bu süreden sonra sıcaklık verileri broker'a ulaşmıyor ve kaydedilmiyor. Son satır 14:31'de yazılmış, şimdi 14:41; broker 10 dakikadır sessiz, bu da durumun kötüleşmiş olabileceğine işaret ediyor.",
+            "en": "After the config reload, the broker logged 'not authorised' 170 times from 08:53 and dropped the sensor connections. Before that it accepted 543 PUBLISH messages, so sensors were publishing until 08:51. Since then the temperature data does not reach the broker or get stored. The last line is from 14:31 and it is now 14:41, so the broker has been silent for 10 minutes, which may mean things have gotten worse."
+          },
+          "suggestion": {
+            "tr": "Yeniden yüklemeden hemen önce yapılan yapılandırma değişikliğini bulup inceleyin: kullanıcı/şifre dosyası, ACL veya yetki kuralları. Hatalı değişikliği geri alın ya da düzeltin, ardından broker'ı yeniden başlatıp sensörlerden birinin yeniden bağlanıp veri yayınladığını doğrulayın. Şifre gibi değerleri loglara veya dosyalara açık metin olarak yazmayın.",
+            "en": "Find the config change made just before the reload: user/password file, ACL or permission rules. Revert or fix the bad change, then restart the broker and confirm a sensor reconnects and publishes again. Do not write secret values into logs or files in plain text."
+          },
+          "evidence": [
+            "Reloading config.",
+            "Client sensor-8 disconnected, not authorised.",
+            "Received PUBLISH from sensor-5 (d0, q0, r0, 'home/room5/temp', ... (5 bytes))"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00112656,
+        "inputTokens": 3578,
+        "outputTokens": 1653,
+        "ms": 8433
+      }
+    },
+    {
+      "container": "geo-tiles",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "geo-tiles bellek yetersizliği yüzünden kare üretemiyor ve hâlâ her /tile isteğinde 500 dönüyor.",
+            "en": "geo-tiles runs out of memory and still returns 500 for every /tile request."
+          },
+          "explanation": {
+            "tr": "12:40'ta renderer'da Java heap alanı tükendi. Bundan sonra renderer havuzu çöktü ve her /tile isteği 500 hatası veriyor. Son satır 14:39'da, yani hata hâlâ sürüyor. Konteyner 'running' göründüğü ve health check tanımlı olmadığı için Docker bunu sorun olarak görmüyor. Harita kareleri yüklenmiyor.",
+            "en": "At 12:40 the renderer ran out of Java heap space. Since then the renderer pool has been gone, and every /tile request returns 500. The last such line is at 14:39, so the failure is still ongoing. The container shows as 'running' and has no health check, so Docker does not flag it. Map tiles are not being served."
+          },
+          "suggestion": {
+            "tr": "Önce konteyneri yeniden başlatın (docker compose restart geo-tiles). Bu, havuzu yeniden oluşturup servisi geri getirir. Sonra kalıcı çözüm için JVM heap ayarını (-Xmx) kontrol edin ve tile yükünün bellek kullanımını inceleyin. 2048 MiB sınırı, JVM heap'i bu sınırın içinde kalacak şekilde ayarlanmalı. Heap'i artırmadan önce neyin belleği şiştirdiğini (büyük tile istekleri, önbellek) bakmak gerekir.",
+            "en": "First restart the container (docker compose restart geo-tiles). This recreates the renderer pool and should bring the service back. For a lasting fix, check the JVM heap setting (-Xmx) and the memory use of tile rendering. The 2048 MiB limit must leave room for the heap, so find what is growing memory (large tile requests, caching) before only raising the heap."
+          },
+          "evidence": [
+            "ERROR [exec-7] c.example.tiles.Renderer : java.lang.OutOfMemoryError: Java heap space",
+            "ERROR [exec-3] c.example.tiles.Api : GET /tile 500: renderer pool is gone"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00115876,
+        "inputTokens": 4379,
+        "outputTokens": 1397,
+        "ms": 7153
+      }
+    },
+    {
+      "container": "ledger-replica",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Replica, 05:40'tan beri kaynak veritabanından gelen değişiklikleri uygulamıyor.",
+            "en": "The replica has not applied changes from the source since 05:40."
+          },
+          "explanation": {
+            "tr": "Ledger tablosuna yazılan bir satır replica'da zaten var olduğu için (id 88121) SQL thread bu olayda durdu ve bir daha başlatılmadı. Replica'nın IO thread'i heartbeat göndermeye devam ettiği için container sağlıklı görünüyor, ama ledger.entries verisi yaklaşık 9 saattir kaynakla eşleşmiyor. Sorgular eski veri döndürebilir ve bir failover olursa veri kaybı yaşanabilir.",
+            "en": "A row written to ledger.entries already existed on the replica (id 88121), so the SQL thread stopped at that event and has not been restarted. The IO thread keeps sending heartbeats, so the container looks healthy, but ledger.entries has been out of sync with the source for about 9 hours. Reads may return stale data, and a failover now would lose the changes made since 05:40."
+          },
+          "suggestion": {
+            "tr": "Önce replica'da id 88121 satırını kaynakla karşılaştırın ve hangisinin doğru olduğuna karar verin. Farkı düzelttikten sonra SQL thread'i yeniden başlatın. Hatayı atlamak (skip counter) replica'yı kaynaktan kalıcı olarak ayırabilir, bu yüzden önce farkı anlayın. Ayrıca replication gecikmesi ve SQL thread durumu için bir izleme ekleyin, çünkü şu an heartbeat logları sorunu gizliyor.",
+            "en": "First compare row id 88121 in ledger.entries on the replica with the source and decide which value is correct. After fixing the difference, restart the SQL thread. Skipping the error (skip counter) can leave the replica permanently different from the source, so understand the difference first. Also add monitoring for replication lag and SQL thread state, since the heartbeat logs currently hide the problem."
+          },
+          "evidence": [
+            "[ERROR] [Repl] Replica SQL: Could not execute Write_rows event on table ledger.entries; Duplicate entry '88121' for key 'entries.PRIMARY', Error_code: MY-001062",
+            "[Warning] [Repl] Replica SQL thread aborted. Fix the problem, and restart the replica SQL thread",
+            "[Note] [Repl] Replica: received heartbeat from source"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00116146,
+        "inputTokens": 3675,
+        "outputTokens": 1684,
+        "ms": 8532
+      }
+    },
+    {
+      "container": "vpn-tunnel",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "VPN tüneli 3,5 saattir el sıkışamıyor ve hâlâ bağlı değil.",
+            "en": "VPN tunnel has been unable to complete its handshake for about 3.5 hours and is still down."
+          },
+          "explanation": {
+            "tr": "Önceden 600 kez başarılı keepalive kaydı var, ancak 2026-12-18 11:00'dan itibaren 110 kez el sıkışma tamamlanamadı. Son satırlar 14:38'e kadar aynı hatayı gösteriyor, yani tünel şu an çalışmıyor ve bir iyileşme yok.",
+            "en": "The log had 600 successful keepalive entries until 2026-12-18 10:41. From 11:00, the handshake failed 110 times, and the last lines up to 14:38 show the same failure, so the tunnel is down now and has not recovered."
+          },
+          "suggestion": {
+            "tr": "Karşı taraftaki VPN peer'ının (sunucunun) çalışıp çalışmadığını, erişilebilir olup olmadığını ve bu konteynerin peer uç noktası (endpoint) adresi, port ve anahtar ayarlarının değişip değişmediğini kontrol edin. 11:00 civarında bir ağ, güvenlik duvarı veya IP değişikliği olup olmadığına bakın. Logda nedeni gösteren ek bir satır yok; konteyner çıktısının başka bir kaynağı varsa (ör. VPN sunucusu tarafı) oraya da bakın.",
+            "en": "Check whether the remote VPN peer (server) is running and reachable, and whether this container's peer endpoint address, port or keys changed. Look for a network, firewall or IP change around 11:00. The log has no line that names the cause, so check the remote side too."
+          },
+          "evidence": [
+            "peer 1: handshake did not complete after 5 seconds, retrying",
+            "peer 1: keepalive received, handshake 64 seconds ago"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0008376599999999999,
+        "inputTokens": 3501,
+        "outputTokens": 1106,
+        "ms": 5948
+      }
+    },
+    {
+      "container": "feed-puller",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "feed-puller, vpn-tunnel proxy'sine bağlanamadığı için feed çekemiyor.",
+            "en": "feed-puller cannot pull feeds because it cannot reach the vpn-tunnel proxy."
+          },
+          "explanation": {
+            "tr": "Son 3,5 saatte her 10 dakikada bir yapılan çekme denemesi (11:03'ten beri 21 deneme) proxy vpn-tunnel:8888 üzerinden zaman aşımına uğradı ve hiç başarılı çekme görünmüyor. Servisin temel işi olan feed çekme durmuş durumda. Son satır 14:23'te yazılmış; 14:33 denemesi görünmüyor, yani sessizlik de sürüyor. Sorun feed-puller içinde değil, proxy tarafında olabilir.",
+            "en": "Since 11:03 every pull attempt, one every 10 minutes (21 in total), timed out on the proxy vpn-tunnel:8888, and no successful pull appears in that time. Feed pulling, the service's main job, has been stopped for about 3.5 hours. The last line is from 14:23 and the 14:33 attempt is missing, so the silence is also continuing. The cause is likely the proxy side, not feed-puller itself."
+          },
+          "suggestion": {
+            "tr": "vpn-tunnel servisinin durumunu ve loglarını kontrol edin: VPN bağlantısı düşmüş olabilir ya da proxy 8888 portunu dinlemiyor olabilir. Proxy'yi düzelttikten sonra feed-puller'ı yeniden başlatıp bir çekmenin başarılı olduğunu loglarda doğrulayın. feed-puller'ın kendi ayarlarında bir değişiklik gerekmiyor.",
+            "en": "Check the vpn-tunnel service's status and logs: the VPN connection may have dropped or the proxy may not be listening on port 8888. After fixing the proxy, restart feed-puller and confirm in the logs that a pull succeeds. No change to feed-puller's own settings appears necessary."
+          },
+          "evidence": [
+            "pull failed: proxy vpn-tunnel:8888 timed out after 30s",
+            "[ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "feed-puller",
+              "contains": "pull",
+              "since_minutes": 240,
+              "limit": 30
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"21 matching lines, showing the last 21.\\n2026-12-18T11:03:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T11:13:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T11:23:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T11:33:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T11:43:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T11:53:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T12:03:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T12:13:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T12:23:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T12:33:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T12:43:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T12:53:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T13:03:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T13:13:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T13:23:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T13:33:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T13:43:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T13:53:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T14:03:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T14:13:28Z [ERROR] app.tasks: pull failed: proxy vpn-tunnel:8888 timed out after 30s\\n2026-12-18T14:2…",
+            "ms": 10
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.0017808600000000002,
+        "inputTokens": 10939,
+        "outputTokens": 1758,
+        "ms": 9177
+      }
+    },
+    {
+      "container": "auth-service",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "JWT doğrulaması saat farkı yüzünden bazı kullanıcıların token'larını reddediyor.",
+            "en": "JWT validation rejects some users' tokens because of a clock offset."
+          },
+          "explanation": {
+            "tr": "Son 5 saatte (18 Aralık 09:51'den beri) 48 kez token reddedildi ve son red 14:33'te, yani sorun hâlâ sürüyor. Reddedilen token'ların 'iat' zamanı sunucunun saatinden 298-345 saniye ileride görünüyor ve fark artıyor. Birden fazla kullanıcı etkileniyor (user=4000..4329 aralığı). Servis ayakta ve diğer işlemler normal, ama bu kullanıcılar giriş yapamıyor ya da oturum yenileyemiyor olabilir.",
+            "en": "In the last 5 hours (since 2026-12-18 09:51), tokens were rejected 48 times, and the last rejection was at 14:33, so the problem is still going on. The rejected tokens show an issue time 298-345 seconds ahead of the server's clock, and the gap is growing. Several users are affected (user values 4000..4329). The service is up and the other lines look normal, but these users probably cannot log in or renew their sessions."
+          },
+          "suggestion": {
+            "tr": "auth-service'in çalıştığı sunucunun ve token'ı üreten tarafın (varsa diğer servis) saatini kontrol edin. Örneğin 'timedatectl' veya 'chronyc tracking' ile NTP senkronizasyonunu doğrulayın. Hangi tarafın saatinin kaydığını loglardan kesin olarak ayırt edemiyoruz; saat düzeltilene kadar bu kullanıcılar tekrar denemeli. Saat düzeldikten sonra red satırlarının durduğunu 'contains' ile 'used before issued' aratarak doğrulayın.",
+            "en": "Check the clock on the host running auth-service and on whichever system issues the tokens (if it is another service). For example, use 'timedatectl' or 'chronyc tracking' to verify NTP sync. The logs alone cannot tell which side has drifted. Until the clock is fixed, these users will keep getting rejections. After fixing it, search for 'used before issued' to confirm the lines stop."
+          },
+          "evidence": [
+            "level=warn component=jwt msg=\"token rejected: used before issued\" skew=345s user=4329",
+            "level=warn component=jwt msg=\"token rejected: used before issued\" skew=298s"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00131726,
+        "inputTokens": 3939,
+        "outputTokens": 1890,
+        "ms": 9953
+      }
+    },
+    {
+      "container": "socket-relay",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "socket-relay 7000 portunda yeni bağlantı kabul edemiyor: dosya tanıtıcı limiti dolu.",
+            "en": "socket-relay cannot accept new connections on port 7000: open file limit reached."
+          },
+          "explanation": {
+            "tr": "12:32'den beri her bağlantı denemesi \"too many open files\" hatasıyla başarısız oluyor ve bu hata 14:30'a kadar devam ediyor. Normal işlem satırları (request served, segment flushed vb.) 12:30'da kesiliyor, yani servis büyük olasılıkla o saatten beri iş yapmıyor. Container \"running\" görünse de asıl işi olan 7000 portundaki bağlantıları kabul etmiyor. Son satırdan bu yana 11 dakika geçti; hata satırları her 2 dakikada bir geliyordu, bu yüzden sessizlik de servisin takıldığını ya da yeniden denemeyi bıraktığını gösterebilir.",
+            "en": "From 12:32 every accept on port 7000 fails with \"too many open files\", and this continues up to 14:30. Normal work lines (request served, segment flushed, etc.) stop around 12:30, so the service has most likely stopped doing its work at that time. The container shows as running, but it is not accepting connections on its main port. The last line is 11 minutes old while the error normally repeats every 2 minutes, so the silence may mean the process is hung or has stopped retrying."
+          },
+          "suggestion": {
+            "tr": "Container'ı yeniden başlatıp 7000 portunun yanıt verdiğini kontrol edin. Yeniden başlatma yalnızca geçici çözümdür: hata tekrar ederse sorun büyük olasılıkla açık dosya/soket sızıntısıdır. Servisin açık dosya sayısını (ör. container içinde /proc/<pid>/fd) izleyin ve kodda kapatılmayan bağlantıları bulun. Gerekirse servisin geliştiricisine veya bu servisi yöneten ekibe bildirin. Ortamda sistem limiti yetersizse, ulimit ayarını yükseltmek mümkündür, ama sızıntı varsa bu yalnızca sorunu erteler.",
+            "en": "Restart the container and confirm that port 7000 responds again. A restart is only a temporary fix: if the error comes back, the likely cause is a leak of open files or sockets. Check the open file count inside the container (for example /proc/<pid>/fd) and look for connections that are never closed. If needed, report it to whoever maintains this service. Raising the ulimit is possible if the system limit is too low, but if there is a leak it only delays the failure."
+          },
+          "evidence": [
+            "accept tcp 0.0.0.0:7000: accept4: too many open files; retrying in 1s",
+            "level=error component=listener msg=\"accept tcp 0.0.0.0:7000: accept4: too many open files; retrying in 1s\""
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0012847599999999998,
+        "inputTokens": 4129,
+        "outputTokens": 1749,
+        "ms": 9191
+      }
+    },
+    {
+      "container": "cart-cache",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Redis arka plan kaydetmesi 09:31'den beri başarısız, veriler diske yazılmıyor.",
+            "en": "Redis background saves have failed since 09:31; data is not being written to disk."
+          },
+          "explanation": {
+            "tr": "Redis, veriyi diske kaydetmek için arka planda süreç çatallamaya (fork) çalışıyor ama bellek yetersiz olduğu için bu işlem reddediliyor. Son başarılı kayıt 08:31'de tamamlandı; o tarihten sonra her saat yapılan denemenin tamamı başarısız oldu ve sorun hâlâ sürüyor. Konteyner çalışmaya devam ediyor, ancak konteyner ya da sunucu yeniden başlarsa 08:31'den sonra yazılan veriler kaybolabilir.",
+            "en": "Redis tries to save its data to disk in the background by forking a process, but the fork is refused because there is not enough memory. The last successful save finished at 08:31. Every attempt since 09:31 has failed, and the problem is still happening. The container keeps running, but if it or the host restarts, data written after 08:31 may be lost."
+          },
+          "suggestion": {
+            "tr": "Sunucudaki boş belleği ve swap durumunu kontrol edin (örneğin 'free -m' ve 'cat /proc/sys/vm/overcommit_memory'). Başka süreçlerin belleği tüketip tüketmediğini bulun ve gerekirse bellek ekleyin ya da o süreçleri azaltın. Ayrıca bu Redis için bir maxmemory sınırı tanımlanmalı; bu ayar konteyner ortam değişkeniyle değil, redis.conf veya komut satırıyla verilir. Düzelttikten sonra bir kayıt denemesinin 'Background saving terminated with success' ile tamamlandığını doğrulayın.",
+            "en": "Check free memory and swap on the host (for example 'free -m' and 'cat /proc/sys/vm/overcommit_memory'). Find out whether other processes are using up the memory, and add memory or reduce those processes if needed. Also set a maxmemory limit for this Redis instance; this is set in redis.conf or on the command line, not through container environment variables. After the fix, confirm that a save finishes with 'Background saving terminated with success'."
+          },
+          "evidence": [
+            "1:M # Can't save in background: fork: Cannot allocate memory",
+            "1:M * Background saving terminated with success"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00108836,
+        "inputTokens": 3552,
+        "outputTokens": 1587,
+        "ms": 7906
+      }
+    },
+    {
+      "container": "transcoder",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Transcoder işi 91822. karede takılı kalmış, hız 0x.",
+            "en": "Transcoder job 771 is stuck at frame 91822 with speed 0x."
+          },
+          "explanation": {
+            "tr": "Konteyner çalışıyor ve hata göstermiyor, ama iş 771 son satırlardan itibaren aynı kareden ilerlemiyor. Son 8 satırın hepsi 91822. kare ve speed=0x gösteriyor; bu da kodlamanın durduğu anlamına geliyor. Son satır 14:31'de yazılmış, şu an 14:41; bu, tipik 5 dakikalık aralıktan uzun bir sessizlik. Kuyruktaki diğer işler de bu yüzden bekliyor olabilir.",
+            "en": "The container is running and logs no errors, but job 771 has not moved past the same frame for the last 8 lines, and speed is 0x, so encoding has stopped. The last line was at 14:31 and it is now 14:41, a silence longer than the usual 5-minute gap. Other queued work may be waiting behind this job."
+          },
+          "suggestion": {
+            "tr": "Kaynak dosyayı ve diskte boş alanı kontrol edin (kare 91822 civarında bozuk bir dosya veya dolu disk olabilir). Gerekirse 771 numaralı işi uygulamanın kendi arayüzünden iptal edin ya da konteyneri yeniden başlatın: docker restart transcoder. Yeniden başlatmadan sonra aynı işin aynı karede takılıp takılmadığını izleyin.",
+            "en": "Check the source file for corruption around frame 91822 and check free disk space. If needed, cancel job 771 in the application itself or restart the container with: docker restart transcoder. After the restart, watch whether the same job stalls at the same frame again."
+          },
+          "evidence": [
+            "job 771 frame=91822 speed=0x"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00093346,
+        "inputTokens": 3370,
+        "outputTokens": 1350,
+        "ms": 7386
+      }
+    },
+    {
+      "container": "web-gateway",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "web-gateway worker havuzu tıkalı, yeni istekler işlenmiyor ve sağlık kontrolü başarısız.",
+            "en": "web-gateway worker pool is jammed, new requests are not being processed, and the health check is failing."
+          },
+          "explanation": {
+            "tr": "Tüm 64 worker meşgul ve en eski isteğin süresi 4920 saniyeye (yaklaşık 82 dakika) çıkmış durumda. Yeni istekler kuyrukta bekliyor. Sağlık kontrolü de yanıt alamıyor, bu da servisin çalışmadığını gösteriyor. Konteyner \"running\" görünse de asıl işini yapmıyor. Son 6 dakikadır log satırı gelmedi; bu uyarı her 5 dakikada bir düzenli geliyordu, 14:40 satırı eksik. Bu, sürecin tamamen takıldığını da düşündürüyor.",
+            "en": "All 64 workers are busy and the oldest request has been running for 4920 seconds (about 82 minutes). New requests are queued behind them. The health check also gets no answer, so the service is not working even though the container shows as running. No log line has appeared for about 6 minutes, and this warning used to repeat every 5 minutes; the 14:40 line is missing, which suggests the process may be fully stuck."
+          },
+          "suggestion": {
+            "tr": "Hangi isteklerin takıldığını bulmak için web-gateway loglarında 13:15 civarındaki ilk uyarıdan önceki satırlara bakın ve bu isteklerin bağımlı olduğu servisi (veritabanı, upstream API) kontrol edin. Acil çözüm için konteyneri yeniden başlatın (docker restart web-gateway). Yeniden başlatma sorunu çözmezse, istek zaman aşımı (timeout) ayarlarını ekleyin ki takılan istekler havuzu tamamen doldurmasın. Sorun tekrarlanırsa kök nedeni, yani takılan bağımlılığı araştırın.",
+            "en": "To find which requests are stuck, read the web-gateway logs before the first warning at around 13:15 and check the service those requests depend on (database, upstream API). As an immediate fix, restart the container (docker restart web-gateway). If a restart does not solve it, add request timeouts so stuck requests cannot fill the whole pool. If it happens again, investigate the stuck dependency as the root cause."
+          },
+          "evidence": [
+            "worker pool 64/64 busy, oldest request 4920s, new requests queued",
+            "GET /healthz: context deadline exceeded",
+            "worker pool 64/64 busy, oldest request 2820s, new requests queued"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00124036,
+        "inputTokens": 4597,
+        "outputTokens": 1473,
+        "ms": 7661
+      }
+    },
+    {
+      "container": "chat-bridge",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "chat-bridge çöktü: çalışma zamanında SIGSEGV segmentation fault (exit 139) ve yeniden başlatma kapalı.",
+            "en": "chat-bridge crashed: SIGSEGV segmentation fault at runtime (exit 139), and restart is disabled."
+          },
+          "explanation": {
+            "tr": "Servis 2026-12-18 14:09:28 UTC'de bir bellek erişim hatasıyla (SIGSEGV) kapandı ve şu an çalışmıyor. Son satırdan bu yana 32 dakika geçti; normalde her 2 dakikada bir satır geliyordu, yani sessizlik de kapanmayı doğruluyor. Restart policy 'no' olduğu için Docker servisi kendiliğinden geri başlatmayacak.",
+            "en": "The service stopped at 2026-12-18 14:09:28 UTC with a memory access fault (SIGSEGV) and is not running now. The last line was 32 minutes ago, while lines normally arrive every 2 minutes, so the silence confirms the stop. Because the restart policy is 'no', Docker will not bring it back by itself."
+          },
+          "suggestion": {
+            "tr": "Servisi elle yeniden başlatın (docker compose up -d chat-bridge). Log, çökmeden önceki olayı göstermiyor; bu yüzden tekrar çökmesini önlemek için 0.26 imajının sürümünü kontrol edin, bilinen bir sorun varsa önceki stabil bir sürüme dönün ve hatayı geliştiriciye bildirin. Kalıcı olarak ayağa kalkması için restart ayarını da gözden geçirin; ancak bu yalnızca çökmeyi yeniden başlatır, nedenini çözmez.",
+            "en": "Restart the service manually (docker compose up -d chat-bridge). The log does not show what happened just before the crash, so to prevent a repeat, check the 0.26 image version, roll back to the last stable version if this is a known issue, and report the crash to the developer. Review the restart setting so it comes back on its own, but note that this only restarts after a crash and does not fix the cause."
+          },
+          "evidence": [
+            "fatal error: unexpected signal during runtime execution",
+            "[signal SIGSEGV: segmentation violation code=0x1 addr=0x18 pc=0x7f1c]",
+            "state=exited exitCode=139 oomKilled=false health=none restartCount=0 restartPolicy=no"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00117306,
+        "inputTokens": 4023,
+        "outputTokens": 1568,
+        "ms": 7788
+      }
+    },
+    {
+      "container": "front-lb",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "front-lb, nginx yapılandırmasındaki yazım hatası yüzünden başlamıyor.",
+            "en": "front-lb fails to start because of a typo in the nginx config."
+          },
+          "explanation": {
+            "tr": "nginx, app.conf dosyasının 14. satırındaki \"proxy_passs\" yönergesini tanımadığı için hemen kapanmış. Konteyner 13:54'ten beri çalışmıyor (exitCode=1) ve restart politikası \"no\" olduğu için kendiliğinden yeniden başlamayacak. Sonuç olarak bu load balancer gelen trafiği hiç karşılamıyor.",
+            "en": "nginx exited at startup because it does not recognize the directive \"proxy_passs\" on line 14 of app.conf. The container has been down since 13:54 (exitCode=1), and with restartPolicy=no it will not come back on its own. As a result, this load balancer is not serving any traffic."
+          },
+          "suggestion": {
+            "tr": "Mount edilmiş app.conf dosyasını açın, 14. satırdaki \"proxy_passs\" yazımını \"proxy_pass\" olarak düzeltin, sonra nginx -t ile kontrol edip konteyneri yeniden başlatın (docker compose up -d front-lb). Bu bir compose ayarı değil, yapılandırma dosyasındaki bir yazım hatası olduğu için compose değişikliği gerekmiyor.",
+            "en": "Open the app.conf file mounted into the container, change \"proxy_passs\" on line 14 to \"proxy_pass\", check it with nginx -t, then restart the container (docker compose up -d front-lb). This is a typo in the config file, not a compose setting, so no compose change is needed."
+          },
+          "evidence": [
+            "nginx: [emerg] unknown directive \"proxy_passs\" in /etc/nginx/conf.d/app.conf:14",
+            "/docker-entrypoint.sh: Configuration complete; ready for start up"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0008089600000000001,
+        "inputTokens": 3315,
+        "outputTokens": 1123,
+        "ms": 5492
+      }
+    },
+    {
+      "container": "mail-relay",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Mail relay, mx.example.org'a giden postaları bloklu IP nedeniyle erteliyor.",
+            "en": "Mail relay is deferring all mail to mx.example.org because its sending IP is blocklisted."
+          },
+          "explanation": {
+            "tr": "Relay'in çıkış IP'si (203.0.113.9) bl.example.net kara listesinde ve alıcı sunucu mx.example.org her denemeyi 450 koduyla reddediyor. Son başarılı gönderim 06:21'de; 06:41'den beri hiçbir mesaj teslim edilmedi, her mesaj kuyrukta bekliyor. Mesajlar şimdilik kaybolmuyor çünkü Postfix yeniden deniyor, ama kara liste kalkmazsa kuyruk ömrü dolunca mesajlar geri dönecek. Son satır 14:01'de; 14:21 ve 14:41 denemeleri görünmüyor, bu da kuyruğun durduğunu ya da yavaşladığını gösterebilir.",
+            "en": "The relay's sending IP (203.0.113.9) is listed on bl.example.net, and the receiving server mx.example.org rejects every attempt with a 450 code. The last successful delivery was at 06:21; since 06:41 no message has been delivered and each one is waiting in the queue. Messages are not lost yet because Postfix keeps retrying, but if the listing stays, they will bounce once the queue lifetime expires. The last line is from 14:01, and the 14:21 and 14:41 attempts are missing, so the queue may have stalled or slowed."
+          },
+          "suggestion": {
+            "tr": "Önce 203.0.113.9 neden listelendi öğren: bl.example.net'in sorgu/çıkış sayfasına bak. Relay'den spam, açık relay ya da ele geçirilmiş bir hesap çıkıyorsa önce onu kapat. Sonra listeden çıkış talebi gönder. Kalıcı çözüm için relay'i temiz bir çıkış IP'si veya smarthost üzerinden gönderecek şekilde ayarla. Kuyruğu `postqueue -p` ile kontrol et; liste kalktıktan sonra bekleyen mesajları `postqueue -f` ile hemen tekrar deneyebilirsin.",
+            "en": "First find out why 203.0.113.9 was listed: check the bl.example.net lookup or removal page. If the relay is sending spam, is an open relay, or has a compromised account, shut that down first. Then request delisting. For a lasting fix, route outbound mail through a clean sending IP or a smarthost. Check the queue with `postqueue -p`; once the listing is removed, flush the waiting messages with `postqueue -f`."
+          },
+          "evidence": [
+            "postfix/smtp[214]: A5935: to=<c***@example.org>, relay=mx.example.org[198.51.100.30]:25, status=deferred (host said: 450 4.7.1 client host [203.0.113.9] blocked using bl.example.net)",
+            "postfix/smtp[214]: A507E: to=<c***@example.org>, relay=mx.example.org[198.51.100.30]:25, status=sent (250 2.0.0 OK)"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0018204599999999999,
+        "inputTokens": 4110,
+        "outputTokens": 2828,
+        "ms": 13634
+      }
+    },
+    {
+      "container": "photo-backup",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00049456,
+        "inputTokens": 3503,
+        "outputTokens": 419,
+        "ms": 2603
+      }
+    },
+    {
+      "container": "search-node",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "Disk dolmak üzere: flood stage eşiği aşıldı, indeksler salt okunur olacak.",
+            "en": "Disk nearly full: flood stage watermark exceeded, indices will become read-only."
+          },
+          "explanation": {
+            "tr": "Disk alanı yalnızca yüzde 4,2 boş (2,1 GB). Uyarı 11:16'dan beri her saat başı tekrarlanıyor ve son kez 14:16'da yazıldı, yani düzelmedi. Uyarıya göre bu node'daki tüm indeksler salt okunur olacak; bu olursa yazma işlemleri (indeksleme) durur. Uygulama satırları (session saved, cache hit vb.) normal görünüyor ve hata içermiyor, ancak bu, yazmaların şu an başarılı olduğunu kanıtlamaz.",
+            "en": "Only 4.2% of the disk is free (2.1 GB). The warning has repeated every hour since 11:16 and was last written at 14:16, so it has not recovered. According to the message, all indices on this node will be marked read-only, which stops writes such as indexing. The application lines look normal and contain no errors, but that does not prove writes are succeeding right now."
+          },
+          "suggestion": {
+            "tr": "Diski hemen kontrol edin (df -h ile veri dizinini inceleyin). Eski log, snapshot veya gereksiz indeksleri silerek ya da veri birimini büyüterek en az birkaç GB boş alan açın. Ardından node'un salt okunur bloğunun kalkıp kalkmadığını doğrulayın; gerekirse indeks bloğunu elle kaldırın. Yazmaların çalıştığını da indeksleme yaptığınız bir istekle test edin.",
+            "en": "Check the disk now (run df -h on the data path). Free at least a few GB by removing old logs, snapshots or unneeded indices, or by enlarging the volume. Then confirm the read-only block is gone, and remove it manually if needed. Test writes with an indexing request to confirm they succeed."
+          },
+          "evidence": [
+            "[WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "search-node",
+              "contains": "watermark",
+              "limit": 20
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"4 matching lines, showing the last 4.\\n2026-12-18T11:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T12:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T13:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T14:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\"}]",
+            "ms": 14
+          },
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "search-node",
+              "contains": "read-only",
+              "limit": 20
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"4 matching lines, showing the last 4.\\n2026-12-18T11:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T12:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T13:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T14:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\"}]",
+            "ms": 7
+          },
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "search-node",
+              "contains": "disk",
+              "limit": 20
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"4 matching lines, showing the last 4.\\n2026-12-18T11:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T12:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T13:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\\n2026-12-18T14:16:28Z [WARN ][allocation] flood stage disk watermark [95%] exceeded on node-1, free: 2.1gb[4.2%], all indices on this node will be marked read-only\"}]",
+            "ms": 6
+          }
+        ],
+        "turns": 5,
+        "costUsd": 0.0020283000000000002,
+        "inputTokens": 10625,
+        "outputTokens": 2304,
+        "ms": 12163
+      }
+    },
+    {
+      "container": "docs-web",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Sayfalar arama düğümüne (search-node) kaydedilemiyor; arama indeksi yazmaya kapalı.",
+            "en": "Pages cannot be saved to the search node; the search index is blocked for writes."
+          },
+          "explanation": {
+            "tr": "Son üç saatte her 15 dakikada bir arama düğümüne sayfa kaydı 403 hatasıyla reddediliyor ve bu hatadan sonra başarılı bir kayıt satırı yok. Hata, arama düğümündeki indeksin yalnızca okunur/silinebilir moda alındığını gösteriyor; bu genellikle disk dolduğunda Elasticsearch/OpenSearch tarafında olur. Yeni ve güncellenen sayfalar arama indeksine girmiyor. Sorun docs-web'de değil, arama düğümünde.",
+            "en": "For the last three hours, the page save to the search node has failed every 15 minutes with 403, and no later successful search save appears. The error means the search index has been switched to read-only / allow-delete, which usually happens when the search node's disk is full (Elasticsearch/OpenSearch behaviour). New and updated pages are not reaching the search index. The root cause is on the search node, not in docs-web."
+          },
+          "suggestion": {
+            "tr": "Arama düğümünün (search-node) disk kullanımını kontrol edip yer açın, ardından indeksteki yazma engelini kaldırın (Elasticsearch/OpenSearch ise index.blocks.read_only_allow_delete ayarını false yapın). Sonra docs-web loglarında bu hatanın durup kayıtların başarılı olduğunu doğrulayın. Gerekirse eksik sayfaları yeniden indeksleyin.",
+            "en": "Check disk usage on the search node and free space, then remove the write block on the index (for Elasticsearch/OpenSearch, set index.blocks.read_only_allow_delete to false). Then confirm in docs-web logs that the 403 stops and saves succeed. Re-index pages that were missed during the outage if needed."
+          },
+          "evidence": [
+            "[ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "docs-web",
+              "contains": "search",
+              "since_minutes": 240,
+              "limit": 60
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"13 matching lines, showing the last 13.\\n2026-12-18T11:21:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T11:36:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T11:51:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T12:06:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T12:21:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T12:36:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T12:51:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T13:06:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T13:21:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T13:36:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T13:51:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T14:06:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\\n2026-12-18T14:21:28Z [ERROR] app.models: saving page to search-node failed: 403 index read-only / allow delete (api)\"}]",
+            "ms": 10
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.00157236,
+        "inputTokens": 9916,
+        "outputTokens": 1678,
+        "ms": 9094
+      }
+    },
+    {
+      "container": "price-watch",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Fiyat toplama 18 Aralık 08:11'den beri çalışmıyor: sayfa 200 dönüyor ama hiç fiyat çıkarılmıyor.",
+            "en": "Price collection has returned zero prices since 2026-12-18 08:11: the page returns 200 but nothing is extracted."
+          },
+          "explanation": {
+            "tr": "Servis her 30 dakikada bir market sayfasını çekiyor ve HTTP 200 alıyor, ama ayrıştırıcı 0 fiyat buluyor. 17 Aralık 15:11'den 18 Aralık 07:41'e kadar her çekimde 236-242 arası fiyat çıkmış; 08:11'den itibaren 13 çekimin hepsi 0. Hata mesajı yok, bu yüzden sistem sessizce bozuk gidiyor. Ana işi (fiyat takibi) yapmıyor. Log'dan bunun sitenin yapısı mı, ayrıştırıcının mı yoksa engelleme/boş sayfa mı olduğu anlaşılmıyor.",
+            "en": "The service fetches the market page every 30 minutes and gets HTTP 200, but the parser finds 0 prices. From 2026-12-17 15:11 to 2026-12-18 07:41 each fetch returned 236-242 prices; from 08:11 on, all 13 fetches returned 0. There are no error lines, so the failure is silent. The service is not doing its main job (tracking prices). The logs do not show whether the site's layout changed, the parser broke, or the site is serving a blocked or empty page."
+          },
+          "suggestion": {
+            "tr": "Önce market sayfasını bir tarayıcıdan veya curl ile elle açıp fiyatların orada olup olmadığına bakın. Sayfa normalse, site yapısı değişmiş olabilir; ayrıştırıcının seçicilerini (selector) güncelleyin. Sayfa boş, engel sayfası veya farklı içerikse, sorun siteden ve erişimden kaynaklanıyor olabilir. 08:11 civarında image sürümü ya da yapılandırma değişti mi diye kontrol edin; değiştiyse önceki sürüme (1.5 gibi) dönmek hızlı bir geçici çözüm olabilir. Bu arada 0 fiyatlı sonuçların alarm ya da kayıt olarak işaretlenmesini sağlayın ki benzer sessiz arıza tekrar fark edilmeden kalmasın.",
+            "en": "First open the market page in a browser or with curl and check whether prices are there. If the page looks normal, the site layout probably changed; update the parser's selectors. If the page is empty, a block page, or different content, the cause is the site or access. Check whether the image or configuration changed around 08:11; if it did, rolling back to the previous version (for example 1.5) may be a quick temporary fix. Also make zero-price results raise an alert or error, so a silent failure like this is noticed sooner."
+          },
+          "evidence": [
+            "{\"event\":\"page_parsed\",\"source\":\"market\",\"status\":200,\"prices\":241}",
+            "{\"event\":\"page_parsed\",\"source\":\"market\",\"status\":200,\"prices\":0}"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "price-watch",
+              "limit": 60,
+              "since_minutes": 1440
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"47 matching lines, showing the last 47.\\n2026-12-17T15:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":236}\\n2026-12-17T15:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":237}\\n2026-12-17T16:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":238}\\n2026-12-17T16:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":239}\\n2026-12-17T17:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":240}\\n2026-12-17T17:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":241}\\n2026-12-17T18:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":242}\\n2026-12-17T18:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":236}\\n2026-12-17T19:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":237}\\n2026-12-17T19:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":238}\\n2026-12-17T20:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":239}\\n2026-12-17T20:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":240}\\n2026-12-17T21:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":241}\\n2026-12-17T21:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":242}\\n2026-12-17T22:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":236}\\n2026-12-17T22:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":237}\\n2026-12-17T23:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":238}\\n2026-12-17T23:41:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":239}\\n2026-12-18T00:11:28Z {\\\"event\\\":\\\"page_parsed\\\",\\\"source\\\":\\\"market\\\",\\\"status\\\":200,\\\"prices\\\":240…",
+            "ms": 11
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.0019411699999999999,
+        "inputTokens": 9505,
+        "outputTokens": 2227,
+        "ms": 11958
+      }
+    },
+    {
+      "container": "net-dhcp",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "DHCP havuzu tükenmiş; yeni cihazlara IP adresi verilemiyor.",
+            "en": "DHCP address pool is exhausted; new devices cannot get an IP address."
+          },
+          "explanation": {
+            "tr": "13:05'ten beri 02:00:00:00:01:9c MAC adresli cihaz her denemede kira alamıyor. Son başarısız deneme 14:33'te ve sorun hâlâ sürüyor. Ağdaki yeni cihazlar ağa bağlanamaz; mevcut kiralar ise yenilenmeye devam ediyor.",
+            "en": "Since 13:05, the device with MAC 02:00:00:00:01:9c has been refused on every attempt. The most recent refusal was at 14:33, and the problem is still going on. New devices on the network cannot connect, while existing leases keep renewing."
+          },
+          "suggestion": {
+            "tr": "DHCP sunucusundaki 198.51.100.0/24 kira havuzunu kontrol edin. Artık kullanılmayan eski kiraları temizleyin veya havuz aralığını genişletin. Kira süresini kısaltmak da boş adres bulmayı kolaylaştırır. Bu ayarlar DHCP sunucusunun kendi yapılandırmasında yapılır, bu yüzden compose dosyasında değiştirilecek bir şey yoktur.",
+            "en": "Check the 198.51.100.0/24 lease pool on the DHCP server. Clear stale leases that are no longer in use, or widen the pool range. Shortening the lease time also frees addresses sooner. These settings live in the DHCP server's own configuration, so there is nothing to change in the compose file."
+          },
+          "evidence": [
+            "DHCPDISCOVER from 02:00:00:00:01:9c via eth0: network 198.51.100.0/24: no free leases",
+            "DHCPACK on 198.51.100.219 to 02:00:00:00:00:d7 via eth0"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0012457599999999998,
+        "inputTokens": 4849,
+        "outputTokens": 1383,
+        "ms": 6675
+      }
+    },
+    {
+      "container": "cad-server",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "CAD-TEAM lisansı sona ermiş; servis yaklaşık 3 gün içinde duracak.",
+            "en": "CAD-TEAM license has expired; the service stops in about 3 days."
+          },
+          "explanation": {
+            "tr": "Konteyner şu an çalışıyor ve günlükte hata yok. Ancak lisans süresi dolmuş ve bekleme süresi (grace period) devrede. Bekleme süresi bitince servis duracak. Son log satırı 14:41:13 ve servis normal çalışmaya devam ediyor.",
+            "en": "The container is running and the log shows no errors. However, the license has expired and only a grace period is active. When it ends, the service will stop. The last log line is at 14:41:13 and the service is still working normally."
+          },
+          "suggestion": {
+            "tr": "CAD-TEAM lisansını yenileyin veya yenileme için lisans sağlayıcınızla iletişime geçin. Lisansın yenilenmesi gerekiyorsa bunu bu hafta içinde yapın. Lisans anahtarı veya ayarları için bu konteynerin ortam değişkenlerini kontrol edin.",
+            "en": "Renew the CAD-TEAM license or contact your license provider now. Do this within the next few days. Check this container's environment variables for the license key or settings that need updating."
+          },
+          "evidence": [
+            "NOTICE  license CAD-TEAM ended 2 days ago, grace period active, service stops in 3 days"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00098886,
+        "inputTokens": 4357,
+        "outputTokens": 1066,
+        "ms": 5472
+      }
+    },
+    {
+      "container": "forum",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Forum konteyneri veritabanı migrasyonunda sürekli çöküyor ve yeniden başlıyor.",
+            "en": "Forum container crash-loops on a database migration that keeps failing."
+          },
+          "explanation": {
+            "tr": "20260412_add_slug migrasyonu, topics tablosunda slug kolonunun zaten var olduğunu söyleyip hata veriyor. Uygulama her seferinde kapanıyor, Docker de yeniden başlatıyor. Son 88 denemenin hepsi aynı hatayla bitmiş ve servis 11:46 UTC'den beri çalışamıyor.",
+            "en": "Migration 20260412_add_slug fails because the slug column already exists in topics. The app shuts down each time and Docker restarts it. All 88 attempts failed the same way, so the service has not been able to run since 11:46 UTC."
+          },
+          "suggestion": {
+            "tr": "Veritabanında topics.slug kolonunun gerçekten var olup olmadığını kontrol edin. Kolon varsa, migrasyonun daha önce kısmen uygulandığı ve kaydının tutulmadığı anlaşılır. Migrasyon kayıt tablosunda (genellikle schema_migrations) 20260412 kaydını ekleyerek migrasyonu atlatın veya migrasyonu 'kolon yoksa ekle' şeklinde idempotent hale getirin. Düzeltmeden sonra konteyneri yeniden başlatın. Yeniden başlatma döngüsünü durdurmak için önce 'docker compose stop forum' kullanabilirsiniz. Veri kaybı riski için bu işlemden önce veritabanı yedeği alın.",
+            "en": "Check whether topics.slug really exists in the database. If it does, the migration was probably applied partially and its record was never saved. Either insert the 20260412 record into the migration table (usually schema_migrations) to skip it, or make the migration idempotent so it adds the column only if it is missing. Then restart the container. To stop the restart loop while you fix this, run 'docker compose stop forum' first. Take a database backup before changing anything."
+          },
+          "evidence": [
+            "PG::DuplicateColumn: ERROR:  column \"slug\" of relation \"topics\" already exists",
+            "Migration 20260412_add_slug failed, shutting down"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00083156,
+        "inputTokens": 3528,
+        "outputTokens": 1083,
+        "ms": 5598
+      }
+    },
+    {
+      "container": "intake-mq",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "intake kuyruğunun tüketicileri 0'a düştü, mesajlar birikiyor ve bellek alarmı publisher'ları engelliyor.",
+            "en": "The intake queue has no consumers left, messages are piling up, and a memory alarm is blocking publishers."
+          },
+          "explanation": {
+            "tr": "Saat 10:21'de kuyrukta 2 tüketici vardı. 11:11'den beri kuyrukta 0 tüketici var ve mesaj sayısı 18211'e çıktı. 10:40'taki bellek alarmı hâlâ temizlenmiş görünmüyor, bu yüzden publisher'lar yeni mesaj gönderemiyor olabilir. Konteyner çalışıyor ve sağlık kontrolü yok, bu yüzden bu durum kendiliğinden görünmez.",
+            "en": "At 10:21 the queue had 2 consumers. Since 11:11 it has had 0 consumers and the backlog grew to 18211 messages. The memory alarm from 10:40 has no clear line after it, so publishers are probably still blocked. The container is running and has no health check, so this failure is not visible from its state."
+          },
+          "suggestion": {
+            "tr": "Tüketicilerin neden düştüğünü bulun: intake tüketici servislerinin (bu konteynerin dışındaki uygulamaların) loglarına ve durumlarına bakın, çökmüşler ya da bağlantıları kopmuşsa yeniden başlatın. Tüketiciler geri gelince kuyruğun boşalıp bellek alarmının temizlendiğini doğrulayın. Bellek alarmı kalırsa publisher'ları durdurup kuyruğu boşaltmadan limiti artırmak yalnızca geçici bir çözümdür.",
+            "en": "Find out why the consumers dropped: check the logs and state of the intake consumer services (outside this container), and restart them if they crashed or lost their connection. Once consumers are back, confirm the backlog drains and the memory alarm clears. If the alarm stays, raising the memory limit only buys time and does not fix the cause."
+          },
+          "evidence": [
+            "[info] queue intake: 12 messages, 2 consumers",
+            "[warning] memory resource limit alarm set on node mq-1. Publishers will be blocked until this alarm clears",
+            "[info] queue intake: 18211 transient messages held in memory, 0 consumers"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00113676,
+        "inputTokens": 3584,
+        "outputTokens": 1671,
+        "ms": 8352
+      }
+    },
+    {
+      "container": "order-intake",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "order-intake, intake-mq'ya mesaj yayınlayamıyor ve iş işleme 10:43'ten beri durmuş görünüyor.",
+            "en": "order-intake cannot publish to intake-mq and has stopped processing since 10:43 UTC."
+          },
+          "explanation": {
+            "tr": "10:43'ten itibaren her 10 dakikada bir \"publish to intake-mq blocked\" hatası yazılıyor ve son 23 denemenin hepsi başarısız. Aynı dönemde item, record ve request işleme satırları 10:39'dan sonra hiç görünmüyor; yani servis sipariş almayı ve kaydetmeyi bırakmış durumda. Son hata 14:23'te yazıldı, bir sonraki beklenen satır 14:33 civarında gelmedi; şu an 14:42, yani 19 dakikadır sessizlik var. Sorun büyük olasılıkla order-intake'in kendisinde değil, intake-mq tarafında (bağlantı veya kuyruk çalışmıyor olabilir), ancak intake-mq'nun loglarına bakılmadığı için bu kesin değil.",
+            "en": "Since 10:43 UTC, a \"publish to intake-mq blocked\" error has been logged every 10 minutes, and all 23 attempts failed. In the same period, the processing, saving and request lines stop after 10:39, so the service has stopped doing its work. The last error was at 14:23; the next one expected around 14:33 did not appear, so there has been 19 minutes of silence. The cause is most likely on the intake-mq side (broker down or unreachable), but I did not check intake-mq's logs, so this is not confirmed."
+          },
+          "suggestion": {
+            "tr": "Önce intake-mq servisinin çalışıp çalışmadığını ve 10:40 civarında ne olduğunu kontrol edin (loglarını ve durumunu). Ardından order-intake'in intake-mq'ya bağlantı ayarlarını (adres, port, kimlik bilgileri) doğrulayın. Ayrıca 14:33'ten beri hata satırı gelmediği için order-intake'in çalışıp çalışmadığını, döngünün takılıp takılmadığını kontrol edin; gerekirse konteyneri yeniden başlatmadan önce intake-mq düzeldiğinden emin olun, çünkü yeniden başlatma kuyrukta bekleyen işleri etkileyebilir.",
+            "en": "First check whether the intake-mq service is running and what happened around 10:40 (its status and logs). Then verify order-intake's connection settings for intake-mq (host, port, credentials). The error lines also stopped after 14:23, so check whether order-intake is still alive and its publish loop is not stuck. Restart order-intake only after intake-mq is healthy, since a restart may affect work that is waiting to be published."
+          },
+          "evidence": [
+            "[ERROR] app.tasks: publish to intake-mq blocked, gave up after 30s",
+            "[INFO] app.models: request handled id=22951"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "order-intake",
+              "since_minutes": 250,
+              "until_minutes": 200,
+              "limit": 30
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"7 matching lines, showing the last 7.\\n2026-12-18T10:34:10Z [INFO] app.models: request handled id=88919\\n2026-12-18T10:36:36Z [INFO] app.views: saved record id=30083\\n2026-12-18T10:39:34Z [INFO] app.models: request handled id=22951\\n2026-12-18T10:43:28Z [ERROR] app.tasks: publish to intake-mq blocked, gave up after 30s\\n2026-12-18T10:53:28Z [ERROR] app.tasks: publish to intake-mq blocked, gave up after 30s\\n2026-12-18T11:03:28Z [ERROR] app.tasks: publish to intake-mq blocked, gave up after 30s\\n2026-12-18T11:13:28Z [ERROR] app.tasks: publish to intake-mq blocked, gave up after 30s\"}]",
+            "ms": 10
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.00183958,
+        "inputTokens": 10291,
+        "outputTokens": 2105,
+        "ms": 11135
+      }
+    },
+    {
+      "container": "gallery-web",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00041426000000000006,
+        "inputTokens": 3609,
+        "outputTokens": 216,
+        "ms": 1641
+      }
+    },
+    {
+      "container": "stats-db",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0005813600000000001,
+        "inputTokens": 3652,
+        "outputTokens": 533,
+        "ms": 3364
+      }
+    },
+    {
+      "container": "notify-hub",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00066436,
+        "inputTokens": 4397,
+        "outputTokens": 401,
+        "ms": 2390
+      }
+    },
+    {
+      "container": "weather-poller",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00046896000000000004,
+        "inputTokens": 3435,
+        "outputTokens": 395,
+        "ms": 2564
+      }
+    },
+    {
+      "container": "staff-portal",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0006060600000000001,
+        "inputTokens": 4488,
+        "outputTokens": 248,
+        "ms": 1768
+      }
+    },
+    {
+      "container": "dns-cache",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0007488600000000001,
+        "inputTokens": 3632,
+        "outputTokens": 876,
+        "ms": 4966
+      }
+    },
+    {
+      "container": "report-export",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00045906,
+        "inputTokens": 3343,
+        "outputTokens": 412,
+        "ms": 2737
+      }
+    },
+    {
+      "container": "lock-store",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0004966600000000001,
+        "inputTokens": 4061,
+        "outputTokens": 200,
+        "ms": 1517
+      }
+    },
+    {
+      "container": "home-backup",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00052696,
+        "inputTokens": 3535,
+        "outputTokens": 471,
+        "ms": 2647
+      }
+    },
+    {
+      "container": "render-farm",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00126256,
+        "inputTokens": 4448,
+        "outputTokens": 1577,
+        "ms": 8191
+      }
+    },
+    {
+      "container": "sensor-bridge",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0005635600000000001,
+        "inputTokens": 3458,
+        "outputTokens": 575,
+        "ms": 3226
+      }
+    },
+    {
+      "container": "pdf-tools",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00048846,
+        "inputTokens": 3990,
+        "outputTokens": 212,
+        "ms": 1702
+      }
+    },
+    {
+      "container": "login-portal",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00059526,
+        "inputTokens": 4574,
+        "outputTokens": 192,
+        "ms": 1628
+      }
+    },
+    {
+      "container": "model-trainer",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0004944600000000001,
+        "inputTokens": 3520,
+        "outputTokens": 412,
+        "ms": 2784
+      }
+    },
+    {
+      "container": "book-scanner",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00068336,
+        "inputTokens": 3547,
+        "outputTokens": 779,
+        "ms": 4458
+      }
+    },
+    {
+      "container": "event-journal",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00057936,
+        "inputTokens": 3572,
+        "outputTokens": 561,
+        "ms": 3296
+      }
+    },
+    {
+      "container": "graph-api",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00120916,
+        "inputTokens": 3466,
+        "outputTokens": 1863,
+        "ms": 10225
+      }
+    },
+    {
+      "container": "nightly-jobs",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00038096000000000007,
+        "inputTokens": 3510,
+        "outputTokens": 189,
+        "ms": 1531
+      }
+    },
+    {
+      "container": "sms-gateway",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00036686,
+        "inputTokens": 3302,
+        "outputTokens": 244,
+        "ms": 1862
+      }
+    },
+    {
+      "container": "resilience-lab",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00045646000000000006,
+        "inputTokens": 3525,
+        "outputTokens": 334,
+        "ms": 2341
+      }
+    }
+  ]
+}

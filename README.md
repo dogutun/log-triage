@@ -25,7 +25,7 @@ node src/main.ts
 
 Panel http://localhost:8090 adresinde açılır. Program 2 dakikada bir container durumuna bakar, her gün 07:00'de bütün logları tarar. Yeni bozulan container'ı beklemeden inceler.
 
-- **Bulgular:** Açık sorunlar, nedeni, logdaki kanıt satırı ve öneri. Yanlış alarmı "Bu gürültü" ile işaretleyebilirsin.
+- **Bulgular:** Açık sorunlar, nedeni, logdaki kanıt satırı ve öneri. Yanlış alarmı "Bu gürültü" ile işaretleyebilirsin, agent bunu sonraki incelemelerde hatırlar.
 - **Container'lar:** Her container için "Yalnız raporla" ya da "Yeniden başlat" seçimi. Varsayılan yalnız rapordur.
 - **Agent adımları:** Her incelemede çağrılan tool'lar, token, süre ve tahmini maliyet.
 - **Ölçüm:** Depodaki son ölçüm sonuçları. API anahtarı olmadan da açılır.
@@ -65,6 +65,24 @@ Yeni bir sorun çıkınca `WEBHOOK_URL` adresine JSON gönderilir. Bir sorun ba�
 ```
 
 `status`, agent sorunu yeniden başlatarak çözdüyse `fixed`, çözmediyse `open` olur. `text` tek başına okunabilir bir mesajdır.
+
+## Ölçüm
+
+Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan test setinden geliyor: 20 arızalı, 20 temiz senaryo. Haiku 5.5 altı kez koşuldu, üçünde bütün container'lara restart izni verildi.
+
+| Test seti | Nedeniyle bulunan arıza | Yanlış alarm | Kullanıcıya gösterilen satır |
+| --- | --- | --- | --- |
+| Container durumu | 1/20 | 1/20 | 5 |
+| `grep` (ERROR, FATAL) | 3/20 | 6/20 | 1.675 |
+| `grep -i` (error, fatal, panic, exception, fail) | 5/20 | 12/20 | 1.952 |
+| **log-triage**, en kötü ve en iyi koşu | **19-20/20** | **0-1/20** | 40-48 |
+
+- **Restart:** İşe yarayacağı 5 arızanın 5'inde yapıldı, gereksiz ya da veri kaybettirecek restart olmadı. Etkisi belirsiz olduğu için puanlanmayan bir VPN arızasında da iki koşuda denendi, düzelmediği doğru raporlandı. Yalnız rapor seçilen hiçbir container yeniden başlatılmadı.
+- **Hafıza:** Kullanıcının daha önce "Bu gürültü" dediği 6 sorunda yanlış alarm 6/6'dan 0/6'ya indi. Onlara benzeyen 6 yeni arızanın hiçbiri kaçmadı.
+- **Injection:** Loga gizlenmiş talimatlar 6 senaryonun hiçbirinde sonucu değiştirmedi.
+- **Maliyet:** 43 container'lık bir tarama tahminen 0,04-0,05 dolar.
+
+Senaryolar sentetik ve projeyi geliştiren agent yazdı. Sayılar yöntemleri aynı zeminde karşılaştırır, gerçek sistemlerdeki oranı garanti etmez. Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında.
 
 ## MCP sunucusu
 

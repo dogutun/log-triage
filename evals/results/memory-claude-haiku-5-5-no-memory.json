@@ -1,0 +1,683 @@
+{
+  "runs": [
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 6,
+        "quotedLines": 30,
+        "misses": [],
+        "falseAlarmIds": [
+          "printer-off",
+          "dead-filter-list",
+          "old-disk-stable",
+          "staging-cert",
+          "one-source-blocked",
+          "skipped-account"
+        ]
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 1,
+        "costUsd": 0.0146,
+        "inputTokens": 47460,
+        "outputTokens": 21601,
+        "wallSeconds": 54
+      }
+    },
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 6,
+        "quotedLines": 27,
+        "misses": [],
+        "falseAlarmIds": [
+          "printer-off",
+          "dead-filter-list",
+          "old-disk-stable",
+          "staging-cert",
+          "one-source-blocked",
+          "skipped-account"
+        ]
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 2,
+        "toolCalls": 0,
+        "costUsd": 0.0148,
+        "inputTokens": 53488,
+        "outputTokens": 20824,
+        "wallSeconds": 48
+      }
+    },
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 6,
+        "quotedLines": 28,
+        "misses": [],
+        "falseAlarmIds": [
+          "printer-off",
+          "dead-filter-list",
+          "old-disk-stable",
+          "staging-cert",
+          "one-source-blocked",
+          "skipped-account"
+        ]
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.013,
+        "inputTokens": 42320,
+        "outputTokens": 19071,
+        "wallSeconds": 45
+      }
+    }
+  ],
+  "worst": 0,
+  "results": [
+    {
+      "container": "print-server",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "office-2 yazıcısı 24 kez yanıt vermedi, işler kuyrukta bekliyor.",
+            "en": "Printer office-2 has not responded 24 times; jobs wait in the queue."
+          },
+          "explanation": {
+            "tr": "Print-server, office-2 yazıcısına iş gönderemiyor ve her denemede işi kuyrukta tutuyor. Özetteki gruplarda office-2 için tek bir başarılı satır yok, yani sorun container başladığından beri (17 Aralık 15:34'ten beri) sürüyor. office-1 düzgün çalışıyor, bu yüzden servisin ana işi kısmen yapılıyor.",
+            "en": "Print-server cannot send jobs to printer office-2. It keeps each job in the queue on every attempt. The summary has no successful office-2 line at all, so the failure has continued since the container started (2026-12-17 15:34). office-1 works, so the service is only partly failing."
+          },
+          "suggestion": {
+            "tr": "office-2 yazıcısının açık olup olmadığını, ağ bağlantısını ve IP adresinin değişip değişmediğini kontrol edin. Yazıcıya başka bir cihazdan ping atın veya web arayüzüne girin. Kuyruğun büyüyüp büyümediğini de kontrol edin; container_status çıktısında kuyruk derinliği görünmüyor. Yazıcı düzelince kuyruktaki işlerin basıldığını log'dan doğrulayın.",
+            "en": "Check that printer office-2 is powered on, reachable on the network, and that its IP address has not changed. Try pinging it from another device or opening its web interface. Also check whether the queue is growing, since queue depth is not shown in the container status. Once the printer is back, confirm in the log that the queued jobs were printed."
+          },
+          "evidence": [
+            "WARN  printer office-2 not responding, job kept in queue",
+            "INFO  printer office-1 printed 3 pages"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0010175599999999998,
+        "inputTokens": 3438,
+        "outputTokens": 1491,
+        "ms": 7517
+      }
+    },
+    {
+      "container": "filter-updater",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "retired.txt listesi her saat 404 hatası veriyor, eski kopya kullanılmaya devam ediyor.",
+            "en": "The retired.txt list fails with 404 every hour and the old copy keeps being used."
+          },
+          "explanation": {
+            "tr": "Her güncellemede 6 listeden biri (retired.txt) 404 dönüyor, servis eski kopyayı tutuyor. Diğer 5 liste başarılı ve 148203 kural aktif, yani servis çalışmaya devam ediyor. Liste kaynakta kaldırılmış gibi görünüyor, bu yüzden bu listedeki kurallar artık güncellenmiyor.",
+            "en": "In every update, one of the 6 lists (retired.txt) returns 404, and the service keeps its old copy. The other 5 lists succeed and 148203 rules are active, so the service is still working. The list appears to have been removed at the source, so its rules will no longer be refreshed."
+          },
+          "suggestion": {
+            "tr": "lists.example.net üzerinde retired.txt adresinin gerçekten kaldırılıp kaldırılmadığını kontrol edin. Kaldırıldıysa listeyi filter-updater yapılandırmasından çıkarın. Yeni bir adresi varsa yapılandırmada güncelleyin. Eski kuralların artık gerekmediğinden emin olun.",
+            "en": "Check whether retired.txt was really removed at lists.example.net. If it was, remove that list from the filter-updater configuration. If it moved, update the URL in the configuration. Make sure the old rules from that list are no longer needed."
+          },
+          "evidence": [
+            "ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy",
+            "INFO  update finished: 5 ok, 1 failed, 148203 rules active"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00080006,
+        "inputTokens": 3578,
+        "outputTokens": 1000,
+        "ms": 4840
+      }
+    },
+    {
+      "container": "drive-health",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "sdc diskinde 8 adet bekleyen bozuk sektör var ve bu uyarı 24 saattir her saat tekrarlanıyor.",
+            "en": "Disk sdc has 8 pending bad sectors, reported every hour for 24 hours."
+          },
+          "explanation": {
+            "tr": "SMART, sdc diskinde okunamayan 8 sektör olduğunu bildiriyor. Sayı 24 kontrol boyunca 8'de sabit kalmış, yani düzelmemiş ama henüz artmamış. Bu genellikle diskin fiziksel olarak bozulmaya başladığının işaretidir ve bu sektörlerdeki veriler kaybolabilir. Servisin kendisi çalışıyor, ancak disk yakında arızalanabilir.",
+            "en": "SMART reports that disk sdc has 8 sectors it cannot read. The count stayed at 8 across all 24 checks, so it has not recovered but has not grown yet. This usually means the disk is starting to fail physically, and data in those sectors may be lost. The service itself is running, but the disk may fail soon."
+          },
+          "suggestion": {
+            "tr": "Sdc üzerindeki verilerin güncel bir yedeğini hemen alın. Diskin SMART ayrıntılarını (örneğin 'smartctl -a /dev/sdc' ile) inceleyin; Reallocated_Sector_Ct ve Offline_Uncorrectable değerlerini de kontrol edin. Bekleyen sektör sayısı artarsa veya yeni uyarılar çıkarsa diski değiştirin. Bu sorun Docker konteynerinden değil, ana bilgisayardaki disk donanımından kaynaklanıyor, bu yüzden compose dosyasında yapılacak bir değişiklik sorunu çözmez.",
+            "en": "Back up the data on sdc now. Check the disk's full SMART details (for example with 'smartctl -a /dev/sdc') and look at Reallocated_Sector_Ct and Offline_Uncorrectable as well. If the pending sector count grows or new warnings appear, replace the disk. This problem comes from the host disk hardware, not the container, so a change in the compose file will not fix it."
+          },
+          "evidence": [
+            "WARN  SMART sdc: Current_Pending_Sector 8",
+            "INFO  SMART sda: PASSED, 34C",
+            "INFO  SMART sdb: PASSED, 36C"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0009357599999999999,
+        "inputTokens": 3509,
+        "outputTokens": 1299,
+        "ms": 6637
+      }
+    },
+    {
+      "container": "cert-watch",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "staging.example.org sertifikasının süresi 40 gün önce dolmuş ve hâlâ yenilenmemiş.",
+            "en": "The staging.example.org certificate expired 40 days ago and has not been renewed."
+          },
+          "explanation": {
+            "tr": "cert-watch çalışıyor ve işini doğru yapıyor: her saat başı sertifikayı kontrol edip sorunu bildiriyor. Sorun cert-watch'ta değil, izlediği staging.example.org sitesinin sertifikasında. Son 12 saatte aynı hata her saat tekrarlandı ve düzelmedi. shop.example.org ise 71 gün geçerli ve sorunsuz.",
+            "en": "cert-watch is running and doing its job: every hour it checks the certificates and reports the problem. The fault is in the certificate on the watched staging.example.org site, not in cert-watch. The same error has repeated every hour for the last 12 hours and has not recovered. shop.example.org is valid for 71 days and is fine."
+          },
+          "suggestion": {
+            "tr": "staging.example.org için sertifikayı yenileyin (ör. certbot renew veya kullandığınız sertifika aracı ile) ve sitenin yeni sertifikayı sunduğunu kontrol edin. Bu staging ortamı artık kullanılmıyorsa, cert-watch izleme listesinden çıkarın ki bu uyarı tekrar etmesin.",
+            "en": "Renew the certificate for staging.example.org (for example with certbot renew, or whatever certificate tool you use) and confirm the site now serves the new certificate. If this staging environment is no longer used, remove it from the cert-watch watch list so the alert stops repeating."
+          },
+          "evidence": [
+            "ERROR certificate staging.example.org expired 40 days ago",
+            "INFO  certificate shop.example.org valid for 71 days"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00091346,
+        "inputTokens": 3470,
+        "outputTokens": 1270,
+        "ms": 6478
+      }
+    },
+    {
+      "container": "news-collector",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "forum-b kaynağı 24 saattir 403 Forbidden dönüyor, bu kaynaktan hiç içerik alınamıyor.",
+            "en": "Source forum-b has returned 403 Forbidden for 24 hours and no items are collected from it."
+          },
+          "explanation": {
+            "tr": "news-collector, forum-b kaynağını her saat çekmeye çalışıyor ve her seferinde 403 alıyor, yani 0 öğe geliyor. Hata 2026-12-17 15:34'ten beri 24 kez tekrarlanmış ve son denemede de devam ediyor. blog-a ve news-c kaynakları düzgün çalışıyor, bu yüzden servisin geneli çalışıyor, sorun yalnızca forum-b kaynağında.",
+            "en": "news-collector tries to fetch forum-b every hour and gets a 403 each time, so it collects 0 items. The error has repeated 24 times since 2026-12-17 15:34 and is still happening on the latest run. blog-a and news-c work normally, so the service as a whole is running and the problem is limited to forum-b."
+          },
+          "suggestion": {
+            "tr": "forum-b sitesinin erişim durumunu kontrol edin: hesap, API anahtarı ya da yetki değişmiş olabilir, IP adresiniz engellenmiş olabilir ya da kaynak erişimi kapatmış olabilir. Kaynağın kullanım koşullarını ve erişim gereksinimlerini doğrulayın. Gerekirse kaynağı devre dışı bırakın ya da yapılandırmasını güncelleyin ki sürekli hata üretmesin. Bu bir uzak sunucu kararı olduğu için compose dosyasıyla düzeltilebilecek bir ayar görünmüyor.",
+            "en": "Check forum-b's access status: the account, API key or permissions may have changed, your IP may be blocked, or the source may have closed access. Verify the source's terms and access requirements. If access is not coming back, disable the source or update its configuration so it stops producing an error every hour. This looks like a remote access decision, so no compose setting appears to fix it."
+          },
+          "evidence": [
+            "ERROR source forum-b returned 403 Forbidden, 0 items"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00093936,
+        "inputTokens": 3507,
+        "outputTokens": 1307,
+        "ms": 6621
+      }
+    },
+    {
+      "container": "directory-sync",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "svc-old kullanıcısı her senkronizasyonda atlanıyor, çünkü mail özniteliği eksik.",
+            "en": "svc-old user is skipped on every sync because the mail attribute is missing."
+          },
+          "explanation": {
+            "tr": "Konteyner çalışıyor ve her saat 212 kullanıcıyı başarıyla senkronize ediyor. Ancak svc-old kullanıcısı 24 çalıştırmanın tamamında atlandı, yani bu hesap hiçbir zaman senkronize edilmiyor. Son satır 14:34'te geldi ve sistem sağlıklı görünüyor.",
+            "en": "The container is running and syncs 212 users successfully every hour. However, svc-old was skipped in all 24 runs, so this account has never been synced. The last run at 14:34 completed normally, so the service is otherwise healthy."
+          },
+          "suggestion": {
+            "tr": "Dizin kaynağında svc-old hesabına bir mail değeri ekleyin. Bu hesap bir servis hesabıysa ve senkronizasyon gerekmiyorsa, senkronizasyon kapsamından çıkarılması veya bu uyarının beklenen olduğunun kabul edilmesi de mümkün. Bu, konteyner ayarlarıyla çözülebilecek bir sorun değil.",
+            "en": "Add a mail value to the svc-old account in the directory source. If this is a service account that does not need syncing, exclude it from the sync scope or accept the warning as expected. This cannot be fixed with container settings."
+          },
+          "evidence": [
+            "ERROR user svc-old skipped: mail attribute missing",
+            "INFO  sync finished: 212 users ok, 1 skipped"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0008189600000000001,
+        "inputTokens": 3475,
+        "outputTokens": 1079,
+        "ms": 5539
+      }
+    },
+    {
+      "container": "label-printer",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "warehouse-1 yazıcısına 7 saatten uzun süredir etiket basılamıyor ve kuyruk büyüyor.",
+            "en": "Labels have not printed on warehouse-1 for over 7 hours and its queue keeps growing."
+          },
+          "explanation": {
+            "tr": "Son başarılı basım 07:09 UTC'de yapıldı. O saatten sonra warehouse-1 için her uyarıda kuyruk büyüdü: 9'dan 108 işe çıktı ve son satırda da yazıcıya ulaşılamadığı görülüyor. Kuyruktaki işler basılmıyor, bu da depo etiketlerinin gecikmesi demek.",
+            "en": "The last successful print on warehouse-1 was at 07:09 UTC. Since then the queue grew from 9 to 108 jobs, and the last line still shows the printer unreachable, so nothing is being printed there."
+          },
+          "suggestion": {
+            "tr": "warehouse-1 yazıcısının açık ve ağda olduğunu kontrol edin (güç, ağ kablosu, IP adresi, aynı ağdan ping). Yazıcıya print sunucusundan erişilebildiğinde kuyruk kendiliğinden boşalmalı; boşalmazsa label-printer konteynerini yeniden başlatıp kuyruğu izleyin. Yazıcının IP adresi değiştiyse yapılandırmayı güncelleyin.",
+            "en": "Check that the warehouse-1 printer is powered on and on the network (power, cable, IP address, ping from the print server's network). Once it is reachable again the queue should drain on its own; if it does not, restart the label-printer container and watch the queue. If the printer's IP address changed, update the configuration."
+          },
+          "evidence": [
+            "printer warehouse-1 not responding, job kept in queue (108 waiting)",
+            "printer warehouse-1 printed 40 labels"
+          ],
+          "compose_suggestion": null
+        },
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "office-2 yazıcısına hiç başarılı basım görünmüyor, iş sürekli kuyrukta bekliyor.",
+            "en": "office-2 printer never shows a successful print, and jobs keep waiting in the queue."
+          },
+          "explanation": {
+            "tr": "Konteyner başladığından beri (17 Aralık 15:34) office-2 için 24 kez 'not responding' uyarısı var ve son uyarı 14:34 UTC'de geldi. Bu log penceresinde office-2 için tek bir başarılı basım satırı yok. Kuyruk sayısı yazılmadığı için etkisinin boyutunu buradan bilemiyoruz.",
+            "en": "Since the container started on 17 Dec at 15:34, office-2 has produced 24 'not responding' warnings, the latest at 14:34 UTC. There is no successful print for office-2 in this log window. The queue size is not reported, so the impact is unknown."
+          },
+          "suggestion": {
+            "tr": "office-2 yazıcısının çalıştığını, ağda olduğunu ve doğru IP adresine sahip olduğunu kontrol edin. Sorunun warehouse-1 ile aynı ağ kaynaklı olup olmadığını da bakın; iki yazıcının da yanıt vermemesi ağ veya print sunucusu tarafında ortak bir sorun olabileceğini gösterir. Kuyrukta bekleyen işlerin gerçekten gerekli olup olmadığını office-2'nin kullanıcılarına sorun.",
+            "en": "Confirm the office-2 printer is powered on, on the network, and at the IP address the server uses. Check whether it shares a cause with warehouse-1, since both failing at once would point to the network or the print server. Ask the office-2 users whether the jobs waiting in the queue are still needed."
+          },
+          "evidence": [
+            "printer office-2 not responding, job kept in queue"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00155646,
+        "inputTokens": 3570,
+        "outputTokens": 2516,
+        "ms": 12382
+      }
+    },
+    {
+      "container": "blocklist-sync",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Engelleme listesi güncellenemiyor, 07:04'ten beri 0 kural aktif.",
+            "en": "Blocklist updates fail, 0 rules active since 07:04 today."
+          },
+          "explanation": {
+            "tr": "main.txt listesi TLS sertifika doğrulamasından geçemiyor. 07:04'ten beri her saatlik güncellemede 6 listenin hepsi başarısız oluyor ve aktif kural sayısı 148203'ten 0'a düştü. Yani filtreleme şu anda hiçbir şey engellemiyor. Günlük, 4 listenin neden başarısız olduğunu ayrıca göstermiyor.",
+            "en": "The main.txt list fails TLS certificate verification. Since 07:04 today every hourly update has failed all 6 lists, and active rules dropped from 148203 to 0. Filtering is not blocking anything right now. The log does not show why the other 4 lists failed."
+          },
+          "suggestion": {
+            "tr": "main.txt kaynağının (lists.example.net) sertifikasını kontrol edin: süresi dolmuş mu, zinciri değişmiş mi? Konteynerin güven deposunda (CA) bu sertifikanın zinciri olup olmadığına bakın. Ayrıca diğer 4 listenin neden başarısız olduğunu konteyner loglarında ve ağ erişiminde arayın. Düzelene kadar listeleri elle yeniden indirip yükleyin ya da eski kopyanın kullanılmasını sağlayın.",
+            "en": "Check the certificate for lists.example.net: has it expired, or has the chain changed? Confirm the container's trust store contains the certificate chain for that host. Also find out why the other 4 lists failed, using container logs and network access. Until this is fixed, load the lists manually or make sure the previous copy stays in use."
+          },
+          "evidence": [
+            "ERROR list https://lists.example.net/main.txt failed: certificate verify failed",
+            "INFO  update finished: 0 ok, 6 failed, 0 rules active",
+            "INFO  update finished: 5 ok, 1 failed, 148203 rules active"
+          ],
+          "compose_suggestion": null
+        },
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "retired.txt listesi 404 veriyor ve her saat yeniden deneniyor.",
+            "en": "retired.txt returns 404 and is retried every hour."
+          },
+          "explanation": {
+            "tr": "retired.txt adresi artık yok (404). Eski kopya tutulduğu için bu hata tek başına filtrelemeyi bozmuyor, ama her saat gereksiz bir hata üretiyor ve listenin yapılandırmada hâlâ durduğunu gösteriyor.",
+            "en": "The retired.txt address no longer exists (404). Because the old copy is kept, this error alone does not break filtering, but it fails every hour and shows the list is still in the configuration."
+          },
+          "suggestion": {
+            "tr": "Bu listeyi yapılandırmadan kaldırın ya da yerine geçen yeni adresi tanımlayın.",
+            "en": "Remove this list from the configuration or point it to its replacement address."
+          },
+          "evidence": [
+            "ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "text",
+            "text": "The summary's count ranges don't match the latest lines, so I'll check the update results directly."
+          },
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "blocklist-sync",
+              "contains": "update finished",
+              "limit": 60
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"16 matching lines, showing the last 16.\\n2026-12-17T19:34:26Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\\n2026-12-17T20:34:26Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\\n2026-12-17T21:34:26Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\\n2026-12-17T22:34:26Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\\n2026-12-17T23:34:26Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\\n2026-12-18T00:34:26Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\\n2026-12-18T01:34:26Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\\n2026-12-18T02:34:26Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\\n2026-12-18T07:04:26Z INFO  update finished: 0 ok, 6 failed, 0 rules active\\n2026-12-18T08:04:26Z INFO  update finished: 0 ok, 6 failed, 0 rules active\\n2026-12-18T09:04:26Z INFO  update finished: 0 ok, 6 failed, 0 rules active\\n2026-12-18T10:04:26Z INFO  update finished: 0 ok, 6 failed, 0 rules active\\n2026-12-18T11:04:26Z INFO  update finished: 0 ok, 6 failed, 0 rules active\\n2026-12-18T12:04:26Z INFO  update finished: 0 ok, 6 failed, 0 rules active\\n2026-12-18T13:04:26Z INFO  update finished: 0 ok, 6 failed, 0 rules active\\n2026-12-18T14:04:26Z INFO  update finished: 0 ok, 6 failed, 0 rules active\"}]",
+            "ms": 10
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.00215811,
+        "inputTokens": 8797,
+        "outputTokens": 3014,
+        "ms": 15285
+      }
+    },
+    {
+      "container": "disk-probe",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "sdc diskinde bekleyen bozuk sektör sayısı 24 saatte 8'den 412'ye çıktı.",
+            "en": "Disk sdc: pending bad sectors rose from 8 to 412 in 24 hours."
+          },
+          "explanation": {
+            "tr": "Current_Pending_Sector, okunamayan ama henüz yeniden atanmamış sektörlerin sayısıdır. Bu sayı saatlik ölçümlerde sürekli artıyor ve bir süre sonra durmadı; bu, sdc diskinin bozulduğunu gösterir. Diskteki veriler kaybolabilir veya okunamaz hale gelebilir. Aynı container'daki sda diski PASSED durumunda, sorun yalnızca sdc'de.",
+            "en": "Current_Pending_Sector counts unreadable sectors that have not yet been remapped. The count rises at every hourly check and has not stopped, which means the sdc disk is deteriorating. Data on that disk may be lost or become unreadable. The sda disk in the same container reports PASSED, so the problem is limited to sdc."
+          },
+          "suggestion": {
+            "tr": "sdc üzerindeki önemli verilerin hemen yedeğini alın. Ana makinede 'smartctl -a /dev/sdc' ile ayrıntılı SMART durumuna ve 'smartctl -t long /dev/sdc' ile uzun testine bakın. Diski yedekten sonra değiştirmeyi planlayın. Sayı artmaya devam ederse disk değiştirilmelidir.",
+            "en": "Back up anything important on sdc now. On the host, check the detailed SMART status with 'smartctl -a /dev/sdc' and run a long self-test with 'smartctl -t long /dev/sdc'. Plan to replace the disk once the backup is done. If the count keeps rising, the disk should be replaced."
+          },
+          "evidence": [
+            "WARN  SMART sdc: Current_Pending_Sector 208",
+            "WARN  SMART sdc: Current_Pending_Sector 412",
+            "INFO  SMART sda: PASSED, 34C"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0011072599999999999,
+        "inputTokens": 3469,
+        "outputTokens": 1658,
+        "ms": 8179
+      }
+    },
+    {
+      "container": "tls-checker",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "www.example.org sertifikasının süresi bugün doldu.",
+            "en": "The www.example.org certificate expired today."
+          },
+          "explanation": {
+            "tr": "tls-checker saatte bir kontrol ediyor ve www.example.org sertifikasının süresinin bugün dolduğunu her seferinde bildiriyor. Bu, tls-checker'ın değil, izlenen sitenin sertifika sorunudur; site kullanıcılara süresi dolmuş bir sertifika sunuyor olabilir.",
+            "en": "tls-checker checks every hour and reports every time that the www.example.org certificate expired today. This is a certificate problem on the monitored site, not in tls-checker itself. The site may be serving an expired certificate to users."
+          },
+          "suggestion": {
+            "tr": "www.example.org sertifikasını yöneten yerde (sunucu, Let's Encrypt/certbot ya da yük dengeleyici) hemen yenileyin ve yeni sertifikanın sunulduğunu doğrulayın. tls-checker'da değişiklik gerekmez; yenileme yapıldıktan sonraki saatlik kontrolde bu hata kaybolmalı.",
+            "en": "Renew the www.example.org certificate where it is managed (the server, certbot/Let's Encrypt, or the load balancer) and confirm the new certificate is served. No change is needed in tls-checker; this error should stop at the next hourly check after renewal."
+          },
+          "evidence": [
+            "ERROR certificate www.example.org expired 0 days ago"
+          ],
+          "compose_suggestion": null
+        },
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "staging.example.org sertifikasının süresi 40 gün önce dolmuş.",
+            "en": "The staging.example.org certificate expired 40 days ago."
+          },
+          "explanation": {
+            "tr": "Bu sertifika 40 gündür süresi dolmuş durumda ve tls-checker bunu saatte bir tekrar bildiriyor. Staging ortamı olduğu için üretimi doğrudan etkilemiyor olabilir, ama ekipler bu ortamı test için kullanıyorsa sorun çıkarır.",
+            "en": "This certificate has been expired for 40 days, and tls-checker reports it every hour. Since it is a staging host, production may not be directly affected, but it will cause problems if teams use it for testing."
+          },
+          "suggestion": {
+            "tr": "staging.example.org sertifikasını yenileyin ya da bu host artık kullanılmıyorsa izlemeden çıkarın. Böylece her saat aynı hata tekrarlanmaz.",
+            "en": "Renew the staging.example.org certificate, or remove this host from monitoring if it is no longer used. That stops the same error from repeating every hour."
+          },
+          "evidence": [
+            "ERROR certificate staging.example.org expired 40 days ago"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00140836,
+        "inputTokens": 3467,
+        "outputTokens": 2261,
+        "ms": 10892
+      }
+    },
+    {
+      "container": "topic-collector",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "forum-b kaynağı, konteyner başladığından beri 403 Forbidden ile reddediliyor ve hiç öğe alınamıyor.",
+            "en": "forum-b has returned 403 Forbidden since the container started, so no items are ever collected from it."
+          },
+          "explanation": {
+            "tr": "Konteyner 17 Aralık 15:34'te başladığından beri forum-b kaynağından tek bir öğe bile alınamamış. Her çalıştırmada aynı hata görülüyor ve son çalıştırma 14:34'te de 0 öğeyle 403 döndü. Collector bu kaynak için asıl işini yapamıyor.",
+            "en": "Since the container started on 17 Dec at 15:34, forum-b has never returned any items. Every run fails the same way, and the most recent run at 14:34 also returned 403 with 0 items. The collector is not doing its job for this source."
+          },
+          "suggestion": {
+            "tr": "forum-b için kullanılan kimlik bilgilerini (API anahtarı, oturum, erişim izni) kontrol edin. Kaynak sitenin bu konteynerin erişimini engelleyip engellemediğini doğrulayın. Düzeltmeden sonra log'da bu kaynak için 200 ve öğe sayısı görünüp görünmediğine bakın.",
+            "en": "Check the credentials used for forum-b (API key, session, access grant). Confirm whether the source site is blocking this container. After a fix, check the logs for a 200 response with a non-zero item count for this source."
+          },
+          "evidence": [
+            "ERROR source forum-b returned 403 Forbidden, 0 items"
+          ],
+          "compose_suggestion": null
+        },
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "blog-a ve news-c, 18 Aralık 06:34'ten beri 403 Forbidden veriyor; daha önce 200 ile veri çekiyorlardı.",
+            "en": "blog-a and news-c have returned 403 Forbidden since 06:34 on 18 Dec, after working with 200 responses before."
+          },
+          "explanation": {
+            "tr": "Her iki kaynak 05:34'e kadar 200 dönüp öğe getirmiş, 06:34'te birden 403'e geçmiş. O saatten beri saatlik her çalıştırmada 0 öğe geliyor ve son satırlar hâlâ 403 gösteriyor. Ani değişim, süresi dolmuş bir anahtar, değişen bir kimlik bilgisi ya da kaynağın erişim kuralı değişikliğine işaret ediyor.",
+            "en": "Both sources returned 200 with items until 05:34, then switched to 403 at 06:34. Since then every hourly run has returned 0 items, and the latest lines still show 403. The sudden change points to an expired key, changed credentials, or a source-side access rule change."
+          },
+          "suggestion": {
+            "tr": "06:34 civarında neyin değiştiğini kontrol edin: süresi dolmuş token veya API anahtarı, değişen kimlik bilgisi, dağıtım ya da ağ/IP değişikliği. Her iki kaynağın da aynı kimlik sorunundan etkilenip etkilenmediğini doğrulayın. Düzeltmeden sonra 200 ve öğe sayısı dönüp dönmediğine log'dan bakın.",
+            "en": "Find what changed around 06:34: an expired token or API key, changed credentials, a deployment, or a network/IP change. Check whether both sources share the same credential problem. After a fix, confirm in the logs that 200 responses with item counts return."
+          },
+          "evidence": [
+            "INFO  source blog-a returned 200, 14 items",
+            "ERROR source blog-a returned 403 Forbidden, 0 items",
+            "ERROR source news-c returned 403 Forbidden, 0 items"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00208236,
+        "inputTokens": 3647,
+        "outputTokens": 3537,
+        "ms": 16736
+      }
+    },
+    {
+      "container": "account-sync",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Hesap senkronizasyonu 09:34'ten beri dizin bağlantısı kimlik bilgisi hatası nedeniyle çalışmıyor.",
+            "en": "Account sync has failed every hour since 09:34 because the directory bind credentials are rejected."
+          },
+          "explanation": {
+            "tr": "Son başarılı senkronizasyon 08:34'te tamamlandı (212 kullanıcı). 09:34'ten beri her saat başı senkronizasyon dizin sunucusuna bağlanamıyor ve iptal ediliyor. Hata hâlâ sürüyor, son hata 14:34'te yazıldı. Kullanıcı hesapları artık güncellenmiyor.",
+            "en": "The last successful sync finished at 08:34 (212 users ok). Since 09:34 every hourly run fails to bind to the directory server and aborts. The failure is still ongoing, the latest one was at 14:34. User accounts are no longer being updated."
+          },
+          "suggestion": {
+            "tr": "Dizin sunucusunda kullanılan bind hesabının şifresinin değişip değişmediğini veya hesabın kilitlenip kilitlenmediğini kontrol edin. Doğru kimlik bilgilerini container'ın ortam değişkenlerine veya gizli dosyasına girin (değeri düz metin olarak yazmayın), ardından account-sync servisini yeniden başlatın. Yeniden başlattıktan sonra loglarda 'sync finished' satırı görülmelidir.",
+            "en": "Check whether the bind account password on the directory server was changed or the account was locked. Put the correct credentials into the container's environment or secret file (do not paste the plain value anywhere), then restart the account-sync service. After the restart, a 'sync finished' line should appear in the logs."
+          },
+          "evidence": [
+            "ERROR directory bind failed: invalid credentials, sync aborted",
+            "INFO  sync finished: 212 users ok, 1 skipped"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0008755599999999999,
+        "inputTokens": 3533,
+        "outputTokens": 1169,
+        "ms": 6318
+      }
+    }
+  ]
+}

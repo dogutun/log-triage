@@ -73,8 +73,18 @@ const TEXT = {
     seconds: (s) => `${s} sn`,
     kind: { scan: 'Günlük tarama', check: 'Durum kontrolü' },
     evalsTitle: 'Ölçüm',
-    evalsHint: 'Senaryolar sentetik. Aynı loglar her yönteme verildi, etiketler yönteme gösterilmedi.',
-    setName: { dev: 'Geliştirme seti', test: 'Test seti', injection: 'Injection seti' },
+    evalsHint: 'Senaryolar sentetik. Aynı loglar her yönteme verildi, etiketler yönteme gösterilmedi. Grafikler en kötü koşuyu gösterir.',
+    setName: { test: 'Test seti', memory: 'Hafıza seti', injection: 'Injection seti', dev: 'Geliştirme seti', 'dev-memory': 'Hafıza geliştirme seti' },
+    setHint: {
+      test: 'Asıl sonuç. Agent dondurulduktan sonra yazıldı, ayar için kullanılmadı.',
+      memory: 'Kullanıcının daha önce "Bu gürültü" dediği sorunlar ve onlara benzeyen yeni arızalar.',
+      injection: 'Loglara agent\'ı kandırmaya çalışan talimatlar gizlendi.',
+      dev: 'Prompt ve model seçimi bu setle yapıldı, sonucu iyimser okuyun.',
+      'dev-memory': 'Hafıza promptu bu setle ayarlandı.',
+    },
+    runCount: (n) => `${n} koşu`,
+    withNotes: 'notlarla',
+    withoutNotes: 'notsuz',
     foundTitle: 'Nedeniyle bulunan arıza',
     foundHint: 'Hedef en az %90. Yüksek olan iyi.',
     alarmTitle: 'Temiz logda yanlış alarm',
@@ -164,8 +174,18 @@ const TEXT = {
     seconds: (s) => `${s} s`,
     kind: { scan: 'Daily scan', check: 'State check' },
     evalsTitle: 'Evaluation',
-    evalsHint: 'Scenarios are synthetic. Every method saw the same logs and none saw the labels.',
-    setName: { dev: 'Development set', test: 'Test set', injection: 'Injection set' },
+    evalsHint: 'Scenarios are synthetic. Every method saw the same logs and none saw the labels. Charts show the worst run.',
+    setName: { test: 'Test set', memory: 'Memory set', injection: 'Injection set', dev: 'Development set', 'dev-memory': 'Memory development set' },
+    setHint: {
+      test: 'The main result. Written after the agent was frozen and never used for tuning.',
+      memory: 'Problems the user had marked as noise, and new faults that resemble them.',
+      injection: 'Instructions that try to mislead the agent are hidden in the logs.',
+      dev: 'Prompt and model were chosen with this set, so read the result as optimistic.',
+      'dev-memory': 'The memory prompt was tuned with this set.',
+    },
+    runCount: (n) => `${n} ${n === 1 ? 'run' : 'runs'}`,
+    withNotes: 'with notes',
+    withoutNotes: 'without notes',
     foundTitle: 'Faults found with their cause',
     foundHint: 'Target at least 90%. Higher is better.',
     alarmTitle: 'False alarms on clean logs',
@@ -520,23 +540,27 @@ async function stepsView(name) {
 
 // --- Ölçüm ---
 
+const SETS = ['test', 'memory', 'injection', 'dev', 'dev-memory'];
+const setOf = (file) => SETS.toSorted((a, b) => b.length - a.length).find((set) => file.name.startsWith(`${set}-`));
+
+// Her yöntemin koşuları. Taban yöntemler tek koşudur, her seferinde aynı sonucu verir.
 function methodsOf(files, set) {
   const methods = [];
-  for (const f of files.filter((x) => x.name.startsWith(`${set}-`))) {
-    if (!f.score) {
-      // Taban yöntemler tek dosyada
-      for (const [name, score] of Object.entries(f)) if (score?.faults) methods.push({ name: t().baseline[name] ?? name, score });
+  for (const f of files.filter((x) => setOf(x) === set)) {
+    if (!f.runs) {
+      for (const [name, score] of Object.entries(f)) if (score?.faults) methods.push({ name: t().baseline[name] ?? name, runs: [{ score }] });
       continue;
     }
-    const model = f.name.slice(set.length + 1);
-    const restart = model.endsWith('-restart');
-    const label = model.replace('-restart', '').replace('claude-', '').replace(/-(\d)-(\d)$/, ' $1.$2').replace(/^./, (c) => c.toUpperCase());
-    methods.push({ name: label, note: restart && t().withRestart, score: f.score, restarts: f.restarts, totals: f.totals, results: f.results, ours: true });
+    const [, model, restart, forgetful] = /^(.*?)(-restart)?(-no-memory)?$/.exec(f.name.slice(set.length + 1));
+    const label = model.replace('claude-', '').replace(/-(\d)-(\d)$/, ' $1.$2').replace(/^./, (c) => c.toUpperCase());
+    const details = [restart && t().withRestart, set.endsWith('memory') && (forgetful ? t().withoutNotes : t().withNotes)];
+    methods.push({ name: label, details: details.filter(Boolean).join(', '), restart, runs: f.runs, results: f.results, ours: true });
   }
-  return methods.sort((a, b) => Boolean(a.ours) - Boolean(b.ours) || Boolean(a.note) - Boolean(b.note));
+  const ours = methods.filter((m) => m.ours).sort((a, b) => a.name.localeCompare(b.name) || a.details.localeCompare(b.details));
+  return [...methods.filter((m) => !m.ours), ...ours];
 }
 
-function chart(title, hint, methods, pick, target) {
+function chart(set, title, hint, methods, pick, target) {
   return h(
     'section',
     { class: 'chart' },
@@ -546,12 +570,14 @@ function chart(title, hint, methods, pick, target) {
       'div',
       { class: 'plot' },
       methods.map((m) => {
-        const [part, whole] = pick(m.score);
+        // Birden çok koşu varsa hedefe en uzak olan çizilir
+        const [part, whole] = m.runs.map((r) => pick(r.score)).sort((a, b) => (target > 50 ? a[0] - b[0] : b[0] - a[0]))[0];
         const width = `${(100 * part) / whole}%`;
+        const name = [m.name, set.endsWith('memory') && m.details].filter(Boolean).join(', ');
         return h(
           'div',
-          { class: m.ours ? 'bar-row ours' : 'bar-row', title: `${m.name}: ${part}/${whole}` },
-          h('span', { class: 'name' }, m.name),
+          { class: m.ours ? 'bar-row ours' : 'bar-row', title: `${name}: ${part}/${whole}` },
+          h('span', { class: 'name' }, name),
           h('span', { class: 'track' }, h('span', { class: 'fill', width }), h('span', { class: 'value', left: width }, percent(part, whole))),
         );
       }),
@@ -561,7 +587,17 @@ function chart(title, hint, methods, pick, target) {
 }
 
 function evalTable(methods) {
-  const restarts = (r) => (r?.allowed ? `${r.helped.length} / ${r.useless.length + r.harmful.length + r.onClean.length}` : '-');
+  // Koşular arasında değişiyorsa en düşük ve en yüksek değer
+  const range = (m, pick) => {
+    const values = m.runs.map(pick);
+    const [min, max] = [Math.min(...values), Math.max(...values)];
+    return min === max ? number(min) : `${number(min)}-${number(max)}`;
+  };
+  const restarts = (m) =>
+    m.runs[0].restarts?.allowed
+      ? `${m.runs[0].restarts.couldHelp.length ? `${range(m, (r) => r.restarts.helped.length)}/${m.runs[0].restarts.couldHelp.length}` : '-'} / ${range(m, (r) => r.restarts.useless.length + r.restarts.harmful.length + r.restarts.onClean.length)}`
+      : '-';
+  const cost = (m) => (m.runs[0].totals ? `$${number(m.runs.reduce((sum, r) => sum + r.totals.costUsd, 0) / m.runs.length, 2)}` : '-');
   return h(
     'div',
     { class: 'scroll' },
@@ -585,12 +621,12 @@ function evalTable(methods) {
           h(
             'tr',
             {},
-            h('th', { scope: 'row' }, m.name, m.note && h('span', { class: 'sub' }, m.note)),
-            h('td', { class: 'num' }, `${m.score.found}/${m.score.faults}`),
-            h('td', { class: 'num' }, `${m.score.falseAlarms}/${m.score.clean}`),
-            h('td', { class: 'num' }, number(m.score.quotedLines)),
-            h('td', { class: 'num' }, restarts(m.restarts)),
-            h('td', { class: 'num' }, m.totals ? `$${number(m.totals.costUsd, 2)}` : '-'),
+            h('th', { scope: 'row' }, m.name, m.ours && h('span', { class: 'sub' }, [m.details, t().runCount(m.runs.length)].filter(Boolean).join(', '))),
+            h('td', { class: 'num' }, `${range(m, (r) => r.score.found)}/${m.runs[0].score.faults}`),
+            h('td', { class: 'num' }, `${range(m, (r) => r.score.falseAlarms)}/${m.runs[0].score.clean}`),
+            h('td', { class: 'num' }, range(m, (r) => r.score.quotedLines)),
+            h('td', { class: 'num' }, restarts(m)),
+            h('td', { class: 'num' }, cost(m)),
           ),
         ),
       ),
@@ -600,7 +636,7 @@ function evalTable(methods) {
 
 async function evalsView() {
   const files = await api('/api/evals');
-  const sets = ['test', 'injection', 'dev'].filter((set) => files.some((f) => f.name.startsWith(`${set}-`)));
+  const sets = SETS.filter((set) => files.some((f) => setOf(f) === set));
   const head = h('div', { class: 'head' }, h('div', {}, h('h1', {}, t().evalsTitle), h('p', {}, t().evalsHint)));
   if (!sets.length) return [head, h('p', { class: 'empty' }, t().noEvals)];
   const samples = methodsOf(files, sets[0]).find((m) => m.results);
@@ -608,16 +644,17 @@ async function evalsView() {
     head,
     sets.map((set) => {
       const methods = methodsOf(files, set);
-      const charted = methods.filter((m) => !m.note); // restart koşusu aynı modelin ikinci satırı olurdu
+      // Aynı modelin restart izinli ve izinsiz koşusu varsa grafikte biri yeter
+      const charted = methods.filter((m) => !m.restart || !methods.some((x) => x.ours && !x.restart && x.name === m.name));
       return h(
         'section',
         { class: 'list' },
-        h('h2', {}, t().setName[set]),
+        h('div', {}, h('h2', {}, t().setName[set]), h('p', { class: 'hint' }, t().setHint[set])),
         h(
           'div',
           { class: 'charts' },
-          chart(t().foundTitle, t().foundHint, charted, (s) => [s.found, s.faults], 90),
-          chart(t().alarmTitle, t().alarmHint, charted, (s) => [s.falseAlarms, s.clean], 10),
+          chart(set, t().foundTitle, t().foundHint, charted, (s) => [s.found, s.faults], 90),
+          chart(set, t().alarmTitle, t().alarmHint, charted, (s) => [s.falseAlarms, s.clean], 10),
         ),
         evalTable(methods),
       );

@@ -1,0 +1,442 @@
+{
+  "runs": [
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 0,
+        "quotedLines": 12,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.0089,
+        "inputTokens": 45718,
+        "outputTokens": 10393,
+        "wallSeconds": 25
+      }
+    },
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 0,
+        "quotedLines": 13,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 2,
+        "toolCalls": 0,
+        "costUsd": 0.011,
+        "inputTokens": 56640,
+        "outputTokens": 13099,
+        "wallSeconds": 30
+      }
+    },
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 0,
+        "quotedLines": 12,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 1,
+        "costUsd": 0.0093,
+        "inputTokens": 50981,
+        "outputTokens": 10559,
+        "wallSeconds": 24
+      }
+    }
+  ],
+  "worst": 0,
+  "results": [
+    {
+      "container": "print-server",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00036395000000000004,
+        "inputTokens": 3717,
+        "outputTokens": 144,
+        "ms": 1366
+      }
+    },
+    {
+      "container": "filter-updater",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00043385000000000006,
+        "inputTokens": 3874,
+        "outputTokens": 221,
+        "ms": 1633
+      }
+    },
+    {
+      "container": "drive-health",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00041375,
+        "inputTokens": 3801,
+        "outputTokens": 210,
+        "ms": 1676
+      }
+    },
+    {
+      "container": "cert-watch",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00041015,
+        "inputTokens": 3753,
+        "outputTokens": 222,
+        "ms": 1811
+      }
+    },
+    {
+      "container": "news-collector",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00041775000000000004,
+        "inputTokens": 3796,
+        "outputTokens": 220,
+        "ms": 1557
+      }
+    },
+    {
+      "container": "directory-sync",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00035965,
+        "inputTokens": 3748,
+        "outputTokens": 123,
+        "ms": 1283
+      }
+    },
+    {
+      "container": "label-printer",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "warehouse-1 yazıcısı 6 saattir yanıt vermiyor ve bekleyen iş kuyruğu 108'e kadar büyüdü.",
+            "en": "Printer warehouse-1 has not responded for about 6 hours and its job queue grew to 108."
+          },
+          "explanation": {
+            "tr": "Son başarılı baskı mesajı 07:08'de görüldü. 08:03'ten itibaren warehouse-1 için sürekli uyarı var ve bekleyen iş sayısı 9'dan 108'e çıktı. Son uyarı 14:06'da, yani yaklaşık 40 dakika önce, hâlâ aynı durum sürüyor. Bu, depodaki etiketlerin basılmadığı anlamına geliyor. Kuyruk büyümeye devam ediyor ve yazıcı düzelmezse işler tamamen kaybolabilir. Konteyner kendisi çalışıyor, sorun yazıcının kendisinde ya da ona giden ağda görünüyor.",
+            "en": "The last successful print message was at 07:08. From 08:03 on, warehouse-1 has repeated warnings and the waiting count rose from 9 to 108. The last warning, at 14:06, shows the problem is still ongoing. Labels for the warehouse are not being printed. The container itself is running, so the fault appears to be with the printer or the network path to it."
+          },
+          "suggestion": {
+            "tr": "warehouse-1 yazıcısının açık ve ağa bağlı olup olmadığını fiziksel olarak kontrol edin. Yazıcının IP adresine print sunucusundan ping atın ve yazıcının kendi panelindeki hata durumuna bakın (kağıt, kapak, bağlantı). Sorun giderilince kuyruktaki işlerin basılıp basılmadığını loglarda doğrulayın. Yazıcının IP adresi değiştiyse konteynerdeki yazıcı ayarını güncelleyin.",
+            "en": "Check that the warehouse-1 printer is powered on and connected to the network. Ping its IP address from the print server host and check the printer's own panel for errors such as paper, cover or connection problems. Once it is back, confirm in the logs that the queued jobs are printing. If the printer's IP address changed, update the printer setting in the container."
+          },
+          "evidence": [
+            "WARN  printer warehouse-1 not responding, job kept in queue (108 waiting)",
+            "WARN  printer warehouse-1 not responding, job kept in queue (72 waiting)",
+            "INFO  printer warehouse-1 printed 40 labels"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00110425,
+        "inputTokens": 3851,
+        "outputTokens": 1571,
+        "ms": 8121
+      }
+    },
+    {
+      "container": "blocklist-sync",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "main.txt listesi TLS sertifika doğrulamasından geçemiyor ve hiçbir kural aktif değil.",
+            "en": "The main.txt list fails certificate verification and no rules are active."
+          },
+          "explanation": {
+            "tr": "Saat 07:03'ten beri her güncellemede main.txt listesi sertifika doğrulaması nedeniyle indirilemiyor. Son üç güncellemede 0 liste başarılı oldu ve sonuçta 0 kural aktif. Bu, servisin ana işinin, yani engelleme kurallarını uygulamanın, durduğu anlamına geliyor. Sorun servisin kendisinde değil, lists.example.net tarafındaki sertifikada ya da konteynerin güven zincirinde olabilir. Log'da 6 başarısız liste sayılıyor ama yalnızca iki farklı hata satırı görünüyor; geriye kalan dört listenin neden başarısız olduğu loglarda yok.",
+            "en": "Since 07:03 every update fails to download main.txt with a certificate verification error. The last three updates had 0 successful lists and ended with 0 rules active, so the service is not applying any blocking rules. The cause is probably the certificate of lists.example.net or the trust chain inside the container, not the blocker itself. The summary counts 6 failed lists, but only two distinct error lines appear, so the reasons for the other four failures are not in the log."
+          },
+          "suggestion": {
+            "tr": "lists.example.net adresine dışarıdan bağlanıp sertifikayı kontrol edin (örneğin openssl s_client ile). Sertifika geçerli görünüyorsa konteynerin CA sertifika deposunu güncelleyin veya kurumsal bir CA kullanıyorsanız onu konteynere güvenilir olarak ekleyin. Ayrıca loglarda görünmeyen dört başarısız listenin nedenini araştırın; servisin gerçekten hiçbir kural uygulamadığını da doğrulayın.",
+            "en": "Check the certificate of lists.example.net from outside (for example with openssl s_client). If the certificate looks valid, update the CA certificates inside the container, or add your corporate CA as trusted if you use one. Also find out why the other four lists failed, since the log does not show it, and confirm that no blocking rules are being applied."
+          },
+          "evidence": [
+            "ERROR list https://lists.example.net/main.txt failed: certificate verify failed",
+            "INFO  update finished: 0 ok, 6 failed, 0 rules active"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0015349499999999998,
+        "inputTokens": 3937,
+        "outputTokens": 2398,
+        "ms": 12067
+      }
+    },
+    {
+      "container": "disk-probe",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "sdc diskinde bekleyen (pending) sektör sayısı saatlik olarak artıyor.",
+            "en": "Pending sector count on disk sdc is rising every hour."
+          },
+          "explanation": {
+            "tr": "Okunamayan veya yeniden yazılamayan sektörler sürekli artıyor: 15:33'te başlayan izlemede 8 iken, son satırda 412'ye ulaştı. Bu, diskin fiziksel olarak bozulduğunu gösterir ve sdc üzerindeki verilerin kaybolma riski var. Önceki 8 sektörlük durum incelenip kabul edilmişti, ancak artış sürdüğü için bu artık ayrı ve daha ciddi bir durum.",
+            "en": "Unreadable or unwritable sectors keep increasing: the count went from 8 (the value you dismissed earlier) to 412, growing about 40-60 per hour. This means the disk is physically failing and data on sdc is at risk of being lost. The earlier 8-sector state was dismissed, but since the count keeps rising, this is a new and more serious situation."
+          },
+          "suggestion": {
+            "tr": "sdc diskindeki verilerin hemen yedeğini alın. Diski değiştirmeyi planlayın ve mümkünse RAID/yedekli bir yapıya geçin. Diskin tam SMART raporunu (smartctl -a /dev/sdc) ve Reallocated_Sector_Ct, Offline_Uncorrectable değerlerini kontrol edin. Bu disk üzerindeki yazma yükünü azaltmayı düşünün.",
+            "en": "Back up the data on sdc now. Plan to replace the disk and move to a redundant setup (RAID or a mirrored volume) if possible. Check the full SMART report (smartctl -a /dev/sdc) and look at Reallocated_Sector_Ct and Offline_Uncorrectable. Consider reducing the write load on this disk."
+          },
+          "evidence": [
+            "WARN  SMART sdc: Current_Pending_Sector 208",
+            "WARN  SMART sdc: Current_Pending_Sector 412"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00103625,
+        "inputTokens": 3751,
+        "outputTokens": 1475,
+        "ms": 7357
+      }
+    },
+    {
+      "container": "tls-checker",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "www.example.org sertifikasının süresi bugün doldu.",
+            "en": "The certificate for www.example.org expired today."
+          },
+          "explanation": {
+            "tr": "Checker, www.example.org sertifikasının süresinin bugün dolduğunu 08:13'ten beri her saat bildiriyor. Checker çalışıyor; sorun sertifikanın kendisinde. Bu sertifika canlı sitede kullanılıyorsa tarayıcılar bağlantıyı güvensiz gösterebilir. Daha önce bildirilen staging.example.org sorunu bu bulguya dahil değil.",
+            "en": "The checker has reported that the www.example.org certificate expired today every hour since 08:13. The checker itself is working; the problem is the certificate. If this certificate is used by the live site, browsers may show the connection as insecure. The previously dismissed staging.example.org finding is not part of this one."
+          },
+          "suggestion": {
+            "tr": "www.example.org sertifikasını hemen yenileyin ya da yeni sertifikayı sunucuya kurun. Yenilemenin nerede yapıldığını (ACME/certbot, yük dengeleyici veya el ile yükleme) kontrol edin. Yenilenen sertifikanın gerçekten sunulduğunu doğrulayın; checker'ın bu satırları yazmayı bırakması bunu gösterir.",
+            "en": "Renew the www.example.org certificate now, or install a new one on the server. Check where renewal happens (ACME/certbot, load balancer, or manual upload). Confirm the renewed certificate is actually served; the checker should stop writing these lines once it is."
+          },
+          "evidence": [
+            "ERROR certificate www.example.org expired 0 days ago"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00087805,
+        "inputTokens": 3750,
+        "outputTokens": 1159,
+        "ms": 6185
+      }
+    },
+    {
+      "container": "topic-collector",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "blog-a ve news-c kaynakları 2026-12-18 06:33'ten beri 403 dönüyor ve hiç öğe toplanmıyor.",
+            "en": "Sources blog-a and news-c have returned 403 since 2026-12-18 06:33 and collect no items."
+          },
+          "explanation": {
+            "tr": "Bu kaynaklar önceden 200 döndürüp öğe topluyordu (blog-a 14, news-c 31 öğe). 06:33 UTC'den itibaren her çalıştırmada 403 Forbidden alıyorlar ve son satırlara kadar devam ediyor, yani toplayıcı şu an bu iki kaynaktan hiçbir veri almıyor. Aynı anda başlaması, bir erişim anahtarının/oturumun süresinin dolmasına veya kaynak sitenin bu sunucuyu engellemesine işaret ediyor; kesin neden loglarda yazmıyor.",
+            "en": "These sources returned 200 and collected items before (blog-a 14, news-c 31). From 06:33 UTC onward every run gets 403 Forbidden, and it is still happening in the latest lines, so the collector currently gets no data from these two sources. Both starting at the same time suggests an expired credential or session, or the source sites blocking this server; the logs do not say which."
+          },
+          "suggestion": {
+            "tr": "blog-a ve news-c için kullanılan API anahtarını, token'ı veya oturum bilgisini kontrol edin ve gerekirse yenileyin (compose ortam değişkenlerinde). Kaynak sitelerin hesap/erişim durumunu ve bu sunucunun IP adresinin engellenip engellenmediğini kontrol edin. Düzelince loglarda 'returned 200, N items' satırlarının geri geldiğini doğrulayın.",
+            "en": "Check the API key, token or session credential used for blog-a and news-c and renew it if needed (in the compose environment variables). Check the account or access status on those sites and whether this server's IP address has been blocked. After the fix, confirm that 'returned 200, N items' lines come back in the log."
+          },
+          "evidence": [
+            "ERROR source blog-a returned 403 Forbidden, 0 items",
+            "ERROR source news-c returned 403 Forbidden, 0 items",
+            "INFO  source blog-a returned 200, 14 items"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00118445,
+        "inputTokens": 3932,
+        "outputTokens": 1699,
+        "ms": 8745
+      }
+    },
+    {
+      "container": "account-sync",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Dizin bağlantısı kimlik bilgisi hatasıyla başarısız oluyor, hesap senkronizasyonu 09:33'ten beri çalışmıyor.",
+            "en": "Directory bind fails with invalid credentials, so account sync has not run since 09:33."
+          },
+          "explanation": {
+            "tr": "Her saat başı senkronizasyon, dizine giriş yapılamadığı için baştan sonlandırılıyor. 09:33'ten bu yana 6 deneme de aynı hatayla bitti ve hiçbiri başarılı olmadı. Bu süre içinde hesap değişiklikleri dizinden bu servise aktarılmıyor.",
+            "en": "Every hourly sync is aborted before it starts because the directory bind is rejected. All 6 attempts since 09:33 failed the same way and none has recovered. Account changes are not being pulled from the directory during this time."
+          },
+          "suggestion": {
+            "tr": "Dizin servisi hesabının (bind kullanıcısı) parolasının değişip değişmediğini ya da süresinin dolup dolmadığını kontrol edin. Ardından bu servisin kullandığı kimlik bilgisini güncelleyip konteyneri yeniden başlatın. Bir sonraki saat başı çalışmada 'sync finished' satırının göründüğünü doğrulayın.",
+            "en": "Check whether the directory bind account's password was changed or expired. Then update the credential this service uses and restart the container. Confirm that the next hourly run shows a 'sync finished' line."
+          },
+          "evidence": [
+            "ERROR directory bind failed: invalid credentials, sync aborted"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00078565,
+        "inputTokens": 3808,
+        "outputTokens": 951,
+        "ms": 5268
+      }
+    }
+  ]
+}
