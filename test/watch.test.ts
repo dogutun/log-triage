@@ -11,7 +11,7 @@ import { activeIncidents, claimRestart, containerRow, openIncident, runsOf, setC
 import { inspectContainer, listenStops } from '../src/docker.ts';
 import { stoppedByUser } from '../src/restart.ts';
 import type { Finding } from '../src/triage.ts';
-import { newlyBroken, nextAt, record, scan } from '../src/watch.ts';
+import { newlyBroken, nextAt, record, scan, stillLogged } from '../src/watch.ts';
 
 const HOUR = 60 * 60_000;
 const T0 = Date.parse('2026-01-05T07:00:00Z');
@@ -109,6 +109,20 @@ test('restart edilip hemen çöken container kullanıcı durdurmuş sayılmaz', 
   await new Promise((done) => setTimeout(done, 5));
   await fetch(`${docker.host.replace('tcp', 'http')}/containers/web/restart`, { method: 'POST' });
   assert.ok(!stoppedByUser(await inspectContainer('web')));
+});
+
+test('kanıt satırları yazılmaya devam eden sorun agent\'ın sözüyle kapanmaz', async (t) => {
+  const dropped = (n: number) => `[${n}] Dropping UDP msg, len:289, chksum:${n}ab, error:AddressQuery`;
+  const docker = await startFakeDocker([
+    fixture('web', {}, { lines: [[90, dropped(1)], [80, 'sync failed: 115 paths'], [50, 'sync finished'], [20, dropped(2)], [5, 'sync finished']] }),
+  ]);
+  t.after(() => docker.close());
+  process.env.DOCKER_HOST = docker.host;
+  const found = (...evidence: string[]) => ({ ...finding, evidence });
+  const goesOn = found(dropped(1));
+  const once = found('sync failed: 115 paths', 'sync finished'); // olağan satır sürüyor, hata satırı sürmüyor
+  record({ ...bad(), findings: [goesOn, once, found()] }, Date.now() - HOUR);
+  assert.deepEqual(await stillLogged(openIncident('web')!), [goesOn]);
 });
 
 test('logu boş gelen container\'ın açık sorunu düzelmiş sayılmaz', async (t) => {

@@ -12,7 +12,9 @@ import {
   updateIncident,
   type Incident,
 } from './db.ts';
-import { inspectContainer, isBroken, listContainers, statusLine, type ContainerDetail } from './docker.ts';
+import { template } from './digest.ts';
+import { inspectContainer, isBroken, listContainers, readLogs, statusLine, type ContainerDetail } from './docker.ts';
+import { normalizeQuote } from './evidence.ts';
 import { notify } from './notify.ts';
 import { stoppedByUser } from './restart.ts';
 import { triage, type Finding, type TriageResult } from './triage.ts';
@@ -79,6 +81,14 @@ export function record(result: Pick<TriageResult, 'container' | 'findings' | 're
   return wasNews ? openIncident(result.container) : null;
 }
 
+// Agent aynı loga bir taramada "sorun var", sonrakinde "sorun yok" diyebiliyor. Önceki incelemeden sonra bulgunun bütün
+// kanıt satırları yeniden yazıldıysa sorun sürüyordur, agent'ın sözüyle düzelmiş sayılmaz.
+export async function stillLogged({ container, findings, last_seen_at }: Incident): Promise<Finding[]> {
+  const lines = (await readLogs(container, new Date(last_seen_at))).map((l) => template(l.text));
+  const repeats = (quote: string) => lines.some((line) => line.includes(template(normalizeQuote(quote))));
+  return findings.filter((f) => f.evidence.length > 0 && f.evidence.every(repeats));
+}
+
 const busy = new Set<string>();
 
 // Panelin gösterdiği ilerleme
@@ -93,6 +103,8 @@ async function inspectOne(container: string, kind: 'scan' | 'check', model: stri
   let failed = false;
   try {
     const result = await triage(container, { model });
+    const before = openIncident(container);
+    if (before?.active && !result.findings.length && !result.restart) result.findings = await stillLogged(before);
     const news = record(result, at);
     if (result.trace) {
       saveRun({ kind, container, incidentId: openIncident(container)?.id ?? null, at, trace: result.trace });

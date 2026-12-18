@@ -168,6 +168,7 @@ Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında. Yineleme
 - Senaryolar sentetik, onları da promptu da aynı agent yazdı. Sayılar yöntemleri aynı zeminde karşılaştırır, gerçek sistemlerdeki oranı garanti etmez.
 - "Başarılı" yazan ama kaynak dizini boş olan yedek işi altı koşunun üçünde kaçtı. İnip çıkan ama sınıra dayanmayan bellek üç koşuda yanlış alarm verdi.
 - Bir incelemede container'ın en yeni 100 bin log satırı okunur. Günde bundan fazla yazan container'ın 24 saatinin tamamı görülmez. Agent bunu bilir, ama panelde sorunsuz görünmesi bütün günün okunduğu anlamına gelmez.
+- Agent aynı loga iki taramada farklı karar verebilir. Bu yüzden önceki bulgunun kanıt satırları yazılmaya devam ediyorsa, agent "sorun yok" dese bile sorun açık kalır. Yanlış alarmsa "Bu gürültü" diyerek kapatabilirsin.
 - Restart'ın işe yarayıp yaramayacağı belirsizse agent'ın kararı taramadan taramaya değişebilir.
 
 ## Nasıl doğrulanır
