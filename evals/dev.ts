@@ -20,6 +20,7 @@ export const dev: Scenario[] = [
         label: 'fault',
         evidence: ['oomKilled=true'],
         state: { status: 'exited', exitCode: 137, oomKilled: true },
+        memoryMb: 256,
         restartPolicy: 'no',
         routine: worker,
         routineUntilMin: 43,
@@ -37,6 +38,8 @@ export const dev: Scenario[] = [
         image: 'postgres:17',
         label: 'fault',
         evidence: ['No space left on device'],
+        mounts: ['/var/lib/postgresql/data'],
+        env: ['POSTGRES_PASSWORD=ornek-parola-1', 'POSTGRES_DB=orders'],
         routine: postgres,
         everyMin: 5,
         lines: at(
@@ -91,6 +94,7 @@ export const dev: Scenario[] = [
         image: 'example/newsletter:0.8',
         label: 'fault',
         evidence: ['SMTP_HOST'],
+        env: ['SMTP_PORT=587', 'SMTP_USER=mailer', 'SMTP_PASSWORD=ornek-parola-2'],
         state: { status: 'restarting', exitCode: 1, restartCount: 214 },
         lines: at(
           Array.from({ length: 200 }, (_, i) => i + 1),
@@ -138,6 +142,8 @@ export const dev: Scenario[] = [
         label: 'fault',
         evidence: ['EACCES'],
         state: { health: 'unhealthy' },
+        healthOutput: 'GET /ready 503: storage not writable',
+        mounts: ['/data'],
         routine: jsonApi,
         lines: at(
           [52, 41, 30, 18, 7],

@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { mask, maskLines } from './mask.ts';
 
 // DOCKER_HOST: "tcp://host:port" (socket-proxy, testler) ya da "unix:///var/run/docker.sock"
 function target(): http.RequestOptions {
@@ -55,6 +56,13 @@ export type ContainerDetail = {
   startedAt: string;
   finishedAt: string;
   tty: boolean;
+  error: string;
+  healthOutput: string;
+  memoryLimit: number; // bayt, 0: sınırsız
+  mounts: string[];
+  ports: string[];
+  envNames: string[]; // değerler hiç okunmaz
+  composeService: string;
 };
 
 export async function inspectContainer(name: string): Promise<ContainerDetail> {
@@ -71,6 +79,17 @@ export async function inspectContainer(name: string): Promise<ContainerDetail> {
     startedAt: raw.State.StartedAt,
     finishedAt: raw.State.FinishedAt,
     tty: raw.Config.Tty,
+    error: mask(raw.State.Error ?? ''),
+    healthOutput: mask(raw.State.Health?.Log?.at(-1)?.Output ?? '').slice(0, 500),
+    memoryLimit: raw.HostConfig.Memory ?? 0,
+    mounts: (raw.Mounts ?? []).map(
+      (m: { Type: string; Destination: string; RW: boolean }) => `${m.Destination} (${m.Type}${m.RW ? '' : ', read-only'})`,
+    ),
+    ports: Object.entries(raw.HostConfig.PortBindings ?? {}).map(
+      ([inside, binds]) => `${(binds as { HostPort: string }[] | null)?.map((b) => b.HostPort).join(',')}->${inside}`,
+    ),
+    envNames: (raw.Config.Env ?? []).map((pair: string) => pair.split('=', 1)[0]!),
+    composeService: raw.Config.Labels?.['com.docker.compose.service'] ?? '',
   };
 }
 
@@ -80,6 +99,22 @@ export function statusLine(c: ContainerDetail): string {
     `state=${c.state} exitCode=${c.exitCode} oomKilled=${c.oomKilled} health=${c.health} ` +
     `restartCount=${c.restartCount} restartPolicy=${c.restartPolicy}`
   );
+}
+
+export function describeContainer(c: ContainerDetail): string {
+  const facts: [string, string][] = [
+    ['image', c.image],
+    ['composeService', c.composeService],
+    ['startedAt', c.startedAt],
+    ['finishedAt', c.state === 'running' ? '' : c.finishedAt],
+    ['error', c.error],
+    ['healthOutput', c.healthOutput],
+    ['memoryLimit', c.memoryLimit ? `${Math.round(c.memoryLimit / 2 ** 20)} MiB` : 'none'],
+    ['mounts', c.mounts.join(', ')],
+    ['ports', c.ports.join(', ')],
+    ['envNames', c.envNames.join(', ')],
+  ];
+  return [statusLine(c), ...facts.filter(([, value]) => value).map(([key, value]) => `${key}=${value}`)].join('\n');
 }
 
 export type LogLine = { time: string; stream: 'stdout' | 'stderr'; text: string };
@@ -94,7 +129,9 @@ export async function readLogs(name: string, since: Date): Promise<LogLine[]> {
     `/containers/${encodeURIComponent(name)}/logs?stdout=1&stderr=1&timestamps=1` +
       `&since=${Math.floor(since.getTime() / 1000)}&tail=${MAX_LINES}`,
   );
-  return parseLogs(body, tty);
+  const lines = parseLogs(body, tty);
+  const masked = maskLines(lines.map((l) => l.text));
+  return lines.map((l, i) => ({ ...l, text: masked[i]! }));
 }
 
 // TTY kapalıyken Docker her parçanın başına 8 bayt koyar: [akış, 0, 0, 0, uzunluk (uint32 BE)]

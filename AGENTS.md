@@ -16,6 +16,8 @@ Node 24 gerekir. TypeScript dosyaları doğrudan çalışır, derleme adımı yo
 ## Yapı
 
 - `src/docker.ts`: Docker Engine API istemcisi. Docker'a giden her istek buradan geçer.
+- `src/mask.ts`: sır maskeleme. `readLogs` içinde çalışır, ham log başka hiçbir yere gitmez.
+- `src/digest.ts`: benzer satırları gruplayan log özeti.
 - `src/mcp.ts`: MCP sunucusu (stdio).
 - `src/agent.ts`: Agent SDK sarmalayıcısı. Model çağıran her kod `runAgent` kullanır.
 - `evals/fake-docker.ts`: Docker Engine API'sinin sahtesi. Ürün kodu `DOCKER_HOST` ile buna bağlanır, değişmeden çalışır.

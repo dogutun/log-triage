@@ -25,6 +25,12 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 
 - Çıkan sonuç: arızaların yarısında container ayakta ve sağlıklı görünüyor, yani durum kontrolü tek başına yetmiyor. `grep` genişledikçe arızaları yakalıyor ama neredeyse her temiz container'da alarm veriyor.
 - Sınır: senaryolar sentetik ve bu projeyi geliştiren agent yazdı. Temiz loglara bilerek ürkütücü satırlar kondu, bu `grep`'in yanlış alarmını yükseltiyor. Sayılar gerçek sistemlerdeki oranı göstermez, yöntemleri aynı zeminde karşılaştırır.
+- **3. adım bitti.** MCP sunucusunun okuma tool'ları, sır maskeleme ve log özeti yazıldı.
+- Plana göre bir fark: `summarize_logs` ayrı bir tool oldu. `read_logs` hem özet hem ham satır döndürseydi tek tool iki iş yapacaktı. Sunucuyu Claude Code gibi bir istemciye bağlayan kişi de özeti böyle kullanabiliyor.
+- Özet, geliştirme setindeki 10.646 satırı yaklaşık 10 kat küçültüyor. Hiçbir arıza kanıtının kaybolmadığı testle denetleniyor. Son satırın ne kadar önce geldiği ve satırların olağan aralığı da yazılıyor, sessizce donan servis böyle görülüyor.
+- Başarılı ve hatalı HTTP istekleri ayrı kalıpta tutuluyor. Yoksa 502 satırları binlerce 200'ün içinde kaybolurdu.
+- Maskeleme kalıplara dayanıyor: parola, token ve anahtar alanları, bilinen anahtar biçimleri, URL içindeki girişler, e-posta adının ilk kısmı. Adı belli olmayan bir alandaki rastgele dizgiyi yakalayamaz. Ortam değişkenlerinin değerleri hiç okunmuyor.
+- MCP Inspector 2.20 ile tool listesi, örnek çağrı ve hata yanıtı denendi.
 
 ---
 
@@ -61,7 +67,7 @@ flowchart LR
 | Bileşen | Görevi | Teknoloji |
 | --- | --- | --- |
 | Zamanlayıcı | Durum kontrolü, günlük tarama, webhook | Node 24, ek paket yok |
-| MCP sunucusu | `list_containers`, `container_status`, `read_logs`, `restart_container` | `@modelcontextprotocol/server` 2.6, stdio |
+| MCP sunucusu | `list_containers`, `container_status`, `summarize_logs`, `read_logs`, `restart_container` | `@modelcontextprotocol/server` 2.6, stdio |
 | Triage ve birleştirme agent'ları | Bulgu, kanıt, öneri, docker-compose önerisi | `@anthropic-ai/claude-agent-sdk` 0.3, zod 4 |
 | Veri ve hafıza | Politikalar, olaylar, gürültü notları, trace'ler | `node:sqlite` |
 | Web paneli | Durum, bulgular, trace, ölçüm sayfaları (Türkçe ve İngilizce) | `node:http`, düz HTML ve JavaScript |
@@ -141,7 +147,7 @@ Hafıza ölçümünde notlar geliştirme setindeki servislerin gürültüsünden
 
 - [x] 1. Kurulum: AGENTS.md, CLAUDE.md, README taslağı, `.env.example`, ilk commit. Agent SDK ile MCP sunucusunun birlikte çalıştığı küçük deneme.
 - [x] 2. Sahte Docker API'si, geliştirme seti, puanlama ve `grep` ölçümü.
-- [ ] 3. MCP sunucusu, maskeleme, log özeti. MCP Inspector testi.
+- [x] 3. MCP sunucusu, maskeleme, log özeti. MCP Inspector testi.
 - [ ] 4. Triage agent'ı, hook'lar, kanıt kontrolü. Model seçimi.
 - [ ] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
 - [ ] 6. Web paneli ve webhook.

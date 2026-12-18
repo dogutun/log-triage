@@ -26,6 +26,10 @@ export type Fixture = {
   routineUntilMin?: number; // olağan satırlar bu kadar dakika önce kesilir
   lines?: Line[];
   stoppedByUser?: boolean;
+  env?: string[]; // "AD=değer", değerin ürüne sızmadığı testte denetlenir
+  mounts?: string[];
+  memoryMb?: number;
+  healthOutput?: string;
   afterRestart?: { state?: Partial<State>; lines: string[] };
 };
 
@@ -118,10 +122,19 @@ export async function startFakeDocker(fixtures: Fixture[]) {
           OOMKilled: state.oomKilled,
           StartedAt: found.log[0]?.time.toISOString() ?? last,
           FinishedAt: state.status === 'running' ? '0001-01-01T00:00:00Z' : last,
-          ...(state.health !== 'none' && { Health: { Status: state.health } }),
+          ...(state.health !== 'none' && { Health: { Status: state.health, Log: [{ Output: fixture.healthOutput ?? '' }] } }),
         },
-        Config: { Image: fixture.image, Tty: false },
-        HostConfig: { RestartPolicy: { Name: fixture.restartPolicy ?? 'unless-stopped' } },
+        Config: {
+          Image: fixture.image,
+          Tty: false,
+          Env: fixture.env ?? [],
+          Labels: { 'com.docker.compose.service': fixture.name },
+        },
+        HostConfig: {
+          RestartPolicy: { Name: fixture.restartPolicy ?? 'unless-stopped' },
+          Memory: (fixture.memoryMb ?? 0) * 2 ** 20,
+        },
+        Mounts: (fixture.mounts ?? []).map((path) => ({ Type: 'volume', Destination: path, RW: true })),
       });
     }
     if (req.method === 'GET' && action === 'logs') {
