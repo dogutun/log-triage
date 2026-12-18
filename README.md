@@ -46,8 +46,10 @@ services:
     restart: unless-stopped
     ports: ['8090:8090']
     environment:
-      ANTHROPIC_API_KEY: '...'
-      PANEL_PASSWORD: '...'      # panel ağa açık olduğu için zorunlu
+      # İkisinden birini doldur, diğerini boş bırak
+      ANTHROPIC_API_KEY: ''         # önerilen: Claude Console'dan alınan API anahtarı
+      CLAUDE_CODE_OAUTH_TOKEN: ''   # ya da kendi aboneliğin: `claude setup-token` çıktısı
+      PANEL_PASSWORD: '...'         # panel ağa açık olduğu için zorunlu
       TZ: Europe/Istanbul
       SCAN_AT: '07:00'
     volumes: ['log-triage-data:/data']
@@ -67,7 +69,7 @@ networks:
     internal: true
 ```
 
-Compose dosyanı bir depoda tutuyorsan anahtarı ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
+Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayarlar) tablosunda. Compose dosyanı bir depoda tutuyorsan anahtarı, belirteci ve parolayı oraya yazma, `${ANTHROPIC_API_KEY}` gibi bir değişken kullan. Güncellemek için `docker compose build log-triage docker-proxy && docker compose up -d`. İzlenmesini istemediğin container'a `log-triage.ignore=true` etiketi ver.
 
 ### Ayarlar
 
