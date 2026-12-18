@@ -114,6 +114,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Docker'ın event akışı sessiz kalınca nginx bağlantıyı bir saatte kesiyordu. Süre 24 saate çıkarıldı. Bağlantının 15 saniyede bir kesildiği denemede program çökmedi, bu sırada bozulan container'ı da buldu. Gerçek ayarla 1 saat 12 dakika kesintisiz çalıştı, sonunda bozulan container'ı yine yakaladı.
 - Video için demo container'ları gerçek modelle bir kez daha incelendi: `demo-bridge` yeniden başlatılıp düzeldi, `demo-notes` veri kaybı riski yüzünden başlatılmadı, `demo-shop-api` veritabanı sorununa bağlandı. Videodaki hook reddi de bu koşudan, agent logda birebir geçmeyen bir alıntı vermişti.
 - Depo GitHub'da yayınlandı. Testler GitHub'da da geçti. README'deki iki servisli örnek yayınlanan adresten kurulup denendi, bozulan container'ı raporladı.
+- Container içinden gerçek model çağrısı denendi. Demo'daki altı sorunun altısı nedeniyle bulundu, sağlam `demo-web` raporlanmadı. `demo-bridge` yeniden başlatılıp düzeldi, `demo-notes` izinli olduğu halde veri kaybı riski yüzünden başlatılmadı, `demo-shop-api` veritabanı sorununa bağlandı. Denemede geliştiricinin kendi Claude hesabı kullanıldı, ürünün belgelenen yolu API anahtarı.
 
 ---
 
@@ -241,4 +242,5 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 
 ## Henüz doğrulanmayanlar
 
-- Container içinden gerçek model çağrısı. Geliştirmede API anahtarı kullanılmadığı için agent bilgisayarda, aynı kapı üzerinden çalıştırılarak denendi. Container içinde SDK'nın başladığı ve MCP sunucusunun yanıt verdiği görüldü.
+- API anahtarıyla uzun süreli kullanım. Container içindeki deneme kısa sürdü, kimlik olarak da API anahtarı kullanılmadı.
+- Gerçek sistemlerdeki başarı oranı. Ölçümler sentetik senaryolara dayanıyor.
