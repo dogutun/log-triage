@@ -201,10 +201,18 @@ export async function triage(
   const startedAt = Date.now();
   const detail = await inspectContainer(container);
   const lines = await readLogs(container, new Date(startedAt - sinceMs));
-  if (!lines.length && !isBroken(detail)) return { container, findings: [], dropped: 0, restart: null, restartSkipped: null, trace: null };
+  const earlier = openIncident(container);
+  if (!lines.length && !isBroken(detail)) {
+    // Son 24 saatte log satırıyla sorun bulunan, o günden beri yeniden başlamamış container'ın logu boş olamaz.
+    // Boş geldiyse okunamamıştır ya da silinmiştir: sorunun düzeldiği sonucu çıkmaz.
+    const seen = earlier?.findings.length ? earlier.last_seen_at : 0;
+    if (seen > startedAt - sinceMs && Date.parse(detail.startedAt) < seen) {
+      throw new Error('Log boş geldi, önceki sorunun sürüp sürmediği bilinmiyor');
+    }
+    return { container, findings: [], dropped: 0, restart: null, restartSkipped: null, trace: null };
+  }
 
   const canRestart = restartBlock(detail) === null;
-  const earlier = openIncident(container);
   const history = earlier?.restarted_at
     ? `\n\nThis container was restarted at ${new Date(earlier.restarted_at).toISOString()} because of: ` +
       `${JSON.stringify(earlier.findings.map((f) => f.title.en))}. Report that problem again only if it came back after the restart.`

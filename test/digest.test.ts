@@ -45,7 +45,7 @@ test('sınırda kesilen log agent\'a söylenir', async () => {
     label: 'fault' as const,
     lines: Array.from({ length: count }, (_, i): [number, string] => [
       (count - i) / 100,
-      i > count - 50 ? `disk error ${i}` : `sync failed, attempt ${i}`,
+      i > count - 50 ? `disk error ${i}` : i % 500 < 10 && i >= 500 ? `trace frame ${i}` : `sync failed, attempt ${i}`,
     ]),
   });
   const docker = await startFakeDocker([log('cut', MAX_LINES + 50), log('whole', 500)]);
@@ -54,10 +54,12 @@ test('sınırda kesilen log agent\'a söylenir', async () => {
     const read = (name: string) => readLogs(name, new Date(Date.now() - 24 * 60 * 60_000));
     const cut = await read('cut');
     assert.equal(cut.length, MAX_LINES);
-    assert.ok(digest(cut).includes(`Nothing before ${cut[0]!.time.slice(0, 16).replace('T', ' ')} was seen`));
-    assert.match(digest(cut), /x \| before [^|]+ \| [^|]+ \| [^|]+ \| sync failed/);
+    assert.match(digest(cut), /Only the newest 100000 lines were read, the last 16\.7 hours/);
+    assert.ok(!digest(cut).includes(cut[0]!.time.slice(0, 16).replace('T', ' ')), 'kesilme saati başlangıç sanılmasın');
+    assert.match(digest(cut), /x \| unknown, log cut \| [^|]+ \| [^|]+ \| sync failed/);
+    assert.match(digest(cut), /x \| unknown, log cut \| [^|]+ \| [^|]+ \| trace frame/, 'öbek öbek gelen satır da eskidir');
     assert.match(digest(cut), /^49x \| 2[^|]+ \| [^|]+ \| [^|]+ \| disk error/m, 'sonradan başlayan sorunun saati kesindir');
-    assert.doesNotMatch(digest(await read('whole')), /Only the newest|before/);
+    assert.doesNotMatch(digest(await read('whole')), /Only the newest|unknown/);
   } finally {
     await docker.close();
   }

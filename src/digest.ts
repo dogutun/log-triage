@@ -56,12 +56,12 @@ function median(values: number[]): number {
 }
 
 // Log sınırda kesildiyse ilk görülme saati sorunun başlangıcı olmayabilir
-export const cutNote = (lines: LogLine[]): string[] =>
+export const cutNote = (lines: LogLine[], now = new Date()): string[] =>
   lines.length < MAX_LINES
     ? []
     : [
-        `Only the newest ${MAX_LINES} lines were read and the log goes back further. Nothing before ${minute(lines[0]!.time)} ` +
-          'was seen: a problem first seen around then may have started earlier.',
+        `Only the newest ${MAX_LINES} lines were read, the last ${((now.getTime() - Date.parse(lines[0]!.time)) / 3_600_000).toFixed(1)} hours. ` +
+          'The log goes back further, so when a problem that was already there began is unknown.',
       ];
 
 export function digest(lines: LogLine[], now = new Date()): string {
@@ -91,12 +91,15 @@ export function digest(lines: LogLine[], now = new Date()): string {
   const shown = ranked.slice(0, MAX_PATTERNS).sort((a, b) => (a.first < b.first ? -1 : 1));
   const hidden = ranked.slice(MAX_PATTERNS);
 
-  // Kesilen logun başından beri yinelenen kalıp daha eski olabilir. Not tek başına yetmedi, agent ilk saati başlangıç sandı.
+  // Kesilen logun başından beri yinelenen kalıp daha eski olabilir. Saat hiç yazılmaz: "before" diye işaretlenince bile
+  // agent onu sorunun başlangıcı sandı.
+  // Çok satırlı hatalar öbek öbek gelir: ilk öbek kesilmiş olabilir, bu yüzden okunan sürenin %1'i kadar pay var.
   const start = Date.parse(lines[0]!.time);
+  const slack = (Date.parse(lines.at(-1)!.time) - start) / 100;
   const firstSeen = ({ first, last, count }: Pattern) => {
     const every = (Date.parse(last) - Date.parse(first)) / (count - 1);
-    const older = lines.length >= MAX_LINES && count > 1 && Date.parse(first) - start <= 2 * every;
-    return (older ? 'before ' : '') + minute(first);
+    const older = lines.length >= MAX_LINES && count > 1 && Date.parse(first) - start <= Math.max(2 * every, slack);
+    return older ? 'unknown, log cut' : minute(first);
   };
 
   const times = lines.map((l) => Date.parse(l.time));
@@ -107,7 +110,7 @@ export function digest(lines: LogLine[], now = new Date()): string {
   return [
     `${lines.length} lines, ${patterns.size} distinct patterns. Times are UTC, now is ${minute(now.toISOString())}.`,
     `Last line was ${silent.toFixed(0)} min ago. Gap between lines: typical ${median(gaps).toFixed(1)} min, longest ${longest.toFixed(0)} min.`,
-    ...cutNote(lines),
+    ...cutNote(lines, now),
     '',
     'count | first seen | last seen | range of varying numbers | latest example',
     ...shown.map((p) => `${p.count}x | ${firstSeen(p)} | ${minute(p.last)} | ${showRanges(p)} | ${clip(p.sample)}`),

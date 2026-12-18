@@ -7,11 +7,11 @@ import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
 import { startFakeDocker, type Fixture } from '../evals/fake-docker.ts';
 import { validGroups } from '../src/correlate.ts';
-import { activeIncidents, claimRestart, containerRow, openIncident, setContainer } from '../src/db.ts';
+import { activeIncidents, claimRestart, containerRow, openIncident, runsOf, setContainer } from '../src/db.ts';
 import { inspectContainer, listenStops } from '../src/docker.ts';
 import { stoppedByUser } from '../src/restart.ts';
 import type { Finding } from '../src/triage.ts';
-import { newlyBroken, nextAt, record } from '../src/watch.ts';
+import { newlyBroken, nextAt, record, scan } from '../src/watch.ts';
 
 const HOUR = 60 * 60_000;
 const T0 = Date.parse('2026-01-05T07:00:00Z');
@@ -109,6 +109,20 @@ test('restart edilip hemen çöken container kullanıcı durdurmuş sayılmaz', 
   await new Promise((done) => setTimeout(done, 5));
   await fetch(`${docker.host.replace('tcp', 'http')}/containers/web/restart`, { method: 'POST' });
   assert.ok(!stoppedByUser(await inspectContainer('web')));
+});
+
+test('logu boş gelen container\'ın açık sorunu düzelmiş sayılmaz', async (t) => {
+  // Son satırı 30 saat önce: 24 saatlik pencerede log boştur, container ise o günden beri çalışıyordur
+  const docker = await startFakeDocker(['web', 'old', 'quiet'].map((name) => fixture(name, {}, { lines: [[30 * 60, 'ready']] })));
+  t.after(() => docker.close());
+  process.env.DOCKER_HOST = docker.host;
+  record(bad(), Date.now() - HOUR);
+  record({ ...bad(), container: 'old' }, Date.now() - 25 * HOUR);
+  await scan('model çağrılmaz');
+  assert.equal(openIncident('web')?.active, true);
+  assert.match(runsOf('web')[0]!.error!, /Log boş geldi/);
+  assert.notEqual(openIncident('old')?.active, true, 'bulunduğu satırlar artık 24 saatten eskiyse log gerçekten boş olabilir');
+  assert.equal(runsOf('quiet').length, 0, 'hiç log yazmayan container hata vermez');
 });
 
 test('container ayarı kısmi güncellemede korunur', () => {
