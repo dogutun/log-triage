@@ -172,7 +172,7 @@ flowchart LR
 | Evaluation harness | Sahte Docker API, senaryolar, puanlama | `node:test` ve düz Node |
 | docker-proxy | Docker soketinde yalnız okuma ve restart izni | nginx, `docker-proxy.conf` |
 
-## Kurs konuları
+## Context, Action, Control
 
 **Context**
 - System prompt: triage kuralları, önem dereceleri, çıktı şeması.
@@ -185,7 +185,7 @@ flowchart LR
 - Agent SDK ve headless agent'lar: zamanlayıcı agent'ları kullanıcı olmadan çalıştırır.
 - Structured output: bulgular zod şemasıyla gelir.
 
-**Control (derinlemesine: evaluation harness)**
+**Control (ağırlık burada: evaluation harness)**
 - Hook'lar: `PreToolUse` yalnız incelenen container'a erişim verir, `PostToolUse` her adımı trace'e yazar.
 - Observability: panelde oturum başına agent'a verilen metin, adımlar, token, süre ve maliyet.
 - Evaluation: aşağıdaki bölüm.

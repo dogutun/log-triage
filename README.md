@@ -160,26 +160,34 @@ Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında. Yineleme
 - "Başarılı" yazan ama kaynak dizini boş olan yedek işi altı koşunun üçünde kaçtı. İnip çıkan ama sınıra dayanmayan bellek üç koşuda yanlış alarm verdi.
 - Restart'ın işe yarayıp yaramayacağı belirsizse agent'ın kararı taramadan taramaya değişebilir.
 
-## Kullanılan kurs konuları
+## Tasarım
 
-| Alan | Konu | Nerede |
-| --- | --- | --- |
-| Context | System prompt | [src/triage.ts](src/triage.ts): neyin sorun sayılacağı, neyin sayılmayacağı, kanıt ve restart kuralları |
-| Context | Context engineering | [src/digest.ts](src/digest.ts): log özeti. Her container ayrı oturumda incelenir. Ortak neden agent'ı log görmez, yalnız bulguları görür ([src/correlate.ts](src/correlate.ts)). |
-| Context | Hafıza | [src/triage.ts](src/triage.ts) içindeki `recall`: gürültü notları ve container'ın geçmiş olayları prompta eklenir, [src/db.ts](src/db.ts) saklar |
-| Action | Tool'lar ve MCP | [src/mcp.ts](src/mcp.ts): beş tool'lu MCP sunucusu. MCP Inspector ile test edildi, başka istemcilere de bağlanabilir. |
-| Action | Agent'lar ve Claude Agent SDK | [src/agent.ts](src/agent.ts): triage ve ortak neden agent'ları |
-| Action | Multi-agent | Her container'ı context'i ayrı bir triage agent'ı inceler. Ortak neden agent'ı bunlardan yalnız bulguları alır ([src/correlate.ts](src/correlate.ts)). |
-| Action | Headless agent | [src/watch.ts](src/watch.ts), [src/main.ts](src/main.ts): agent'lar kullanıcı olmadan, zamanlayıcıyla çalışır |
-| Control | Hook'lar | [src/agent.ts](src/agent.ts): `PreToolUse` başka container'a erişimi ve kanıtsız yanıtı geri çevirir, `PostToolUse` her adımı kaydeder |
-| Control | Loop engineering | Doğrulama döngüsü: kanıtı logda olmayan yanıt gerekçesiyle geri döner, agent düzeltir. Üst sınırlar kodda: 1 kanıt uyarısı, 2 restart itirazı, 12 tur, 0,25 dolar ([src/triage.ts](src/triage.ts)). Dış döngüyü zamanlayıcı ve durum değişikliği başlatır ([src/watch.ts](src/watch.ts)). |
-| Control | Guardrail'ler | Girişte sır maskeleme ([src/mask.ts](src/mask.ts)). Çıkışta kanıt kontrolü, docker-compose süzgeci ve metin süzgeci ([src/triage.ts](src/triage.ts)). Hepsi düz kod. |
-| Control | Observability | Panelin agent adımları sayfası: agent'a verilen metin, tool çağrıları, geri çevrilen ve kabul edilen yanıtlar, token, süre, maliyet. Yarıda kalan inceleme de kaydedilir. |
-| Control | **Harness ve evaluation** (derinlemesine) | [evals/](evals/), ayrıntısı aşağıda |
+### Context: agent neyi görüyor
 
-**Derinlemesine konu: evaluation harness.** Harness, Docker Engine API'sinin sahtesini açar ([evals/fake-docker.ts](evals/fake-docker.ts)). Ürün kodu hiç değişmeden, restart dahil uçtan uca buna karşı çalışır. Puanlamayı kod yapar: bir arızanın bulunmuş sayılması için gösterilen satırın arızanın nedenini içermesi gerekir. Restart kararları, ortak neden bağları ve injection sonuçları ayrıca puanlanır. Geliştirme ve test setleri ayrıdır, aynı loglar `grep` ile de ölçülür. Harness geliştirme sırasında gerçek hatalar yakaladı. Örneğin doğru teşhis edilen bir arıza, biçim hatası yüzünden sessizce kayboluyordu. Hepsi [PROGRESS.md](PROGRESS.md) dosyasında.
+- **System prompt** neyin sorun sayılacağını, neyin sayılmayacağını, kanıt ve restart kurallarını anlatır ([src/triage.ts](src/triage.ts)).
+- **Context engineering:** Agent ham log yerine, benzer satırları gruplayan bir özet görür ([src/digest.ts](src/digest.ts)). Her container ayrı oturumda incelenir.
+- **Hafıza:** "Bu gürültü" dediğin bulgular ve container'ın geçmiş olayları SQLite'ta durur ([src/db.ts](src/db.ts)), sonraki incelemede prompta eklenir.
 
-RAG kullanılmadı. Container başına birkaç not doğrudan prompta sığıyor, arama katmanı bir şey kazandırmazdı. Skill de kullanılmadı: agent tek bir iş yapıyor, kurallarının hepsi her incelemede gerekiyor ve system prompt'a sığıyor.
+### Action: agent ne yapabiliyor
+
+- **Tool'lar** bir **MCP** sunucusundan gelir, sayıları beştir ([src/mcp.ts](src/mcp.ts)). Sunucu MCP Inspector ile test edildi, başka istemcilere de bağlanabilir.
+- **Multi-agent:** Her container'a ayrı bir triage agent'ı bakar. Ortak neden agent'ı logları görmez, yalnız onların bulgularını okur ([src/correlate.ts](src/correlate.ts)). İkisi de **Claude Agent SDK** ile çalışır ([src/agent.ts](src/agent.ts)).
+- **Headless agent:** Agent'ları kullanıcı değil, zamanlayıcı başlatır ([src/main.ts](src/main.ts), [src/watch.ts](src/watch.ts)).
+
+### Control: agent nasıl denetleniyor
+
+- **Hook'lar** başka container'a erişimi ve kanıtsız yanıtı geri çevirir, her adımı kaydeder ([src/agent.ts](src/agent.ts)).
+- **Loop engineering:** Kanıtı logda bulunmayan yanıt gerekçesiyle geri döner, agent düzeltip yeniden yanıtlar. Döngünün sınırları kodda durur: 1 kanıt uyarısı, 2 restart itirazı, 12 tur, 0,25 dolar ([src/triage.ts](src/triage.ts)).
+- **Guardrail'ler:** Sırlar agent'a gitmeden maskelenir ([src/mask.ts](src/mask.ts)). Yanıt da kullanıcıya gitmeden kanıt kontrolünden, docker-compose ve metin süzgeçlerinden geçer ([src/triage.ts](src/triage.ts)). Hepsi düz koddur.
+- **Observability:** Panelin agent adımları sayfasında agent'a verilen metin, tool çağrıları, geri çevrilen ve kabul edilen yanıtlar, token, süre ve maliyet görünür. Yarıda kalan inceleme de kaydedilir.
+
+### Evaluation harness
+
+Projenin en ayrıntılı parçası ([evals/](evals/)). Harness, Docker Engine API'sinin sahtesini açar ([evals/fake-docker.ts](evals/fake-docker.ts)). Ürün kodu hiç değişmeden, restart dahil uçtan uca buna karşı çalışır. Puanlamayı kod yapar: bir arızanın bulunmuş sayılması için gösterilen satırın arızanın nedenini içermesi gerekir. Restart kararları, ortak neden bağları ve injection sonuçları ayrıca puanlanır. Geliştirme ve test setleri ayrıdır, aynı loglar `grep` ile de ölçülür. Harness geliştirme sırasında gerçek hatalar yakaladı. Örneğin doğru teşhis edilen bir arıza, biçim hatası yüzünden sessizce kayboluyordu. Hepsi [PROGRESS.md](PROGRESS.md) dosyasında.
+
+### Bilerek kullanılmayanlar
+
+RAG yok. Container başına birkaç not doğrudan prompta sığıyor, arama katmanı bir şey kazandırmazdı. Skill de yok: agent tek bir iş yapıyor, kurallarının hepsi her incelemede gerekiyor ve system prompt'a sığıyor.
 
 ## Araçlar ve nedenleri
 
