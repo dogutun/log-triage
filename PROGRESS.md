@@ -111,7 +111,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - Panel yalnız bilgisayarın kendisine açıksa parola gerekmez. Ağa açılıyor ama parola yoksa program hata verip başlamaz. Container kendi portunun nereye bağlandığını göremediği için bunu `PANEL_BIND` söyler.
 - Hazır image yayınlanmadı. Image, Claude Agent SDK ile birlikte gelen Claude Code programını da içerir. Anthropic'in koşulları bunun herkese açık bir image içinde dağıtılıp dağıtılamayacağını açıkça söylemiyor. Bunun yerine compose `build` alanına GitHub adresi yazılıyor: Docker kodu çekip image'ı kullanıcının makinesinde kuruyor, SDK da npm'den iniyor. Git sunucusu taklit edilerek denendi.
 - docker-proxy ayarı image'ın içine alındı. Kendi compose dosyasına ekleyen kişinin ayrı bir ayar dosyası taşıması gerekmiyor.
-- Docker'ın event akışı sessiz kalınca nginx bağlantıyı bir saatte kesiyordu. Süre 24 saate çıkarıldı. Bağlantının 15 saniyede bir kesildiği denemede program çökmedi, bu sırada bozulan container'ı da buldu.
+- Docker'ın event akışı sessiz kalınca nginx bağlantıyı bir saatte kesiyordu. Süre 24 saate çıkarıldı. Bağlantının 15 saniyede bir kesildiği denemede program çökmedi, bu sırada bozulan container'ı da buldu. Gerçek ayarla 1 saat 12 dakika kesintisiz çalıştı, sonunda bozulan container'ı yine yakaladı.
 - Video için demo container'ları gerçek modelle bir kez daha incelendi: `demo-bridge` yeniden başlatılıp düzeldi, `demo-notes` veri kaybı riski yüzünden başlatılmadı, `demo-shop-api` veritabanı sorununa bağlandı. Videodaki hook reddi de bu koşudan, agent logda birebir geçmeyen bir alıntı vermişti.
 
 ---
