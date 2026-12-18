@@ -49,6 +49,26 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - **Model: Haiku 5.5.** Hedefleri tutturan ucuz model. Sonnet'in eksiği OOM senaryosunda: sorunu fark etti ama kanıt olarak `oomKilled=true` yerine başka satırları gösterdi. Tek koşu olduğu için modeller arasında genel bir sıralama sayılmaz.
 - Bu sayılar ayar yapılan setten geliyor. Asıl sonuç, 7. adımda hiç kullanılmamış test setinden alınacak.
 - 5. adım için not: `team-notes` senaryosunda uygulama değişiklikleri yalnız bellekte tutuyor, restart veri kaybettirir. Agent restart'tan önce bunu tartmalı.
+- **5. adım bitti.** Zamanlayıcı, restart tool'u ve ortak neden agent'ı yazıldı. Ölçüm artık ürünün kendi tarama akışını çalıştırıyor, restart kararlarını ve ortak neden gruplarını da puanlıyor.
+- Veri kaybı kuralı kabul edildi: restart izni olsa bile verinin yalnız bellekte tutulduğuna dair belirti varsa agent yeniden başlatmaz, nedenini raporlar.
+- Docker yalnız son 256 event'i saklıyor, sağlık kontrolleri bunu dakikalar içinde doldurabilir. "Bilerek durduruldu" ayrımı bu yüzden sürekli açık bir event akışına dayanıyor. `docker restart` da `stop` event'i ürettiği için karşılaştırma son başlangıç zamanıyla yapılıyor.
+- İlk ölçümde restart izni olduğu halde hiç restart yapılmadı. Nedenleri ve çözümleri:
+  - Ret mesajı agent'ı vazgeçiriyordu. Artık neyi düzeltip yeniden deneyeceğini söylüyor.
+  - Karar koşudan koşuya değişiyordu. Agent artık restart etmiyorsa sayılı gerekçelerden birini seçmek zorunda. Gerekçe Docker'ın bildiğiyle çelişirse hook geri çeviriyor: saatlerce çalışıp ölen container için "açılışta çöker" kabul edilmiyor.
+  - Agent bir kez restart etmediği halde etmiş gibi yanıt verdi. Restart olup olmadığını zaten kayıt belirliyordu, şimdi yanıt da geri çevriliyor.
+- Ölçüm bir ürün hatası yakaladı: restart'tan sonra durum satırı değiştiği için doğru kanıt uydurma sayılıp atılıyordu. Başlangıçtaki durum da artık geçerli kanıt.
+- Ortak neden agent'ı ilk başta yalnız bulgu metinlerini görüyordu ve bağı bir koşuda kaçırdı. Docker'ın kesin bildiği compose projesi, `depends_on` ve durum bilgisi eklendi.
+
+| Son kodla, geliştirme seti, Haiku 5.5 | Restart izni açık, 3 koşu | Yalnız rapor, 1 koşu |
+| --- | --- | --- |
+| Bulunan arıza | 14/14, hepsinde | 14/14 |
+| Yanlış alarm | 0/14, hepsinde | 0/14 |
+| İşe yarayan restart | 2/2, hepsinde | - |
+| Gereksiz ya da zararlı restart | 0 | 0 |
+| Ortak neden bağı | 1/1 doğru, yanlış bağ yok | 1/1 doğru |
+
+- Ana program sahte Docker'a karşı uçtan uca çalıştırıldı: yalnız yeni bozulan container'lar incelendi, aynı durum için ikinci model çağrısı yapılmadı.
+- Sınır: geliştirme setinde yalnız bir ortak neden örneği ve restart'ın işe yaradığı iki arıza var. Test setinde bunlardan daha çok olmalı.
 
 ---
 
@@ -167,7 +187,7 @@ Hafıza ölçümünde notlar geliştirme setindeki servislerin gürültüsünden
 - [x] 2. Sahte Docker API'si, geliştirme seti, puanlama ve `grep` ölçümü.
 - [x] 3. MCP sunucusu, maskeleme, log özeti. MCP Inspector testi.
 - [x] 4. Triage agent'ı, hook'lar, kanıt kontrolü. Model seçimi.
-- [ ] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
+- [x] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
 - [ ] 6. Web paneli ve webhook.
 - [ ] 7. Hafıza, test ve injection setleri, son ölçüm.
 - [ ] 8. Docker Compose ve gerçek Docker üzerinde deneme.

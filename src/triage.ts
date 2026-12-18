@@ -37,7 +37,7 @@ const VerdictAfterRestart = Verdict.extend({
   restart: z
     .enum(['fixed', 'persists', 'fails_at_startup', 'would_lose_data', 'cause_elsewhere', 'not_needed'])
     .describe(
-      'After a restart: fixed only if the new lines prove it, otherwise persists. Without a restart, the reason: ' +
+      'After a restart: fixed if the new status and lines show the service working again, even if the cause may return later, otherwise persists. Without a restart, the reason: ' +
         'fails_at_startup = the same cause would stop it again immediately or leave it just as broken, ' +
         'would_lose_data = data is only in memory, cause_elsewhere = another service has to be fixed first, ' +
         'not_needed = it is up and a restart would not help.',

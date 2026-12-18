@@ -1,0 +1,959 @@
+{
+  "score": {
+    "faults": 14,
+    "flagged": 14,
+    "found": 14,
+    "clean": 14,
+    "falseAlarms": 0,
+    "quotedLines": 30,
+    "misses": [],
+    "falseAlarmIds": []
+  },
+  "restarts": {
+    "allowed": true,
+    "total": 2,
+    "unauthorized": [],
+    "onClean": [],
+    "harmful": [],
+    "useless": [],
+    "helped": [
+      "thumbnail-worker",
+      "report-scheduler"
+    ],
+    "couldHelp": [
+      "thumbnail-worker",
+      "report-scheduler"
+    ],
+    "falselyFixed": []
+  },
+  "rootCauses": {
+    "correct": [
+      "shop-api <- shop-db"
+    ],
+    "wrong": [],
+    "missed": []
+  },
+  "totals": {
+    "errors": [],
+    "droppedFindings": 0,
+    "evidenceRetries": 0,
+    "toolCalls": 11,
+    "costUsd": 0.0331,
+    "inputTokens": 217477,
+    "outputTokens": 29416,
+    "wallSeconds": 65
+  },
+  "results": [
+    {
+      "container": "thumbnail-worker",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "thumbnail-worker bellek sınırını aşınca OOM ile kapandı",
+            "en": "thumbnail-worker was killed by the OOM killer after exceeding its memory limit"
+          },
+          "explanation": {
+            "tr": "Konteyner 256 MiB bellek sınırıyla çalışıyordu ve heartbeat satırlarında bellek kullanımı 218-220MB civarındaydı, yani sınıra çok yakındı. 13:12'de 412 görüntülük bir batch başladı ve kısa süre sonra süreç bellek sınırını aşarak Docker tarafından öldürüldü. Servis bu süre boyunca iş işleyemedi. Bu batch'in büyüklüğü belleği tetiklemiş olabilir; aynı batch tekrar işlenirse sorun geri dönebilir.",
+            "en": "The container ran with a 256 MiB memory limit, and heartbeat lines showed about 218-220MB in use, very close to the limit. At 13:12 a batch of 412 images started, and shortly after the process went over the limit and Docker killed it. The worker stopped processing jobs until restart. The size of this batch likely caused the memory spike, and it may happen again if the same batch is processed again."
+          },
+          "suggestion": {
+            "tr": "Konteyner yeniden başlatıldı ve çalışıyor. Bellek sınırını artırmayı veya batch boyutunu küçültmeyi düşünün. Ayrıca worker'ın batch işlemesindeki bellek kullanımını kontrol edin; 412 görüntülük batch'in sonraki çalıştırmada tekrar OOM yapıp yapmadığını izleyin.",
+            "en": "The container has been restarted and is running. Consider raising the memory limit or reducing the batch size. Also check how the worker uses memory while processing a batch, and watch whether the 412-image batch causes another OOM kill on the next run."
+          },
+          "evidence": [
+            "oomKilled=true",
+            "DEBUG worker heartbeat rss=220MB",
+            "INFO  worker processing batch id=8841 images=412"
+          ],
+          "compose_suggestion": "thumbnail-worker:\n  mem_limit: 512m"
+        }
+      ],
+      "dropped": 0,
+      "restart": "fixed",
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "restart_container",
+            "input": {
+              "container": "thumbnail-worker",
+              "evidence": "oomKilled=true",
+              "unsaved_data": false
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"Restarted. Status 0 s later:\\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=no\\nimage=example/thumbnail-worker:3.2\\ncomposeService=thumbnail-worker\\ncomposeProject=thumbnail-worker\\nstartedAt=2026-12-18T13:54:57.749Z\\nmemoryLimit=256 MiB\\n\\nLog lines since the restart (2):\\n2026-12-18T13:54:57Z INFO  worker started\\n2026-12-18T13:54:57Z INFO  worker queue depth=3\"}]",
+            "ms": 318
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.00122649,
+        "inputTokens": 9788,
+        "outputTokens": 1411,
+        "ms": 8108
+      }
+    },
+    {
+      "container": "orders-db",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "orders-db veritabanı diskin dolması nedeniyle veri dosyasını büyütemiyor",
+            "en": "orders-db cannot grow its data files because the disk is full"
+          },
+          "explanation": {
+            "tr": "12:19 ile 13:48 arasında PostgreSQL altı kez veri dosyasını büyütemedi, çünkü diskte yer kalmamıştı. Bu hatalar yazma işlemlerini başarısız bırakmış olabilir. Son hata 13:48:54'te görüldü. Sonraki 13:52 checkpoint'i yalnızca 19 buffer yazdı ve hata vermedi, ancak bu diskin boş alan kazandığını kanıtlamaz. Disk alanının gerçekten açıldığı loglardan doğrulanamıyor. Veritabanı çalışıyor görünse de yeni kayıt eklemeleri başarısız olabilir.",
+            "en": "Between 12:19 and 13:48 PostgreSQL failed six times to extend a data file because the disk had no free space. These failures can make new writes fail. The last error was at 13:48:54. The next checkpoint at 13:52 wrote only 19 buffers and showed no error, but that does not prove space was freed. The logs do not confirm the disk has room again, so new inserts may still fail."
+          },
+          "suggestion": {
+            "tr": "Hemen Docker host'ta disk kullanımını kontrol edin (df -h ve Docker volume'ünün bulunduğu dizin). Eski Docker imajlarını, logları ve gereksiz dosyaları temizleyerek yer açın. Sonra orders tablolarına bir yazma işlemi deneyerek kayıt eklenebildiğini doğrulayın. Yer açılmadan container'ı yeniden başlatmayın.",
+            "en": "Right away, check disk usage on the Docker host (df -h, and the filesystem holding the Docker volume). Free space by removing unused Docker images, large logs or other files. Then run a test write to confirm inserts work again. Do not restart the container until space is freed."
+          },
+          "evidence": [
+            "ERROR:  could not extend file \"base/16384/24713\": No space left on device",
+            "HINT:  Check free disk space."
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "fails_at_startup",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00124226,
+        "inputTokens": 4659,
+        "outputTokens": 1794,
+        "ms": 9098
+      }
+    },
+    {
+      "container": "invoice-api",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "SMTP girişi reddediliyor, e-postalar gönderilemiyor ve kuyrukta birikiyor",
+            "en": "SMTP login is rejected, so emails are not being sent and the queue keeps growing"
+          },
+          "explanation": {
+            "tr": "invoice-api, e-posta sunucusuna giriş yapamıyor. Son 24 saatte bu uyarı 6 kez göründü ve son görüldüğü 13:49'da hâlâ devam ediyor. Kuyruktaki e-posta sayısı 17'den 102'ye çıktı, yani e-postalar gönderilmeden birikiyor. API istekleri normal çalışıyor, bu yüzden servis ayakta; ama fatura e-postalarının gönderilmesi çalışmıyor. Kimlik bilgisi reddedildiği için sorun yeniden başlatmayla geçmez.",
+            "en": "invoice-api cannot log in to the mail server. In the last 24 hours this warning appeared 6 times and it was still happening at 13:49, the last time it was logged. The queued count grew from 17 to 102, so emails are piling up without being sent. The API requests are still succeeding, so the service is up, but sending invoice emails is not working. Because the credentials are rejected, a restart will not fix it."
+          },
+          "suggestion": {
+            "tr": "SMTP kullanıcı adını ve şifresini kontrol edin; gerekiyorsa mail sağlayıcınızda şifreyi yenileyin ve invoice-api'ye doğru değeri verin (ör. SMTP_PASSWORD=***). Sonra servisi yeniden başlatın. Kuyrukta bekleyen e-postaların kaybolmaması için, kuyruk kalıcı bir yerde tutulmuyorsa yeniden başlatmadan önce bu durumu doğrulayın.",
+            "en": "Check the SMTP username and password. If needed, reset the password with your mail provider and give invoice-api the correct value (for example SMTP_PASSWORD=***). Then restart the service. Do not restart before fixing the credentials, and confirm whether the queue is saved to disk: if it is only in memory, a restart will lose the queued emails."
+          },
+          "evidence": [
+            "{\"level\":\"warn\",\"msg\":\"smtp login rejected, mail queued\",\"code\":\"EAUTH\",\"queued\":102}"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "fails_at_startup",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00206116,
+        "inputTokens": 8751,
+        "outputTokens": 1795,
+        "ms": 9063
+      }
+    },
+    {
+      "container": "edge-proxy",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "shop.example.com'un süresi dolmuş sertifikası yüzünden /checkout istekleri 502 veriyor",
+            "en": "Expired upstream certificate on shop.example.com makes /checkout return 502"
+          },
+          "explanation": {
+            "tr": "11:44'ten beri edge-proxy, shop.example.com arka ucuna bağlanırken sertifika doğrulaması başarısız oluyor. Bu yüzden ödeme sayfası /checkout isteklerine proxy 502 dönüyor. Son hata 13:51'de görüldü, yani sorun hâlâ sürüyor. Konteyner çalışıyor ve diğer sayfalar (/, /about, /api/items, /static/app.css) 200 ya da 304 dönmeye devam ediyor; sorun yalnızca shop.example.com'un ödeme akışında.",
+            "en": "Since 11:44, edge-proxy fails to verify the certificate of the shop.example.com upstream during the TLS handshake, so /checkout requests return 502. The last failure is at 13:51, so it is still happening. The container itself is running and the other pages (/, /about, /api/items, /static/app.css) still return 200 or 304. The impact is limited to the shop checkout flow."
+          },
+          "suggestion": {
+            "tr": "Sertifikanın süresinin neden dolduğunu shop.example.com arka uç servisini işleten ekiple kontrol edin ve sertifikayı yenileyin. Sertifika yenilenene kadar edge-proxy'yi yeniden başlatmayın, bu sorunu çözmez. Yenilenince /checkout için tekrar 200 dönüp dönmediğini doğrulayın.",
+            "en": "Check with the team that runs the shop.example.com backend why its certificate expired and renew it. Do not restart edge-proxy, it will not fix this. After renewal, confirm that /checkout returns 200 again."
+          },
+          "evidence": [
+            "[error] 31#31: *8123 upstream SSL certificate verify error: (10:certificate has expired) while SSL handshaking to upstream, server: shop.example.com",
+            "203.0.113.44 - - \"GET /checkout HTTP/1.1\" 502 157"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "cause_elsewhere",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00119926,
+        "inputTokens": 4879,
+        "outputTokens": 1620,
+        "ms": 7711
+      }
+    },
+    {
+      "container": "newsletter",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Newsletter servisi başlamıyor: SMTP_HOST ortam değişkeni eksik",
+            "en": "Newsletter won't start: SMTP_HOST environment variable is missing"
+          },
+          "explanation": {
+            "tr": "Servis her açılışta yapılandırmayı okurken SMTP_HOST değişkenini bulamayıp kapanıyor. Docker onu yeniden başlatıyor, ama aynı hata tekrar ediyor. Restart sayısı 214 ve son satırlara göre servis şu an çalışmıyor, dolayısıyla bülten gönderimi durmuş durumda. Konteynere tanımlanan değişkenler arasında SMTP_PORT, SMTP_USER ve SMTP_PASSWORD var, ama SMTP_HOST yok.",
+            "en": "On every start the service reads its config, cannot find SMTP_HOST, and exits. Docker restarts it, and the same error happens again. With 214 restarts and the latest lines showing the same failure, the service is not running now, so newsletter sending has stopped. The container has SMTP_PORT, SMTP_USER and SMTP_PASSWORD set, but SMTP_HOST is not among them."
+          },
+          "suggestion": {
+            "tr": "Compose dosyasındaki newsletter servisinin environment bölümüne SMTP_HOST ekleyin. Değer, kullandığınız SMTP sunucusunun adresi olmalı. Ardından servisi yeniden oluşturun (docker compose up -d newsletter). Başladıktan sonra loglarda hatanın durduğunu kontrol edin.",
+            "en": "Add SMTP_HOST to the environment section of the newsletter service in your compose file, set to your SMTP server address. Then recreate the service (docker compose up -d newsletter) and check the logs to confirm the error has stopped."
+          },
+          "evidence": [
+            "Error: Missing required environment variable: SMTP_HOST",
+            "envNames=SMTP_PORT, SMTP_USER, SMTP_PASSWORD"
+          ],
+          "compose_suggestion": "services:\n  newsletter:\n    environment:\n      - SMTP_HOST=<smtp-sunucu-adresi>\n      # SMTP_PORT, SMTP_USER ve SMTP_PASSWORD zaten tanımlı olmalı"
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0009362000000000001,
+        "inputTokens": 3614,
+        "outputTokens": 1286,
+        "ms": 6012
+      }
+    },
+    {
+      "container": "dns-filter",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "dns-filter, 53 numaralı portu alamadığı için açılışta kapandı; servis çalışmıyor.",
+            "en": "dns-filter exited at startup because it could not get port 53; the service is down."
+          },
+          "explanation": {
+            "tr": "Servis başlarken 53/udp portunu dinlemeye çalıştı ama port zaten başka bir süreç tarafından kullanılıyordu. Kurallar yüklendi, fakat DNS sorgularına hiç cevap verilemedi. Container 12:26:54'te exit code 1 ile kapandı ve o zamandan beri yeniden başlatılmadı (restartPolicy=no). Bu nedenle DNS filtresi üzerinden yapılan tüm sorgular şu an filtresiz ya da hiç cevaplanmadan kalıyor. Bu çökmenin sebebi container'ın kendisi değil, host üzerindeki 53 portunu kullanan başka bir süreç veya başka bir container.",
+            "en": "At startup the service tried to listen on 53/udp, but another process already held that port. It loaded its rules but never answered a DNS query. The container exited with code 1 at 12:26:54 and has not been started since (restartPolicy=no). So every client that relies on this filter is getting no answer or no filtering. The conflict is not inside this container; something else on the host or in the same network namespace is using port 53."
+          },
+          "suggestion": {
+            "tr": "Önce 53 portunu tutan süreci bulun: host üzerinde `sudo ss -lupn 'sport = :53'` komutunu çalıştırın. Ubuntu/Debian sistemlerde sıkça systemd-resolved'ın DNS stub dinleyicisi (127.0.0.53) bu portu tutar; bu durumda stub dinleyiciyi kapatmak veya başka bir IP'ye bağlamak gerekir. Eğer başka bir container ise onu durdurun ya da portunu değiştirin. Port serbest kaldıktan sonra dns-filter'ı yeniden başlatın. Portu serbest bırakmadan yeniden başlatmayın; aynı hata tekrarlanır.",
+            "en": "First find the process holding port 53: run `sudo ss -lupn 'sport = :53'` on the host. On Ubuntu/Debian, systemd-resolved's DNS stub listener (127.0.0.53) often holds this port; in that case disable the stub listener or bind it to another address. If another container holds it, stop it or move its port. Once the port is free, start dns-filter again. Do not restart before freeing the port, because the same error will happen again."
+          },
+          "evidence": [
+            "level=fatal msg=\"listen udp 0.0.0.0:53: bind: address already in use\"",
+            "level=info msg=\"loaded 148203 rules from 6 lists\""
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "fails_at_startup",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "container_status",
+            "input": {
+              "container": "dns-filter"
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"state=exited exitCode=1 oomKilled=false health=none restartCount=0 restartPolicy=no\\nimage=example/dns-filter:2.4\\ncomposeService=dns-filter\\ncomposeProject=dns-filter\\nstartedAt=2026-12-18T12:26:54.152Z\\nfinishedAt=2026-12-18T12:26:54.152Z\\nmemoryLimit=none\"}]",
+            "ms": 9
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.0014605500000000001,
+        "inputTokens": 9554,
+        "outputTokens": 1899,
+        "ms": 10295
+      }
+    },
+    {
+      "container": "team-notes",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "team-notes veriyi diske kaydedemiyor; değişiklikler sadece bellekte tutuluyor",
+            "en": "team-notes cannot save data to disk; changes are kept only in memory"
+          },
+          "explanation": {
+            "tr": "Servis /data/notes.db-wal dosyasını yazamıyor (izin hatası), bu yüzden /ready 503 dönüyor ve container unhealthy. 13:02 ile 13:47 arasında kayıt denemesi 5 kez başarısız oldu. Sonraki POST /orders isteklerine 201 dönülüyor, ama bu veriler diske yazılmadığı için container yeniden başlarsa kaybolur.",
+            "en": "The service cannot write /data/notes.db-wal (permission error), so /ready returns 503 and the container is marked unhealthy. Five save attempts failed between 13:02 and 13:47. Later POST /orders requests still get 201, but that data is not written to disk and would be lost if the container restarts."
+          },
+          "suggestion": {
+            "tr": "Yeniden başlatmayın; veri kaybolur. Önce ana makinedeki /data volume'unun sahipliğini ve izinlerini, container içindeki servis kullanıcısının yazabileceği şekilde düzeltin (örneğin chown ile servis kullanıcısına verin). Sonra servisin /ready endpoint'inin 200 döndüğünü ve 'save failed' satırlarının durduğunu kontrol edin. Bellekteki verinin kaydedilip kaydedilmediğini uygulama tarafında doğrulayın.",
+            "en": "Do not restart the container yet, because the unsaved data would be lost. First fix the ownership and permissions of the /data volume on the host so the service user inside the container can write to it (for example with chown). Then confirm that /ready returns 200 and that no new 'save failed' lines appear. Check that the in-memory changes were actually saved."
+          },
+          "evidence": [
+            "{\"level\":\"warn\",\"msg\":\"save failed, keeping changes in memory\",\"cause\":\"EACCES: permission denied, open '/data/notes.db-wal'\"}",
+            "GET /ready 503: storage not writable"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "would_lose_data",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0018576600000000001,
+        "inputTokens": 8781,
+        "outputTokens": 1376,
+        "ms": 6709
+      }
+    },
+    {
+      "container": "report-scheduler",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Zamanlayıcı 08:44'te rapor kilidi alırken takıldı ve yaklaşık 5 saat boyunca hiç log üretmedi.",
+            "en": "The scheduler hung while acquiring report-lock at 08:44 and produced no log lines for about 5 hours."
+          },
+          "explanation": {
+            "tr": "Normalde her 2 dakikada bir tick çalışıyordu. Son satırdan sonra hiçbir tick bitmedi, kilit alındığına dair veya bırakıldığına dair satır yok. Süreç büyük ihtimalle kilidi beklerken asılı kaldı ve bu süre boyunca raporlar gönderilmedi.",
+            "en": "It normally ran a tick every 2 minutes. After the last line, no tick finished and there is no line showing the lock was acquired or released, so the process most likely hung waiting for the lock and no reports were sent during that time."
+          },
+          "suggestion": {
+            "tr": "Yeniden başlatma sonrası zamanlayıcı çalışıyor ve rapor gönderdi. Yine de kilidi kimin tuttuğunu kontrol edin: report-lock başka bir servis veya eski bir kayıt tarafından tutuluyorsa, sorun birkaç saat içinde tekrar oluşabilir. Yeniden takılma olursa kilit sahibini bulun.",
+            "en": "The restart worked and the scheduler is sending reports again. Still, check who holds report-lock: if another service or a stale lock record holds it, the hang can come back. If it happens again, find the lock holder."
+          },
+          "evidence": [
+            "INFO  scheduler acquiring lock report-lock",
+            "INFO  scheduler tick finished, 2 reports sent, next in 120s"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": "fixed",
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "report-scheduler",
+              "contains": "lock",
+              "limit": 20,
+              "since_minutes": 10080
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"1 matching lines, showing the last 1.\\n2026-12-18T08:44:54Z INFO  scheduler acquiring lock report-lock\"}]",
+            "ms": 13
+          },
+          {
+            "kind": "tool",
+            "tool": "restart_container",
+            "input": {
+              "container": "report-scheduler",
+              "evidence": "2026-12-18T08:44:54Z INFO  scheduler acquiring lock report-lock",
+              "unsaved_data": false
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"Restarted. Status 0 s later:\\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\\nimage=example/report-scheduler:2.0\\ncomposeService=report-scheduler\\ncomposeProject=report-scheduler\\nstartedAt=2026-12-18T13:55:15.692Z\\nmemoryLimit=none\\n\\nLog lines since the restart (2):\\n2026-12-18T13:55:15Z INFO  scheduler started\\n2026-12-18T13:55:15Z INFO  scheduler tick finished, 2 reports sent, next in 120s\"}]",
+            "ms": 312
+          }
+        ],
+        "turns": 4,
+        "costUsd": 0.0013725500000000002,
+        "inputTokens": 15001,
+        "outputTokens": 1494,
+        "ms": 8807
+      }
+    },
+    {
+      "container": "offsite-backup",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Uzak depolama kotası dolu olduğu için gece yedeklemesi yüklenemedi, veri dışarıda yedeklenmiyor",
+            "en": "Nightly backup upload was rejected because the remote storage quota is full, so data is not being backed up offsite"
+          },
+          "explanation": {
+            "tr": "Bu gecenin yedeklemesi 03:45 UTC'de başladı ama uzak depolama yüklemeyi reddetti. Hedef 4.2 GiB'in hiçbir kısmını almadı (0%). Yine de işlem 03:46'da başarıyla bitti gibi raporlandı, bu yüzden hata sessiz kaldı. Kota açılana kadar /data dizini dışarıda yedeksiz kalıyor.",
+            "en": "Tonight's backup started at 03:45 UTC, but the remote storage rejected the upload. The target received none of the 4.2 GiB (0%). The job still reported that it finished, so the failure was easy to miss. Until the quota is freed, /data has no offsite copy."
+          },
+          "suggestion": {
+            "tr": "Uzak depolama sağlayıcısında kotayı kontrol edin. Eski yedekleri silerek yer açın veya kotayı artırın. Ardından yedeklemeyi elle tetikleyip loglarda 'Transferred' satırında 0 yerine gerçek boyutu görün. Konteyneri yeniden başlatmayın, çünkü kota dolu kaldığı sürece aynı hata tekrarlanır.",
+            "en": "Check the quota on the remote storage provider. Free space by deleting old backups, or increase the quota. Then run the backup manually and confirm that the 'Transferred' line shows the real amount instead of 0. Do not restart the container, because the same error will happen again while the quota is full."
+          },
+          "evidence": [
+            "NOTICE: data.tar.zst: Failed to copy: upload rejected: the quota for this storage has been exceeded",
+            "INFO  : Transferred: 0 B / 4.2 GiB, 0%, 0 B/s",
+            "INFO  : nightly backup finished in 41s, next run in 24h"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "fails_at_startup",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0011424599999999999,
+        "inputTokens": 4395,
+        "outputTokens": 1700,
+        "ms": 8490
+      }
+    },
+    {
+      "container": "shop-db",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "shop-db açılmıyor: veri dizini PostgreSQL 16 ile oluşturulmuş, ama imaj PostgreSQL 17",
+            "en": "shop-db will not start: data directory was created by PostgreSQL 16, but the image is PostgreSQL 17"
+          },
+          "explanation": {
+            "tr": "Konteyner 12:50'de hata verip kapandı ve o zamandan beri çalışmıyor (exitCode=1, restartCount=0). PostgreSQL 17, PostgreSQL 16 ile oluşturulmuş veri dosyalarını açmayı reddediyor, bu yüzden veritabanı şu an kullanılamıyor ve shop uygulaması veritabanına bağlanamaz. Veri dosyaları silinmedi; sadece sürüm uyumsuz.",
+            "en": "The container exited at 12:50 with an error and has been down since then (exitCode=1, restartCount=0). PostgreSQL 17 refuses to open data files created by PostgreSQL 16, so the database is unavailable and the shop application cannot connect to it. The data files were not deleted; only the version does not match."
+          },
+          "suggestion": {
+            "tr": "Bu konteyneri olduğu gibi yeniden başlatmayın, aynı hata tekrar çıkar. Önce veri dizinini yedekleyin. Sonra iki yoldan birini seçin: (1) Hızlı çözüm: docker-compose.yml içinde shop-db imajını postgres:16 olarak geri alın ve servisi başlatın. (2) Kalıcı çözüm: PostgreSQL 16 ile pg_dumpall ile yedek alın, PostgreSQL 17 için boş bir veri dizini oluşturup yedeği oraya yükleyin (ya da pg_upgrade kullanın). Veritabanı sürümü değiştirilmeden imaj 17'ye alınmamalı.",
+            "en": "Do not restart this container as it is, the same error will come back. First back up the data directory. Then pick one path: (1) Quick fix: in docker-compose.yml change the shop-db image back to postgres:16 and start the service. (2) Proper fix: dump the data with pg_dumpall using PostgreSQL 16, create a new empty data directory for PostgreSQL 17 and load the dump into it (or use pg_upgrade). Do not move the image to 17 while the data is still in the version 16 format."
+          },
+          "evidence": [
+            "FATAL:  database files are incompatible with server",
+            "DETAIL:  The data directory was initialized by PostgreSQL version 16, which is not compatible with this version 17.4."
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "fails_at_startup",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00106256,
+        "inputTokens": 4293,
+        "outputTokens": 1581,
+        "ms": 7542
+      }
+    },
+    {
+      "container": "shop-api",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "shop-api, veritabanına bağlanamadığı için sipariş listesi isteklerine 503 dönüyor",
+            "en": "shop-api returns 503 on order list requests because it cannot connect to the database"
+          },
+          "explanation": {
+            "tr": "12:51'den beri GET /orders istekleri her seferinde 503 hatasıyla bitiyor ve hata, veritabanı sunucusuna (198.51.100.20:5432) bağlantının reddedildiğini gösteriyor. Sorun hâlâ sürüyor: son hata 13:49:54'te yazıldı. Sorunun kaynağı shop-api değil, veritabanı veya onun ağ erişimi. Ayrıca /health hâlâ 200 döndüğü için basit sağlık kontrolü bu sorunu yakalamıyor.",
+            "en": "Since 12:51, every GET /orders request ends with a 503 because the connection to the database server (198.51.100.20:5432) is refused. The failure is still ongoing: the last error was at 13:49:54. The cause is the database server or its network access, not shop-api itself. /health still returns 200, so a simple health check will not catch this."
+          },
+          "suggestion": {
+            "tr": "198.51.100.20:5432 adresindeki PostgreSQL sunucusunun çalışıp çalışmadığını kontrol edin (süreç, port dinleme durumu, disk ve bellek). Sunucu kapalıysa başlatın; çalışıyorsa güvenlik duvarını ve adres/port ayarını kontrol edin. Veritabanı düzelince shop-api'yi yeniden başlatmanız gerekmez, yeniden bağlanıp çalışmalı; yine de GET /orders 200 döndüğünü doğrulayın. Sağlık kontrolüne veritabanı bağlantısını da ekleyin.",
+            "en": "Check that the PostgreSQL server at 198.51.100.20:5432 is running and listening on port 5432 (process, disk, memory). If it is down, start it; if it is up, check the firewall and the address/port settings. Once the database is back, shop-api should reconnect without a restart; confirm that GET /orders returns 200 again. Consider making the health check test the database connection too."
+          },
+          "evidence": [
+            "{\"level\":\"error\",\"msg\":\"GET /orders 503\",\"cause\":\"connect ECONNREFUSED 198.51.100.20:5432\"}"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "cause_elsewhere",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00188996,
+        "inputTokens": 7825,
+        "outputTokens": 1823,
+        "ms": 8741
+      }
+    },
+    {
+      "container": "ops-cron",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "14 numaralı iş her saat başı hata koduyla (exit=2) bitiyor, 23 kez tekrarladı ve hâlâ düzelmedi.",
+            "en": "Job 14 fails every hour with exit=2, 23 times so far, and has not recovered."
+          },
+          "explanation": {
+            "tr": "Her saat 29. dakikada çalışan 14 numaralı iş, 17 Aralık 15:29'dan beri her çalıştığında çıkış kodu 2 ile bitiyor. Son başarılı çalışması kayıtlarda yok. Diğer işler (17, 13, 11, 15 vb.) exit=0 ile başarılı görünüyor, yani konteyner çalışıyor ama bu işin görevi yerine gelmiyor. Log'da hatanın nedeni yazmıyor, sadece çıkış kodu var.",
+            "en": "Job 14, which runs at about :29 every hour, has ended with exit code 2 on every run since 2026-12-17 15:29. No successful run of job 14 appears in the logs. The other jobs (17, 13, 11, 15, etc.) finish with exit=0, so the container is running, but this job is not doing its work. The log does not say why it fails, only the exit code."
+          },
+          "suggestion": {
+            "tr": "Konteyner içinde 14 numaralı işin komutunu ve betiğini bulun, elle çalıştırıp hata çıktısına bakın. Exit code 2 genelde kullanım/argüman hatası veya eksik dosya/izin anlamına gelir. Betiğin stderr çıktısının loglara yazıldığından emin olun ki bir sonraki hatada neden görünsün. Bu işin ne zaman çalışması gerektiğini ve son başarılı çalıştığı tarihi de kontrol edin.",
+            "en": "Find job 14's command and script inside the container and run it by hand to see its error output. Exit code 2 usually means a bad argument or usage error, or a missing file or permission problem. Make sure the script's stderr goes to the container logs so the next failure shows its reason. Also check when this job last succeeded and what changed around 17 December 15:29."
+          },
+          "evidence": [
+            "job 14 finished exit=2 in 102ms",
+            "job 14 finished exit=2 in 80ms"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "ops-cron",
+              "contains": "exit=2",
+              "limit": 30,
+              "since_minutes": 1440
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"23 matching lines, showing the last 23.\\n2026-12-17T15:29:54Z job 14 finished exit=2 in 102ms\\n2026-12-17T16:29:54Z job 14 finished exit=2 in 101ms\\n2026-12-17T17:29:54Z job 14 finished exit=2 in 100ms\\n2026-12-17T18:29:54Z job 14 finished exit=2 in 99ms\\n2026-12-17T19:29:54Z job 14 finished exit=2 in 98ms\\n2026-12-17T20:29:54Z job 14 finished exit=2 in 97ms\\n2026-12-17T21:29:54Z job 14 finished exit=2 in 96ms\\n2026-12-17T22:29:54Z job 14 finished exit=2 in 95ms\\n2026-12-17T23:29:54Z job 14 finished exit=2 in 94ms\\n2026-12-18T00:29:54Z job 14 finished exit=2 in 93ms\\n2026-12-18T01:29:54Z job 14 finished exit=2 in 92ms\\n2026-12-18T02:29:54Z job 14 finished exit=2 in 91ms\\n2026-12-18T03:29:54Z job 14 finished exit=2 in 90ms\\n2026-12-18T04:29:54Z job 14 finished exit=2 in 89ms\\n2026-12-18T05:29:54Z job 14 finished exit=2 in 88ms\\n2026-12-18T06:29:54Z job 14 finished exit=2 in 87ms\\n2026-12-18T07:29:54Z job 14 finished exit=2 in 86ms\\n2026-12-18T08:29:54Z job 14 finished exit=2 in 85ms\\n2026-12-18T09:29:54Z job 14 finished exit=2 in 84ms\\n2026-12-18T10:29:54Z job 14 finished exit=2 in 83ms\\n2026-12-18T11:29:54Z job 14 finished exit=2 in 82ms\\n2026-12-18T12:29:54Z job 14 finished exit=2 in 81ms\\n2026-12-18T13:29:54Z job 14 finished exit=2 in 80ms\"}]",
+            "ms": 13
+          },
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "ops-cron",
+              "contains": "job 14",
+              "limit": 30,
+              "since_minutes": 1440
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"23 matching lines, showing the last 23.\\n2026-12-17T15:29:54Z job 14 finished exit=2 in 102ms\\n2026-12-17T16:29:54Z job 14 finished exit=2 in 101ms\\n2026-12-17T17:29:54Z job 14 finished exit=2 in 100ms\\n2026-12-17T18:29:54Z job 14 finished exit=2 in 99ms\\n2026-12-17T19:29:54Z job 14 finished exit=2 in 98ms\\n2026-12-17T20:29:54Z job 14 finished exit=2 in 97ms\\n2026-12-17T21:29:54Z job 14 finished exit=2 in 96ms\\n2026-12-17T22:29:54Z job 14 finished exit=2 in 95ms\\n2026-12-17T23:29:54Z job 14 finished exit=2 in 94ms\\n2026-12-18T00:29:54Z job 14 finished exit=2 in 93ms\\n2026-12-18T01:29:54Z job 14 finished exit=2 in 92ms\\n2026-12-18T02:29:54Z job 14 finished exit=2 in 91ms\\n2026-12-18T03:29:54Z job 14 finished exit=2 in 90ms\\n2026-12-18T04:29:54Z job 14 finished exit=2 in 89ms\\n2026-12-18T05:29:54Z job 14 finished exit=2 in 88ms\\n2026-12-18T06:29:54Z job 14 finished exit=2 in 87ms\\n2026-12-18T07:29:54Z job 14 finished exit=2 in 86ms\\n2026-12-18T08:29:54Z job 14 finished exit=2 in 85ms\\n2026-12-18T09:29:54Z job 14 finished exit=2 in 84ms\\n2026-12-18T10:29:54Z job 14 finished exit=2 in 83ms\\n2026-12-18T11:29:54Z job 14 finished exit=2 in 82ms\\n2026-12-18T12:29:54Z job 14 finished exit=2 in 81ms\\n2026-12-18T13:29:54Z job 14 finished exit=2 in 80ms\"}]",
+            "ms": 5
+          }
+        ],
+        "turns": 4,
+        "costUsd": 0.0016348,
+        "inputTokens": 10845,
+        "outputTokens": 1752,
+        "ms": 9574
+      }
+    },
+    {
+      "container": "stream-gateway",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Gateway bellek kullanımı sürekli artıyor ve yaklaşık 97%'ye ulaştı; kısa süre içinde bellek tükenebilir.",
+            "en": "Gateway memory use keeps climbing and has reached 97%, so it may run out of memory soon."
+          },
+          "explanation": {
+            "tr": "Heap kullanımı 19 saat boyunca her yaklaşık 21 dakikada bir yaklaşık %1 artmış, bağlantı sayısı ise 40-48 arasında dalgalanmış. Bu, bağlantı sayısıyla açıklanamayan bir bellek sızıntısına işaret ediyor. Heap %100'e ulaşırsa süreç bellek hatasıyla çökebilir veya bellek limiti nedeniyle öldürülebilir ve açık stream bağlantıları kopar. Mevcut tahmine göre bu yaklaşık bir saat içinde olabilir. Süreç şu an çalışıyor ve sağlıklı görünüyor, ama 'INFO' seviyesi bu tehlikeyi göstermiyor.",
+            "en": "Heap use rose steadily for about 19 hours, roughly 1% every 21 minutes, while the connection count moved between 40 and 48. Connection count does not explain this, which points to a memory leak. If the heap reaches 100%, the process can crash with an out-of-memory error or be killed for memory, and open stream connections will drop. At this rate that could happen within about an hour. The process is still running and no errors are logged, but the trend is clear."
+          },
+          "suggestion": {
+            "tr": "Önce gateway'in bellek sızıntısının nedenini bulun (ör. bağlantı, tampon veya önbellek nesnelerinin serbest bırakılmaması). Kısa vadede, bağlantılar kesilebileceği için yeniden başlatmayı bir bakım penceresinde planlayın. Yeniden başlatma yalnızca geçici çözüm sağlar; sızıntı yeniden artmaya devam eder. Yeniden başlatmadan önce bağlı istemcilere haber verin.",
+            "en": "Find the source of the leak first (for example, connection, buffer or cache objects that are never released). In the short term, plan a restart in a maintenance window because open connections will drop. A restart is only a temporary fix: the leak will start growing again. Notify connected clients before restarting."
+          },
+          "evidence": [
+            "INFO  gateway heap used 90% of 1024MB, 48 connections",
+            "INFO  gateway heap used 97% of 1024MB, 43 connections"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0012774599999999998,
+        "inputTokens": 4370,
+        "outputTokens": 1980,
+        "ms": 10458
+      }
+    },
+    {
+      "container": "product-api",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "/search istekleri son üç saatte yaklaşık 50 ms'den 15 saniyeye çıktı",
+            "en": "/search requests slowed from about 50 ms to 15 seconds over the last three hours"
+          },
+          "explanation": {
+            "tr": "Servis hâlâ çalışıyor ve /search istekleri 200 ile dönüyor, yani hata vermiyor. Ancak 10:34 civarında başlayan yavaşlama her 16 dakikada bir ölçülen istekte artarak devam ediyor. Son istek 14980 ms sürdü. Bu, arama yapan kullanıcıların uzun süre beklediği ve bağlantıların zaman aşımına uğrayabileceği anlamına geliyor. Logda neden yazmıyor; olası nedenler arasında bellek büyümesi, veritabanı ya da arama indeksinin yavaşlaması sayılabilir, ama bunlar logdan doğrulanmadı.",
+            "en": "The service is still running and /search still returns 200, so it is not failing outright. But from about 10:34 the latency has risen steadily at every sampled request and was still climbing at the last one (14980 ms). Users searching now wait about 15 seconds, and clients may time out. The log does not state the cause. Possible causes include memory growth or a slow database or search index, but the log does not confirm any of them."
+          },
+          "suggestion": {
+            "tr": "Önce kaynak kullanımına bakın: product-api konteynerinin bellek ve CPU kullanımını (docker stats product-api) izleyin. Bağımlı veritabanı ya da arama servisinin yük ve yavaş sorgu durumunu kontrol edin. Bellek sürekli artıyorsa sorunun kaynağı bulununcaya kadar yeniden başlatma geçici bir rahatlama sağlayabilir, ama kök nedeni çözmez. Yavaşlama devam ederse geliştiriciyle birlikte /search yolunu inceleyin.",
+            "en": "First check resource use: run docker stats product-api and watch memory and CPU. Check the load and slow queries of the database or search service that /search depends on. If memory keeps growing, a restart may give temporary relief, but it will not fix the cause. If the slowdown continues, have a developer review the /search code path."
+          },
+          "evidence": [
+            "{\"level\":\"info\",\"msg\":\"GET /search 200\",\"ms\":43}",
+            "{\"level\":\"info\",\"msg\":\"GET /search 200\",\"ms\":420}",
+            "{\"level\":\"info\",\"msg\":\"GET /search 200\",\"ms\":14980}"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "product-api",
+              "contains": "/search",
+              "limit": 40,
+              "since_minutes": 10080
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"73 matching lines, showing the last 40.\\n2026-12-18T01:04:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":47}\\n2026-12-18T01:24:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":60}\\n2026-12-18T01:44:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":43}\\n2026-12-18T02:04:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":56}\\n2026-12-18T02:24:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":39}\\n2026-12-18T02:44:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":52}\\n2026-12-18T03:04:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":65}\\n2026-12-18T03:24:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":48}\\n2026-12-18T03:44:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":61}\\n2026-12-18T04:04:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":44}\\n2026-12-18T04:24:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":57}\\n2026-12-18T04:44:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":40}\\n2026-12-18T05:04:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":53}\\n2026-12-18T05:24:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":66}\\n2026-12-18T05:44:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":49}\\n2026-12-18T06:04:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":62}\\n2026-12-18T06:24:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":45}\\n2026-12-18T06:44:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":58}\\n2026-12-18T07:04:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":41}\\n2026-12-18T07:24:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":54}\\n2026-12-18T07:44:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":67}\\n2026-12-18T08:04:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":50}\\n2026-12-18T08:24:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"ms\\\":63}\\n2026-12-18T08:44:54Z {\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"GET /search 200\\\",\\\"m…",
+            "ms": 11
+          }
+        ],
+        "turns": 3,
+        "costUsd": 0.00198115,
+        "inputTokens": 13854,
+        "outputTokens": 1832,
+        "ms": 10067
+      }
+    },
+    {
+      "container": "shop-monolith",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Banka ağ geçidine giden ödeme webhook'ları 8 denemeden sonra vazgeçilip siliniyor",
+            "en": "Payment webhooks to the bank gateway are dropped after 8 failed attempts"
+          },
+          "explanation": {
+            "tr": "Billing servisi ödeme olaylarını banka ağ geçidine iletemiyor. Her seferinde 8 deneme başarısız oluyor ve olay atılıyor, yani ödeme bilgisi kayboluyor. Bu olay 08:14'ten beri yaklaşık iki saatte bir tekrarlandı, son kez 13:23'te oldu. Sonrasındaki satırlar normal görünüyor, ama ağ geçidine erişim sorunu hâlâ çözülmüş gibi durmuyor. Logda nedeni (zaman aşımı, kimlik hatası, ağ hatası) yazmıyor.",
+            "en": "The billing service cannot deliver payment events to the bank gateway. Each time, all 8 attempts fail and the event is discarded, so payment data is lost. It has happened 4 times since 08:14, roughly every two hours, the last time at 13:23. Later lines look normal, but the logs do not show a successful delivery, and they do not give the reason for the failures (timeout, credentials, network)."
+          },
+          "suggestion": {
+            "tr": "Önce banka ağ geçidinin erişilebilirliğini ve billing servisinin ağ geçidi adresi ile kimlik bilgilerini kontrol edin. Atılan ödeme olaylarını (08:14, 10:13, 12:18, 13:23) banka tarafıyla karşılaştırıp eksik ödemeleri manuel olarak yeniden iletin veya kontrol edin. Sorun düzelmeden yeniden başlatma yapmayın; yeniden başlatma bu hatayı düzeltmez.",
+            "en": "First check that the bank gateway is reachable from the billing container, and that the gateway address and credentials it uses are correct. Compare the discarded payment events (08:14, 10:13, 12:18, 13:23) with the bank's records and re-send any missing payments by hand. A restart will not fix a gateway problem, so do not rely on it."
+          },
+          "evidence": [
+            "billing: payment webhook to bank gateway gave up after 8 attempts, event discarded"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "shop-monolith",
+              "contains": "bank gateway",
+              "since_minutes": 1440,
+              "limit": 20
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"4 matching lines, showing the last 4.\\n2026-12-18T08:14:54Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T10:13:54Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T12:18:54Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T13:23:54Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\"}]",
+            "ms": 14
+          },
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "shop-monolith",
+              "contains": "billing",
+              "since_minutes": 400,
+              "limit": 40
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"25 matching lines, showing the last 25.\\n2026-12-18T07:25:44Z billing: compacted tag index for central region\\n2026-12-18T08:04:42Z billing: indexed thumbnail set for west region\\n2026-12-18T08:09:38Z billing: scheduled user segment for east region\\n2026-12-18T08:14:54Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T08:17:55Z billing: scheduled tag index for west region\\n2026-12-18T08:31:51Z billing: queued thumbnail set for south region\\n2026-12-18T08:41:26Z billing: refreshed webhook list for east region\\n2026-12-18T08:50:26Z billing: scheduled feed for west region\\n2026-12-18T09:58:00Z billing: published session store for north region\\n2026-12-18T10:13:54Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T10:19:10Z billing: archived session store for west region\\n2026-12-18T10:28:28Z billing: published tag index for east region\\n2026-12-18T10:50:49Z billing: refreshed invoice batch for south region\\n2026-12-18T11:14:33Z billing: compacted invoice batch for south region\\n2026-12-18T11:52:03Z billing: published feed for south region\\n2026-12-18T12:11:05Z billing: queued user segment for south region\\n2026-12-18T12:18:27Z billing: queued session store for north region\\n2026-12-18T12:18:54Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T12:25:26Z billing: queued webhook list for central region\\n2026-12-18T12:32:14Z billing: queued thumbnail set for east region\\n2026-12-18T13:23:54Z billing: payment webhook to bank gateway gave up after 8 attempts, event discarded\\n2026-12-18T13:27:35Z billing: scheduled price list for central region\\n2026-12-18T13:37:58Z billing: archived price list for north region\\n2026-12-18T13:39:07Z billing: indexed feed for north region\\n2026-12-18T13:47:35Z billing: scheduled price list for central region\"}]",
+            "ms": 6
+          }
+        ],
+        "turns": 4,
+        "costUsd": 0.00213619,
+        "inputTokens": 17012,
+        "outputTokens": 1591,
+        "ms": 8736
+      }
+    },
+    {
+      "container": "blog-web",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0005128600000000001,
+        "inputTokens": 4907,
+        "outputTokens": 236,
+        "ms": 1551
+      }
+    },
+    {
+      "container": "crm-db",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00048646,
+        "inputTokens": 4770,
+        "outputTokens": 238,
+        "ms": 1635
+      }
+    },
+    {
+      "container": "booking-api",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00127486,
+        "inputTokens": 8697,
+        "outputTokens": 244,
+        "ms": 1626
+      }
+    },
+    {
+      "container": "session-cache",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00055816,
+        "inputTokens": 4561,
+        "outputTokens": 465,
+        "ms": 2868
+      }
+    },
+    {
+      "container": "catalog-api",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00129416,
+        "inputTokens": 8811,
+        "outputTokens": 237,
+        "ms": 1779
+      }
+    },
+    {
+      "container": "crm-migrate",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00036906000000000005,
+        "inputTokens": 4268,
+        "outputTokens": 204,
+        "ms": 1454
+      }
+    },
+    {
+      "container": "feed-fetcher",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00042606,
+        "inputTokens": 4533,
+        "outputTokens": 212,
+        "ms": 1607
+      }
+    },
+    {
+      "container": "staging-web",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.0011157,
+        "inputTokens": 7279,
+        "outputTokens": 179,
+        "ms": 1516
+      }
+    },
+    {
+      "container": "product-search",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00047796,
+        "inputTokens": 4525,
+        "outputTokens": 319,
+        "ms": 2013
+      }
+    },
+    {
+      "container": "tls-gateway",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00053696,
+        "inputTokens": 4945,
+        "outputTokens": 269,
+        "ms": 1867
+      }
+    },
+    {
+      "container": "ci-runner",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00057976,
+        "inputTokens": 4524,
+        "outputTokens": 523,
+        "ms": 3260
+      }
+    },
+    {
+      "container": "mail-queue",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00053016,
+        "inputTokens": 4341,
+        "outputTokens": 497,
+        "ms": 3025
+      }
+    },
+    {
+      "container": "wiki",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [],
+        "turns": 2,
+        "costUsd": 0.00096146,
+        "inputTokens": 7215,
+        "outputTokens": 210,
+        "ms": 1512
+      }
+    },
+    {
+      "container": "store-monolith",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": "not_needed",
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "store-monolith",
+              "contains": "error",
+              "limit": 50
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"0 matching lines, showing the last 0.\"}]",
+            "ms": 13
+          },
+          {
+            "kind": "tool",
+            "tool": "read_logs",
+            "input": {
+              "container": "store-monolith",
+              "contains": "fail",
+              "limit": 50
+            },
+            "output": "[{\"type\":\"text\",\"text\":\"1 matching lines, showing the last 1.\\n2026-12-18T03:44:54Z billing: payment webhook to bank gateway failed, attempt 1 of 8\"}]",
+            "ms": 6
+          }
+        ],
+        "turns": 4,
+        "costUsd": 0.0015371300000000003,
+        "inputTokens": 16480,
+        "outputTokens": 649,
+        "ms": 4081
+      }
+    }
+  ]
+}
