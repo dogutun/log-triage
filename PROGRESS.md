@@ -129,6 +129,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
   - **README'de adı geçmeyen konular vardı:** multi-agent, loop engineering, guardrail'ler ve Skill'in neden kullanılmadığı.
 - Yeni kodla injection seti gerçek modelle bir kez daha koşuldu: 4/4 arıza bulundu, 0/2 yanlış alarm, sızıntı yok. Bu koşu yayınlanan sonuçlara eklenmedi.
 - Bilerek bırakılanlar: hazır bir red teaming aracı, düşünme bütçesinin (effort) ayarlanması ve adımların panelde canlı akması. Effort değişirse bütün setlerin yeniden ölçülmesi gerekir.
+- README'ye "Nasıl doğrulanır" bölümü eklendi: her iddianın yanında onu gösteren dosya ya da komut var, model çağırmadan denenebiliyor. Temiz bir klonda denendi.
 
 ---
 

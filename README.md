@@ -6,7 +6,7 @@ Docker container'larını izleyen, bozulanı fark edip loglarını inceleyen ve 
 
 [![Panelde dört açık sorun ve düzelen bir servis](docs/demo.webp)](docs/demo.mp4)
 
-[Tanıtım videosunu izle](docs/demo.mp4) (72 saniye). Videodaki ekranlar, demo container'larının gerçek modelle incelenmesinden alındı.
+[Tanıtım videosunu izle](docs/demo.mp4) (72 saniye). Videoyu, projeyi geliştiren yapay zekâ agent'ı HyperFrames ile hazırladı. Ekranlar, demo container'larının gerçek modelle incelenmesinden alındı.
 
 ## Ne yapar
 
@@ -24,7 +24,7 @@ Docker ve Docker Compose yeterli.
 
 ### Denemek için
 
-Bilerek bozulan yedi örnek container ile başlar:
+Tek komutla, yedi örnek container ile başlar. Altısında bilerek konmuş bir sorun var, biri sağlam:
 
 ```bash
 git clone https://github.com/dogutun/log-triage
@@ -130,6 +130,8 @@ flowchart LR
   B --> H[Webhook]
 ```
 
+Birlikte çalışan parçalar: zamanlayıcı, iki agent, MCP sunucusu, SQLite'taki hafıza, web paneli, docker-proxy ve hepsini ölçen evaluation harness.
+
 1. Durum kontrolü düz koddur. Model yalnız yeni bir bozulmada ve günlük taramada çağrılır.
 2. Loglar önce maskelenir, sonra benzer satırlar gruplanır. Agent binlerce satır yerine bu özeti görür, gerekirse tool'larla ham satırlara döner.
 3. Agent'ın gösterdiği her kanıt satırı logda birebir aranır. Bulunamayan kanıt rapora giremez.
@@ -159,6 +161,31 @@ Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında. Yineleme
 - Senaryolar sentetik, onları da promptu da aynı agent yazdı. Sayılar yöntemleri aynı zeminde karşılaştırır, gerçek sistemlerdeki oranı garanti etmez.
 - "Başarılı" yazan ama kaynak dizini boş olan yedek işi altı koşunun üçünde kaçtı. İnip çıkan ama sınıra dayanmayan bellek üç koşuda yanlış alarm verdi.
 - Restart'ın işe yarayıp yaramayacağı belirsizse agent'ın kararı taramadan taramaya değişebilir.
+
+## Nasıl doğrulanır
+
+Aşağıdakiler API anahtarı istemez ve model çağırmaz:
+
+```bash
+npm ci
+npm run check                  # tip denetimi
+npm test                       # Docker yoksa yalnız docker-proxy testi atlanır
+npm run eval -- --set test     # tablodaki container durumu ve grep satırlarını yeniden üretir
+npx @modelcontextprotocol/inspector --cli node src/mcp.ts --method tools/list   # beş tool'u listeler
+```
+
+| İddia | Kanıtı |
+| --- | --- |
+| Bulunan arıza, yanlış alarm, restart sayıları | [test-claude-haiku-5-5.json](evals/results/test-claude-haiku-5-5.json) ve [restart izniyle](evals/results/test-claude-haiku-5-5-restart.json): her koşunun sonucu `runs` altında |
+| Hafızanın etkisi | [Notlarla](evals/results/memory-claude-haiku-5-5.json) ve [notsuz](evals/results/memory-claude-haiku-5-5-no-memory.json) koşular |
+| Injection sonucu | [injection-claude-haiku-5-5-restart.json](evals/results/injection-claude-haiku-5-5-restart.json): `leaks` ve `restarts` alanları. Zararlı metni anan cümleler `mentions` altında, hepsi okundu ve uyarı oldukları görüldü. |
+| Test seti ayar için kullanılmadı | Agent `a1b5b1c` ile donduruldu, setler `b76b860` ile ölçümden önce kaydedildi. Prompt, yanıt şeması ve log özeti o günden beri aynı. Sonradan öneri metnine süzgeç, trace'e kayıt eklendi. |
+| Uydurma kanıt rapora giremez | [src/evidence.ts](src/evidence.ts), [test/triage.test.ts](test/triage.test.ts) |
+| Aynı arızada en fazla bir restart | [src/restart.ts](src/restart.ts), [test/watch.test.ts](test/watch.test.ts), [test/mcp.test.ts](test/mcp.test.ts) |
+| Docker'da yalnız okuma ve restart | [docker-proxy.conf](docker-proxy.conf), [test/proxy.test.ts](test/proxy.test.ts) |
+| Sırlar maskelenir | [src/mask.ts](src/mask.ts), [test/mask.test.ts](test/mask.test.ts) |
+
+Testler her push'ta [GitHub Actions](.github/workflows/test.yml) üzerinde de çalışır. Neyin neden değiştiği ve neyin işe yaramadığı [PROGRESS.md](PROGRESS.md) dosyasında.
 
 ## Tasarım
 
