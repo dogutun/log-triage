@@ -1,0 +1,70 @@
+{
+  "durum": {
+    "faults": 10,
+    "flagged": 5,
+    "found": 1,
+    "clean": 10,
+    "falseAlarms": 1,
+    "quotedLines": 6,
+    "misses": [
+      "disk-full",
+      "smtp-auth",
+      "cert-expired",
+      "missing-env",
+      "port-in-use",
+      "volume-permission",
+      "silent-hang",
+      "backup-quota",
+      "db-upgrade-cascade"
+    ],
+    "falseAlarmIds": [
+      "user-stopped"
+    ]
+  },
+  "grep (ERROR, FATAL)": {
+    "faults": 10,
+    "flagged": 2,
+    "found": 2,
+    "clean": 10,
+    "falseAlarms": 2,
+    "quotedLines": 11,
+    "misses": [
+      "oom",
+      "smtp-auth",
+      "cert-expired",
+      "missing-env",
+      "port-in-use",
+      "volume-permission",
+      "silent-hang",
+      "backup-quota"
+    ],
+    "falseAlarmIds": [
+      "db-client-errors",
+      "health-blip"
+    ]
+  },
+  "grep -i (error, fatal, panic, exception, fail)": {
+    "faults": 10,
+    "flagged": 7,
+    "found": 7,
+    "clean": 10,
+    "falseAlarms": 9,
+    "quotedLines": 272,
+    "misses": [
+      "oom",
+      "smtp-auth",
+      "silent-hang"
+    ],
+    "falseAlarmIds": [
+      "bot-scan",
+      "db-client-errors",
+      "startup-retry",
+      "redis-warning",
+      "scary-words",
+      "one-shot-job",
+      "rate-limit-recovered",
+      "health-blip",
+      "cert-renewed"
+    ]
+  }
+}

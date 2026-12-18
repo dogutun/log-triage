@@ -14,6 +14,7 @@ Node 24 gerekir.
 npm install
 npm run check
 npm test
+npm run eval
 ```
 
 ## Gizlilik

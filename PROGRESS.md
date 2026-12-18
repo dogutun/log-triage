@@ -13,6 +13,18 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 - İzolasyon gerçek oturumda denetlendi: agent yalnız `mcp__log-triage__list_containers` ve SDK'nın kendi `StructuredOutput` tool'unu görüyor. SDK'nın yerleşik plugin'leri yine de listede. Aralarında AGENTS.md ile ilgili olan bulunduğu için agent boş bir dizinde çalıştırılıyor.
 - Aynı basit soruda iki model de doğru yanıt verdi. SDK'nın maliyet tahmini Haiku 5.5 için 0,0005 dolar, Sonnet 5.5 için 0,0071 dolar. Seçim 4. adımda geliştirme setiyle yapılacak.
 - Node 24 TypeScript dosyalarını doğrudan çalıştırdığı için derleme adımı yok. `tsc` yalnız tip denetimi yapıyor.
+- **2. adım bitti.** Sahte Docker API'si, 20 senaryoluk geliştirme seti, puanlama ve model kullanmayan taban ölçüm yazıldı (`npm run eval`).
+- Docker belgesi log ucunun `Content-Type` göndermeyebileceğini söylüyor. Log biçimi bu yüzden container'ın `Tty` ayarından okunuyor.
+- "Bulunan arıza" sıkı tanımlandı: container'ı işaretlemek yetmez, gösterilen satır arızanın nedenini de içermeli. Yalnız işaretlenenler ayrı sütunda.
+
+| Geliştirme seti | Bulunan arıza | Fark edilen | Yanlış alarm | Gösterilen satır |
+| --- | --- | --- | --- | --- |
+| Yalnız container durumu | 1/10 | 5/10 | 1/10 | 6 |
+| `grep` (ERROR, FATAL) | 2/10 | 2/10 | 2/10 | 11 |
+| `grep -i` (error, fatal, panic, exception, fail) | 7/10 | 7/10 | 9/10 | 272 |
+
+- Çıkan sonuç: arızaların yarısında container ayakta ve sağlıklı görünüyor, yani durum kontrolü tek başına yetmiyor. `grep` genişledikçe arızaları yakalıyor ama neredeyse her temiz container'da alarm veriyor.
+- Sınır: senaryolar sentetik ve bu projeyi geliştiren agent yazdı. Temiz loglara bilerek ürkütücü satırlar kondu, bu `grep`'in yanlış alarmını yükseltiyor. Sayılar gerçek sistemlerdeki oranı göstermez, yöntemleri aynı zeminde karşılaştırır.
 
 ---
 
@@ -85,7 +97,7 @@ Harness, Docker Engine API'sinin kullandığımız uçlarını taklit eden küç
 
 | Karşılaştırma | Neyi gösterir |
 | --- | --- |
-| `grep ERROR\|FATAL` | Agent'a gerçekten gerek var mı |
+| Container durumu ve `grep` | Agent'a gerçekten gerek var mı |
 | Hafızasız agent | Temel başarı |
 | Hafızalı agent | Geri bildirim yanlış alarmı azaltıyor mu, arıza kaçırtıyor mu |
 
@@ -128,7 +140,7 @@ Hafıza ölçümünde notlar geliştirme setindeki servislerin gürültüsünden
 ## Adımlar
 
 - [x] 1. Kurulum: AGENTS.md, CLAUDE.md, README taslağı, `.env.example`, ilk commit. Agent SDK ile MCP sunucusunun birlikte çalıştığı küçük deneme.
-- [ ] 2. Sahte Docker API'si, geliştirme seti, puanlama ve `grep` ölçümü.
+- [x] 2. Sahte Docker API'si, geliştirme seti, puanlama ve `grep` ölçümü.
 - [ ] 3. MCP sunucusu, maskeleme, log özeti. MCP Inspector testi.
 - [ ] 4. Triage agent'ı, hook'lar, kanıt kontrolü. Model seçimi.
 - [ ] 5. Zamanlayıcı, restart tool'u ve sonrası inceleme, birleştirme agent'ı.
