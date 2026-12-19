@@ -46,6 +46,9 @@ const TEXT = {
     closeDone: 'Olay kapatıldı. Container hâlâ bozuksa bir sonraki kontrolde yeniden incelenir.',
     noise: 'Bu gürültü',
     noiseDone: 'Not alındı. Agent bunu sonraki incelemelerde bilecek.',
+    noisy: 'Gürültü',
+    notNoise: 'Gürültü değil',
+    notNoiseDone: 'İşaret kaldırıldı. Agent bu bulguyu yeniden raporlayabilir.',
     containersTitle: "Container'lar",
     containersHint:
       'Yeniden başlatma izni verdiğiniz container bozulursa agent onu olay başına en fazla bir kez yeniden başlatır ve sonrasını kontrol eder.',
@@ -148,6 +151,9 @@ const TEXT = {
     closeDone: 'Incident closed. If the container is still broken, the next check will inspect it again.',
     noise: 'This is noise',
     noiseDone: 'Noted. The agent will know this in future inspections.',
+    noisy: 'Noise',
+    notNoise: 'Not noise',
+    notNoiseDone: 'Mark removed. The agent may report this finding again.',
     containersTitle: 'Containers',
     containersHint:
       'If a container you allow to be restarted breaks, the agent restarts it at most once per incident and checks the result.',
@@ -316,7 +322,7 @@ function findingBody(f) {
 }
 
 function incidentStatus(i) {
-  if (i.closed_at) return status('quiet', t().closed);
+  if (i.closed_at) return status('quiet', i.noise ? t().noisy : t().closed);
   if (i.restart_outcome === 'fixed') return status('good', t().fixed);
   if (!i.active) return status('quiet', t().quiet);
   const severity = i.findings.some((f) => f.severity === 'critical') ? 'critical' : 'warning';
@@ -357,6 +363,7 @@ function incidentCard(i, all, nested = false) {
         { class: 'actions' },
         !i.closed_at && h('button', { type: 'button', onclick: () => act(`/api/incidents/${i.id}/close`, {}, t().closeDone) }, t().close),
         !i.closed_at && h('button', { type: 'button', onclick: () => act(`/api/incidents/${i.id}/noise`, {}, t().noiseDone) }, t().noise),
+        i.noise && h('button', { type: 'button', onclick: () => act(`/api/incidents/${i.id}/noise/undo`, {}, t().notNoiseDone) }, t().notNoise),
         h('a', { href: `#/steps/${encodeURIComponent(i.container)}` }, t().steps),
       ),
     ),

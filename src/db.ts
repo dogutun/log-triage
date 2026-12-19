@@ -207,7 +207,7 @@ export function incidentById(id: number): Incident | null {
   return row ? toIncident(row) : null;
 }
 
-export type Note = { id: number; container: string; at: number; title: { tr: string; en: string }; evidence: string[] };
+export type Note = { id: number; container: string; incident_id: number | null; at: number; title: { tr: string; en: string }; evidence: string[] };
 
 export function notes(container?: string): Note[] {
   return db()
@@ -238,4 +238,11 @@ export function pastIncidents(container: string): Incident[] {
 
 export function deleteNote(id: number): void {
   db().prepare('DELETE FROM note WHERE id = ?').run(id);
+}
+
+// Gürültü işaretini geri alır: notlar silinir, olay işaretten önceki haliyle yeniden açılır.
+// Container'ın bu arada açılmış başka bir olayı varsa one_open_incident izin vermez, eskisi kapalı kalır.
+export function undoNoise(incidentId: number): void {
+  const { changes } = db().prepare('DELETE FROM note WHERE incident_id = ?').run(incidentId);
+  if (changes) db().prepare('UPDATE OR IGNORE incident SET closed_at = NULL WHERE id = ?').run(incidentId);
 }

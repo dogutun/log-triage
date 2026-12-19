@@ -88,6 +88,26 @@ test('panel: yabancı siteden erişim engeli, container seçimi, olay kapatma ve
   await call(`/api/notes/${notes()[0]!.id}/delete`, {});
   assert.equal(notes().length, 0);
   assert.equal((await call('/api/incidents/999/close', {})).code, 404);
+
+  // Gürültü işaretini geri alma
+  const noise = async (id: number) => (await call('/api/state')).data.incidents.find((i: { id: number }) => i.id === id).noise;
+  await call(`/api/incidents/${second.id}/noise/undo`, {});
+  assert.equal(openIncident('shop-db'), null, 'gürültü işareti olmayan kapalı olay açılmaz');
+  const third = problem('shop-db');
+  await call(`/api/incidents/${third.id}/noise`, {});
+  assert.equal(await noise(third.id), true);
+  assert.equal(activeIncidents().length, 0, 'gürültü denen olay açık sorun sayılmaz');
+  assert.equal((await call(`/api/incidents/${third.id}/noise/undo`, {})).code, 200);
+  assert.equal(await noise(third.id), false);
+  assert.equal(notes().length, 0);
+  assert.deepEqual(activeIncidents().map((i) => i.id), [third.id], 'olay önceki haliyle geri gelir');
+
+  await call(`/api/incidents/${third.id}/noise`, {});
+  const fourth = problem('shop-db');
+  await call(`/api/incidents/${third.id}/noise/undo`, {});
+  assert.equal(notes().length, 0);
+  assert.deepEqual(activeIncidents().map((i) => i.id), [fourth.id], 'araya yeni olay girdiyse eskisi kapalı kalır');
+  assert.equal((await call('/api/incidents/999/noise/undo', {})).code, 404);
 });
 
 test('panel parolası: yanlış ve eksik parola 401 alır, doğru parola her adresten açar', async (t) => {

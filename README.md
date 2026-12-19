@@ -15,7 +15,7 @@ Docker container'larını izleyen, bozulanı fark edip loglarını inceleyen ve 
 - Sorunun nedenini, logdaki kanıtını ve sıradaki adımı yazar. Uygunsa docker-compose önerisi de gösterir, hiçbir dosyayı değiştirmez.
 - Aynı nedenden çıkan sorunları tek kartta toplar. Veritabanı düştüğü için hata veren servis ayrı bir sorun gibi görünmez.
 - Restart izni verdiğin container'ı aynı arıza için en fazla bir kez yeniden başlatır. Veri yalnız bellekte duruyorsa izin olsa bile başlatmaz.
-- "Bu gürültü" dediğin bulguyu hatırlar, bir daha raporlamaz.
+- "Bu gürültü" dediğin bulguyu hatırlar, bir daha raporlamaz. Vazgeçersen aynı karttaki "Gürültü değil" ile geri alırsın.
 - İstersen yeni sorunları webhook ile gönderir.
 
 ## Kurulum

@@ -14,6 +14,7 @@ import {
   recentIncidents,
   runsOf,
   setContainer,
+  undoNoise,
   updateIncident,
 } from './db.ts';
 import { listContainers } from './docker.ts';
@@ -90,6 +91,8 @@ async function state(model: string) {
     return [];
   });
   const runs = new Map(lastRuns().map((r) => [r.container, r]));
+  const noted = notes();
+  const noise = new Set(noted.map((n) => n.incident_id));
   return {
     model,
     ...progress,
@@ -100,8 +103,8 @@ async function state(model: string) {
       .filter((c) => !c.ignored)
       .map((c) => ({ ...c, mode: containerRow(c.name).mode, inspectedAt: runs.get(c.name)?.at ?? null }))
       .sort((a, b) => a.name.localeCompare(b.name)),
-    incidents: recentIncidents(),
-    notes: notes(),
+    incidents: recentIncidents().map((i) => ({ ...i, noise: noise.has(i.id) })),
+    notes: noted,
   };
 }
 
@@ -142,9 +145,11 @@ function routes(model: string): Route[] {
       async ([id]) => {
         const i = incident(id!);
         addNote(i.container, i.findings, i.id);
-        updateIncident(i.id, { active: false, closed_at: Date.now() });
+        // active değişmez: işaret geri alınırsa olay önceki haline dönsün
+        updateIncident(i.id, { closed_at: Date.now() });
       },
     ],
+    ['POST', /^\/api\/incidents\/(\d+)\/noise\/undo$/, async ([id]) => undoNoise(incident(id!).id)],
     ['POST', /^\/api\/notes\/(\d+)\/delete$/, async ([id]) => deleteNote(Number(id))],
     [
       'POST',

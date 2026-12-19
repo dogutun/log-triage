@@ -4,6 +4,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 
 ## 2026-12-19
 
+- **"Bu gürültü" geri alınabiliyor.** Kullanıcı bir bulguyu gürültü saydı, sonra vazgeçti ama geri alamadı. Notu silen düğme vardı, ama Container'lar sayfasının en altındaydı, bulgunun kartında ne işaret ne de geri alma yolu görünüyordu. Kart artık "Gürültü" yazıyor ve "Gürültü değil" düğmesi taşıyor. Düğme notları siler, olayı işaretten önceki haliyle yeniden açar. Container'ın bu arada başka bir olayı açıldıysa yalnız notlar silinir. Agent'ın promptu, şeması ve özeti değişmedi.
 - Ürün gerçek bir sunucuda ilk günlük taramasını yaptı. Bulgular ve agent'ın gördüğü özetler tek tek okundu, en önemli açık kapatıldı:
   - **Çok log yazan container'ın gününün yalnız bir kısmı okunuyordu ve bunu kimse bilmiyordu.** Sınır 20 bin satırdı. Üç container bu sınıra takıldı, birinin yalnız son 48 dakikası incelenip sorunsuz sayıldı. Bir başkasında agent, okunan ilk satırın saatini sorunun başlangıcı sandı.
   - Sınır 100 bin satıra çıktı (ölçüm: en çok 300 MB bellek, 1 saniyenin altında). Log yine de kesilirse özet bunu söylüyor.
