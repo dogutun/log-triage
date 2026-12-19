@@ -139,7 +139,7 @@ flowchart LR
 
 Birlikte çalışan parçalar: zamanlayıcı, iki agent, MCP sunucusu, SQLite'taki hafıza, web paneli, docker-proxy ve hepsini ölçen evaluation harness.
 
-1. Durum kontrolü düz koddur. Model yalnız yeni bir bozulmada ve günlük taramada çağrılır.
+1. Durum kontrolü düz koddur. Model yalnız yeni bir bozulmada ve günlük taramada çağrılır. Durumundan bozuk bulunan container 10 dakika sağlam kalınca sorun düzelmiş sayılır.
 2. Loglar önce maskelenir, sonra benzer satırlar gruplanır. Agent binlerce satır yerine bu özeti görür, gerekirse tool'larla ham satırlara döner.
 3. Agent'ın gösterdiği her kanıt satırı logda birebir aranır. Bulunamayan kanıt rapora giremez.
 4. Restart kararını agent verir, sınırları kod koyar: kullanıcı izni, arıza başına tek hak, geçerli kanıt. "Düzeldi" sonucunu da Docker'ın bildirdiği durum doğrular.

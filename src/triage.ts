@@ -205,7 +205,8 @@ export async function triage(
   if (!lines.length && !isBroken(detail)) {
     // Son 24 saatte log satırıyla sorun bulunan, o günden beri yeniden başlamamış container'ın logu boş olamaz.
     // Boş geldiyse okunamamıştır ya da silinmiştir: sorunun düzeldiği sonucu çıkmaz.
-    const seen = earlier?.findings.length ? earlier.last_seen_at : 0;
+    // Düzeldiği zaten görülmüş olayda boş log bir şeyi değiştirmez.
+    const seen = earlier?.active && earlier.findings.length ? earlier.last_seen_at : 0;
     if (seen > startedAt - sinceMs && Date.parse(detail.startedAt) < seen) {
       throw new Error('Log boş geldi, önceki sorunun sürüp sürmediği bilinmiyor');
     }

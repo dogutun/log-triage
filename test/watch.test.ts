@@ -10,7 +10,7 @@ import { validGroups } from '../src/correlate.ts';
 import { activeIncidents, claimRestart, containerRow, openIncident, runsOf, setContainer } from '../src/db.ts';
 import { inspectContainer, listenStops } from '../src/docker.ts';
 import { stoppedByUser } from '../src/restart.ts';
-import type { Finding } from '../src/triage.ts';
+import { triage, type Finding } from '../src/triage.ts';
 import { newlyBroken, nextAt, record, scan, stillLogged } from '../src/watch.ts';
 
 const HOUR = 60 * 60_000;
@@ -97,6 +97,34 @@ test('durum kontrolü yalnız yeni bozulanı seçer', async (t) => {
   setContainer('crashed', { seen_state: 'failed', triaged_at: Date.now() });
   assert.deepEqual(await newlyBroken(Date.now() + 15 * 60_000), ['sick']);
   assert.deepEqual(await newlyBroken(Date.now() + HOUR + 1_000), ['crashed', 'sick']);
+});
+
+test('durumundan bozuk bulunan container 10 dakika sağlam kalınca düzelmiş sayılır, logdan bulunan sayılmaz', async (t) => {
+  const docker = await startFakeDocker([
+    fixture('web', { health: 'healthy' }, { lines: [[30 * 60, 'ready']] }), // az log yazar, 24 saatlik pencere boş
+    fixture('logs', { health: 'healthy' }),
+    fixture('stopped', { status: 'exited', exitCode: 143 }, { stoppedByUser: true }),
+  ]);
+  t.after(() => docker.close());
+  process.env.DOCKER_HOST = docker.host;
+  await listenStops(new Date(0), (name, at) => setContainer(name, { stopped_at: at }));
+  const now = Date.now();
+  for (const container of ['web', 'logs', 'stopped']) record({ ...bad(), container }, now);
+  const sick = 'running|0|unhealthy|';
+  for (const name of ['web', 'stopped']) setContainer(name, { seen_state: sick, triaged_at: now });
+  const active = () => activeIncidents().map((i) => i.container);
+
+  assert.deepEqual(await newlyBroken(now + HOUR / 30), []);
+  assert.equal(containerRow('web').seen_state, sick, 'iki dakikalık düzelme yetmez, hemen bozulursa aynı sorun sürüyordur');
+  assert.deepEqual(active(), ['web', 'logs', 'stopped']);
+
+  assert.deepEqual(await newlyBroken(now + HOUR / 5), []);
+  assert.equal(containerRow('web').seen_state, null, 'yeniden bozulursa incelenir');
+  assert.deepEqual(active(), ['logs', 'stopped'], 'logdan bulunan ve kullanıcının durdurduğu container düzelmiş sayılmaz');
+
+  const result = await triage('web', { model: 'model çağrılmaz' });
+  assert.deepEqual(result.findings, [], 'düzelen olayda boş log hata değildir');
+  assert.ok(openIncident('web'), 'olay 24 saat dolmadan kapanmaz');
 });
 
 test('restart edilip hemen çöken container kullanıcı durdurmuş sayılmaz', async (t) => {

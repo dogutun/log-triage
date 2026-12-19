@@ -184,12 +184,17 @@ export async function newlyBroken(now = Date.now()): Promise<string[]> {
     const c = await inspectContainer(name).catch(() => null); // liste ile okuma arasında silinmiş olabilir
     if (!c) continue;
     const row = containerRow(name);
+    const open = openIncident(name);
     if (!isBroken(c) || stoppedByUser(c)) {
-      const stable = c.state !== 'running' || now - Date.parse(c.startedAt) >= STABLE_AFTER;
-      if (row.seen_state && stable) setContainer(name, { seen_state: null });
+      // last_seen_at bozuk kaldıkça ilerler: sağlık kontrolü kısa süre düzelip bozulan container da düzelmiş sayılmaz
+      const since = Math.max(Date.parse(c.startedAt), open?.last_seen_at ?? 0);
+      if (row.seen_state && (c.state !== 'running' || now - since >= STABLE_AFTER)) {
+        setContainer(name, { seen_state: null });
+        // Sorunu Docker'ın durumu göstermişti, düzeldiğini de o gösterir. Logda süren başka sorunu günlük tarama yine açar.
+        if (open && !isBroken(c)) updateIncident(open.id, { active: false });
+      }
       continue;
     }
-    const open = openIncident(name);
     if (row.seen_state === signature(c)) {
       if (open) updateIncident(open.id, { last_seen_at: now });
       continue;

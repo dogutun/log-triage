@@ -4,6 +4,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 
 ## 2026-12-19
 
+- **Sağlık kontrolü düzelen container bütün gün açık sorun görünüyordu.** Az log yazan bir container sabah sağlık kontrolünden geçemedi, yarım saatte toparlandı. Olay ise akşama kadar açık kaldı. Olayın durumuna yalnız günlük tarama karar veriyordu, o da son 24 saatin logu boş olduğu için "okunamadı" deyip inceleyemedi. Artık Docker'ın durumundan bulunan sorun, container 10 dakika sağlam kalınca 2 dakikalık kontrolde düzelmiş sayılıyor. Yalnız logdan bulunan sorunlarda kural aynı: log boş gelirse olay açık kalır. Agent'ın promptu, şeması ve özeti değişmedi.
 - **"Bu gürültü" geri alınabiliyor.** Kullanıcı bir bulguyu gürültü saydı, sonra vazgeçti ama geri alamadı. Notu silen düğme vardı, ama Container'lar sayfasının en altındaydı, bulgunun kartında ne işaret ne de geri alma yolu görünüyordu. Kart artık "Gürültü" yazıyor ve "Gürültü değil" düğmesi taşıyor. Düğme notları siler, olayı işaretten önceki haliyle yeniden açar. Container'ın bu arada başka bir olayı açıldıysa yalnız notlar silinir. Agent'ın promptu, şeması ve özeti değişmedi.
 - Ürün gerçek bir sunucuda ilk günlük taramasını yaptı. Bulgular ve agent'ın gördüğü özetler tek tek okundu, en önemli açık kapatıldı:
   - **Çok log yazan container'ın gününün yalnız bir kısmı okunuyordu ve bunu kimse bilmiyordu.** Sınır 20 bin satırdı. Üç container bu sınıra takıldı, birinin yalnız son 48 dakikası incelenip sorunsuz sayıldı. Bir başkasında agent, okunan ilk satırın saatini sorunun başlangıcı sandı.
