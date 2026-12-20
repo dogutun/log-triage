@@ -26,6 +26,7 @@ const TEXT = {
     legend: { none: 'Sorun yok', warning: 'Uyarı', critical: 'Kritik', noise: 'Yalnız gürültü' },
     dayLabel: (date, n, noise) => [`${date}: ${n ? `${n} sorun` : 'sorun yok'}`, noise && `${noise} gürültü`].filter(Boolean).join(', '),
     dayEmpty: 'Bu gün sorun görülmedi.',
+    shownAbove: (n) => `Bu gün görülen ${n} açık sorun yukarıda.`,
     hideDay: 'Listeyi gizle',
     emptyOpen: 'Bütün container\'lar çalışıyor. Yeni bir sorun çıkınca burada görünecek.',
     why: 'Neden',
@@ -112,6 +113,7 @@ const TEXT = {
     dayLabel: (date, n, noise) =>
       [`${date}: ${n ? `${n} ${n === 1 ? 'problem' : 'problems'}` : 'no problems'}`, noise && `${noise} noise`].filter(Boolean).join(', '),
     dayEmpty: 'No problems were seen on this day.',
+    shownAbove: (n) => `${n} open ${n === 1 ? 'problem' : 'problems'} seen on this day ${n === 1 ? 'is' : 'are'} listed above.`,
     hideDay: 'Hide list',
     emptyOpen: 'All containers are working. New problems will appear here.',
     why: 'Why',
@@ -356,7 +358,7 @@ function findingsView(s, day) {
       ? h('section', { class: 'list', 'aria-label': t().openList }, roots.map((i) => incidentCard(i, s.incidents)))
       : h('p', { class: 'empty' }, t().emptyOpen),
     calendar(s.history, day?.key),
-    day && dayView(day.key, day.incidents),
+    day && dayView(day.key, day.incidents, new Set(open.map((i) => i.id))),
   ];
 }
 
@@ -473,10 +475,19 @@ function calendar(history, selected) {
   );
 }
 
-function dayView(key, list) {
+let dayHidden = false; // "Listeyi gizle" bir güne tıklanana kadar geçerli
+
+function dayView(key, list, above) {
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'full' }).format(parseDay(key));
-  // Açık sonuçlar asıl nedenin kartında görünür
-  const shown = list.filter((i) => i.closed_at || !list.some((x) => x.id === i.root_id));
+  // Sayfanın başındaki açık sorunlar burada yinelenmez. Açık sonuçlar asıl nedenin kartında görünür.
+  const shown = list.filter((i) => !above.has(i.id) && (i.closed_at || !list.some((x) => x.id === i.root_id)));
+  const elsewhere = list.filter((i) => above.has(i.id) && !above.has(i.root_id)).length; // başlıktaki gibi, yalnız asıl nedenler
+  const hide = (e) => {
+    dayHidden = true;
+    if (location.hash.startsWith('#/day/')) return; // bağlantı #/ adresine gider, yenileme oradan gelir
+    e.preventDefault();
+    refresh(true);
+  };
   const groups = [
     [t().openList, shown.filter((i) => !i.closed_at)],
     [t().closedList, shown.filter((i) => i.closed_at && !i.noise)],
@@ -485,7 +496,8 @@ function dayView(key, list) {
   return h(
     'section',
     { class: 'list day', id: 'day' },
-    h('div', { class: 'head' }, h('h2', {}, date), h('a', { href: '#/' }, t().hideDay)),
+    h('div', { class: 'head' }, h('h2', {}, date), h('a', { href: '#/', onclick: hide }, t().hideDay)),
+    elsewhere > 0 && h('p', { class: 'hint' }, t().shownAbove(elsewhere)),
     list.length
       ? groups.map(([title, items]) => items.length > 0 && h('section', { class: 'list' }, h('h3', {}, title), items.map((i) => incidentCard(i, list))))
       : h('p', { class: 'empty' }, t().dayEmpty),
@@ -658,7 +670,8 @@ async function refresh(force = false) {
       const s = await api('/api/state');
       // Kapanmış olaya gelen bağlantı, olayın son görüldüğü günü açar
       const linked = page === 'incident' && !s.incidents.some((i) => i.id === Number(arg)) && s.history.find((i) => i.id === Number(arg));
-      const shownDay = page === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(arg) ? arg : linked ? dayKey(new Date(linked.to)) : null;
+      const today = (!page || page === 'incident') && !dayHidden && dayKey(new Date()); // gün seçilmediyse bugün açık
+      const shownDay = page === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(arg) ? arg : linked ? dayKey(new Date(linked.to)) : today;
       const day = shownDay && {
         key: shownDay,
         incidents: await api(`/api/incidents/between/${parseDay(shownDay).getTime()}/${nextDay(parseDay(shownDay)).getTime()}`),
@@ -709,6 +722,7 @@ document.querySelector('.lang').addEventListener('click', (e) => {
   refresh(true);
 });
 addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#/day/')) dayHidden = false;
   chrome();
   refresh(true).then(() => {
     if (location.hash.startsWith('#/day/')) return; // odak tıklanan günde kalır, takvimde oklarla gezilmeye devam edilir
