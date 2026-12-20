@@ -194,11 +194,18 @@ export function pruneRuns(now: number): void {
   db().prepare('DELETE FROM run WHERE at < ?').run(now - 30 * DAY);
 }
 
-// Açık olaylar ve son 30 günde kapananlar
-export function recentIncidents(now = Date.now()): Incident[] {
+export function openIncidents(): Incident[] {
+  return db().prepare("SELECT * FROM incident WHERE findings <> '[]' AND closed_at IS NULL ORDER BY last_seen_at DESC").all().map(toIncident);
+}
+
+// [from, to) aralığında görülen olaylar. Sürmekte olan olay açıldığından bu yana her gün görülmüş sayılır.
+export function incidentsBetween(from: number, to: number): Incident[] {
   return db()
-    .prepare("SELECT * FROM incident WHERE findings <> '[]' AND (closed_at IS NULL OR closed_at > ?) ORDER BY last_seen_at DESC LIMIT 200")
-    .all(now - 30 * DAY)
+    .prepare(
+      `SELECT * FROM incident WHERE findings <> '[]' AND opened_at < ?
+         AND ((closed_at IS NULL AND active = 1) OR last_seen_at >= ?) ORDER BY last_seen_at DESC`,
+    )
+    .all(to, from)
     .map(toIncident);
 }
 

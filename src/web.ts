@@ -11,7 +11,8 @@ import {
   lastRuns,
   lastScanAt,
   notes,
-  recentIncidents,
+  incidentsBetween,
+  openIncidents,
   runsOf,
   setContainer,
   undoNoise,
@@ -26,6 +27,8 @@ const FILES: Record<string, [Buffer, string]> = {
   '/app.js': [asset('app.js'), 'text/javascript; charset=utf-8'],
   '/style.css': [asset('style.css'), 'text/css; charset=utf-8'],
 };
+
+const DAY = 24 * 60 * 60_000;
 
 const HEADERS = {
   'Content-Security-Policy':
@@ -92,6 +95,7 @@ async function state(model: string) {
   const runs = new Map(lastRuns().map((r) => [r.container, r]));
   const noted = notes();
   const noise = new Set(noted.map((n) => n.incident_id));
+  const now = Date.now();
   return {
     model,
     ...progress,
@@ -102,7 +106,15 @@ async function state(model: string) {
       .filter((c) => !c.ignored)
       .map((c) => ({ ...c, mode: containerRow(c.name).mode, inspectedAt: runs.get(c.name)?.at ?? null }))
       .sort((a, b) => a.name.localeCompare(b.name)),
-    incidents: recentIncidents().map((i) => ({ ...i, noise: noise.has(i.id) })),
+    incidents: openIncidents(),
+    // Takvim için son bir yıl, yalnız gün hesabına yeten alanlar. Gün sınırını tarayıcı kendi saatine göre çizer.
+    history: incidentsBetween(now - 371 * DAY, now + 1).map((i) => ({
+      id: i.id,
+      from: i.opened_at,
+      to: !i.closed_at && i.active ? now : i.last_seen_at,
+      critical: i.findings.some((f) => f.severity === 'critical'),
+      noise: noise.has(i.id),
+    })),
     notes: noted,
   };
 }
@@ -118,6 +130,15 @@ function routes(model: string): Route[] {
   return [
     ['GET', /^\/api\/state$/, () => state(model)],
     ['GET', /^\/api\/containers\/([^/]+)\/runs$/, async ([name]) => runsOf(name!)],
+    [
+      'GET',
+      /^\/api\/incidents\/between\/(\d+)\/(\d+)$/,
+      async ([from, to]) => {
+        if (Number(to) <= Number(from) || Number(to) - Number(from) > 2 * DAY) throw new HttpError(400, 'Aralık en fazla iki gün olabilir');
+        const noise = new Set(notes().map((n) => n.incident_id));
+        return incidentsBetween(Number(from), Number(to)).map((i) => ({ ...i, noise: noise.has(i.id) }));
+      },
+    ],
     [
       'POST',
       /^\/api\/containers\/([^/]+)\/mode$/,

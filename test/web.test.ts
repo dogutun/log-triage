@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
 import { dev } from '../evals/dev.ts';
 import { startFakeDocker } from '../evals/fake-docker.ts';
-import { activeIncidents, containerRow, incidentById, notes, openIncident, updateIncident } from '../src/db.ts';
+import { activeIncidents, addNote, containerRow, incidentById, notes, openIncident, updateIncident } from '../src/db.ts';
 import { notify, webhookBody } from '../src/notify.ts';
 import type { Finding } from '../src/triage.ts';
 import { record } from '../src/watch.ts';
@@ -90,7 +90,7 @@ test('panel: yabancı siteden erişim engeli, container seçimi, olay kapatma ve
   assert.equal((await call('/api/incidents/999/close', {})).code, 404);
 
   // Gürültü işaretini geri alma
-  const noise = async (id: number) => (await call('/api/state')).data.incidents.find((i: { id: number }) => i.id === id).noise;
+  const noise = async (id: number) => (await call('/api/state')).data.history.find((i: { id: number }) => i.id === id).noise;
   await call(`/api/incidents/${second.id}/noise/undo`, {});
   assert.equal(openIncident('shop-db'), null, 'gürültü işareti olmayan kapalı olay açılmaz');
   const third = problem('shop-db');
@@ -108,6 +108,39 @@ test('panel: yabancı siteden erişim engeli, container seçimi, olay kapatma ve
   assert.equal(notes().length, 0);
   assert.deepEqual(activeIncidents().map((i) => i.id), [fourth.id], 'araya yeni olay girdiyse eskisi kapalı kalır');
   assert.equal((await call('/api/incidents/999/noise/undo', {})).code, 404);
+});
+
+test('takvim: gün listesinde kapanan ve gürültü sayılan olay da var, süren olay her gün görünür', async (t) => {
+  const web = await startWeb({ model: 'x', host: '127.0.0.1', port: 0 });
+  t.after(() => web.close());
+  const url = `http://127.0.0.1:${(web.address() as AddressInfo).port}`;
+  const get = async (path: string) => (await fetch(url + path)).json();
+  const now = Date.now();
+  const hoursAgo = (n: number) => now - n * 3_600_000;
+  const seen = (container: string, at: number, severity: Finding['severity'] = 'critical') =>
+    record({ container, findings: [{ ...finding, severity }], restart: null, restartSkipped: null }, at)!;
+
+  const old = seen('old', hoursAgo(40 * 24));
+  updateIncident(old.id, { active: false, closed_at: hoursAgo(39 * 24) });
+  const closed = seen('closed', hoursAgo(73));
+  updateIncident(closed.id, { active: false, closed_at: hoursAgo(50) });
+  const noisy = seen('noisy', hoursAgo(72), 'warning');
+  addNote('noisy', noisy.findings, noisy.id);
+  updateIncident(noisy.id, { closed_at: hoursAgo(71) });
+  const ongoing = seen('ongoing', hoursAgo(120));
+
+  const between = async (from: number, to: number) =>
+    ((await get(`/api/incidents/between/${from}/${to}`)) as { id: number; noise: boolean }[]).map((i) => [i.id, i.noise]);
+  assert.deepEqual(await between(hoursAgo(80), hoursAgo(60)), [[noisy.id, true], [closed.id, false], [ongoing.id, false]]);
+  assert.deepEqual(await between(hoursAgo(30), hoursAgo(10)), [[ongoing.id, false]], 'kapandığı gün sorunun görüldüğü gün sayılmaz');
+  assert.equal((await fetch(`${url}/api/incidents/between/0/${now}`)).status, 400);
+
+  const state = await get('/api/state');
+  assert.deepEqual(state.incidents.map((i: { id: number }) => i.id), [ongoing.id], 'ana sayfada yalnız açık olaylar');
+  const history = new Map(state.history.map((i: { id: number }) => [i.id, i]));
+  assert.deepEqual(history.get(old.id), { id: old.id, from: old.opened_at, to: old.last_seen_at, critical: true, noise: false });
+  assert.equal((history.get(noisy.id) as { critical: boolean }).critical, false);
+  assert.ok((history.get(ongoing.id) as { to: number }).to >= now, 'süren olay bugüne kadar uzanır');
 });
 
 test('panel parolası: yanlış ve eksik parola 401 alır, doğru parola her adresten açar', async (t) => {

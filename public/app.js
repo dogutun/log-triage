@@ -19,7 +19,14 @@ const TEXT = {
     quiet: 'Şu an görünmüyor',
     closed: 'Kapandı',
     openList: 'Açık',
-    resolvedList: 'Düzelen ve kapanan',
+    closedList: 'Kapanan',
+    noiseList: 'Gürültü sayılan',
+    calendarTitle: 'Günlük durum',
+    calendarHint: 'Son bir yıl. Bir güne tıklayınca o günün sorunları açılır, kapananlar ve gürültü sayılanlar dahil.',
+    legend: { none: 'Sorun yok', warning: 'Uyarı', critical: 'Kritik', noise: 'Yalnız gürültü' },
+    dayLabel: (date, n, noise) => [`${date}: ${n ? `${n} sorun` : 'sorun yok'}`, noise && `${noise} gürültü`].filter(Boolean).join(', '),
+    dayEmpty: 'Bu gün sorun görülmedi.',
+    hideDay: 'Günü kapat',
     emptyOpen: 'Bütün container\'lar çalışıyor. Yeni bir sorun çıkınca burada görünecek.',
     why: 'Neden',
     evidence: 'Logdaki kanıt',
@@ -97,7 +104,15 @@ const TEXT = {
     quiet: 'Not seen right now',
     closed: 'Closed',
     openList: 'Open',
-    resolvedList: 'Recovered and closed',
+    closedList: 'Closed',
+    noiseList: 'Marked as noise',
+    calendarTitle: 'Daily health',
+    calendarHint: 'The past year. Click a day to see its problems, including closed ones and those marked as noise.',
+    legend: { none: 'No problems', warning: 'Warning', critical: 'Critical', noise: 'Noise only' },
+    dayLabel: (date, n, noise) =>
+      [`${date}: ${n ? `${n} ${n === 1 ? 'problem' : 'problems'}` : 'no problems'}`, noise && `${noise} noise`].filter(Boolean).join(', '),
+    dayEmpty: 'No problems were seen on this day.',
+    hideDay: 'Close day',
     emptyOpen: 'All containers are working. New problems will appear here.',
     why: 'Why',
     evidence: 'Evidence from the log',
@@ -297,7 +312,7 @@ function incidentCard(i, all, nested = false) {
     h(
       'div',
       { class: 'body' },
-      root && h('section', {}, h('h3', {}, t().causedBy), !nested && link(root), h('p', {}, i.root_reason?.[lang])),
+      i.root_id && h('section', {}, h('h3', {}, t().causedBy), !nested && root && link(root), h('p', {}, i.root_reason?.[lang])),
       i.findings.map((f, n) => [n > 0 && h('h2', {}, f.title[lang]), ...findingBody(f)]),
       restart && h('section', {}, h('h3', {}, t().restart), h('p', {}, restart)),
       affected.length > 0 && h('section', {}, h('h3', {}, t().affects), h('div', { class: 'list' }, affected.map((x) => incidentCard(x, all, true)))),
@@ -313,7 +328,7 @@ function incidentCard(i, all, nested = false) {
   );
 }
 
-function findingsView(s) {
+function findingsView(s, day) {
   const isOpen = (i) => !i.closed_at && i.active;
   const open = s.incidents.filter(isOpen);
   // Başka bir sorunun sonucu olanlar asıl nedenin kartında görünür
@@ -321,7 +336,6 @@ function findingsView(s) {
   const order = { critical: 0, warning: 1 };
   const rank = (i) => Math.min(...i.findings.map((f) => order[f.severity]));
   roots.sort((a, b) => rank(a) - rank(b) || b.last_seen_at - a.last_seen_at);
-  const rest = s.incidents.filter((i) => !isOpen(i));
   const facts = [
     t().watching(s.containers.length),
     s.lastScanAt ? t().lastScan(ago(s.lastScanAt)) : t().noScan,
@@ -341,8 +355,141 @@ function findingsView(s) {
     roots.length
       ? h('section', { class: 'list', 'aria-label': t().openList }, roots.map((i) => incidentCard(i, s.incidents)))
       : h('p', { class: 'empty' }, t().emptyOpen),
-    rest.length > 0 && h('section', { class: 'list' }, h('h2', {}, t().resolvedList), rest.map((i) => incidentCard(i, s.incidents))),
+    calendar(s.history, day?.key),
+    day && dayView(day.key, day.incidents),
   ];
+}
+
+// --- Günlük durum takvimi ---
+
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseDay = (key) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+const startOfDay = (at) => parseDay(dayKey(new Date(at)));
+const nextDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+
+// Her günde görülen olay sayısı. Birkaç gün süren olay her gününde sayılır.
+function dayCounts(history, first) {
+  const days = new Map();
+  for (const i of history) {
+    for (let d = startOfDay(Math.max(i.from, first.getTime())); d.getTime() <= i.to; d = nextDay(d)) {
+      const c = days.get(dayKey(d)) ?? { critical: 0, warning: 0, noise: 0 };
+      c[i.noise ? 'noise' : i.critical ? 'critical' : 'warning']++;
+      days.set(dayKey(d), c);
+    }
+  }
+  return days;
+}
+
+function calendar(history, selected) {
+  const today = startOfDay(Date.now());
+  // 53 hafta, her sütun pazartesiyle başlar
+  const first = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 364 - ((today.getDay() + 6) % 7));
+  const counts = dayCounts(history, first);
+  const weeks = [];
+  for (let d = first; d <= today; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)) weeks.push(d);
+  const long = new Intl.DateTimeFormat(lang, { dateStyle: 'long' });
+  const focusable = selected && parseDay(selected) >= first && parseDay(selected) <= today ? selected : dayKey(today);
+  const cell = (week, row) => {
+    const d = new Date(week.getFullYear(), week.getMonth(), week.getDate() + row);
+    if (d > today) return h('td', {});
+    const key = dayKey(d);
+    const c = counts.get(key) ?? { critical: 0, warning: 0, noise: 0 };
+    const n = c.critical + c.warning;
+    const label = t().dayLabel(long.format(d), n, c.noise);
+    return h(
+      'td',
+      {},
+      h('a', {
+        href: `#/day/${key}`,
+        class: c.critical ? `c${Math.min(n, 3)}` : c.warning ? `w${Math.min(n, 3)}` : c.noise ? 'n' : undefined,
+        title: label,
+        'aria-label': label,
+        'aria-current': key === selected ? 'date' : undefined,
+        tabindex: key === focusable ? 0 : -1, // takvim tek sekme durağı, içinde ok tuşlarıyla gezilir
+        'data-day': key,
+        'data-key': `day-${key}`,
+      }),
+    );
+  };
+  // Ay adı ayın birini içeren haftanın üstüne yazılır, iki haftadan kısa kalan ayınki yazılmaz
+  const starts = weeks.flatMap((w, n) => (n === 0 || new Date(w.getFullYear(), w.getMonth(), w.getDate() + 6).getDate() <= 7 ? [n] : []));
+  const month = new Intl.DateTimeFormat(lang, { month: 'short' });
+  const weekday = new Intl.DateTimeFormat(lang, { weekday: 'short' });
+  const move = (e) => {
+    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[e.key];
+    if (!step || !e.target.dataset.day) return;
+    const d = parseDay(e.target.dataset.day);
+    const target = e.currentTarget.querySelector(`[data-day="${dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + step))}"]`);
+    if (!target) return;
+    e.preventDefault();
+    target.focus();
+  };
+  return h(
+    'section',
+    { class: 'list' },
+    h('div', {}, h('h2', {}, t().calendarTitle), h('p', { class: 'hint' }, t().calendarHint)),
+    h(
+      'div',
+      { class: 'scroll cal-box' },
+      h(
+        'table',
+        { class: 'cal', onkeydown: move },
+        h(
+          'thead',
+          { 'aria-hidden': 'true' },
+          h(
+            'tr',
+            {},
+            h('th', {}),
+            starts.map((start, n) => {
+              const span = (starts[n + 1] ?? weeks.length) - start;
+              const w = weeks[start];
+              return h('th', { colspan: span }, span >= 2 && h('span', {}, month.format(new Date(w.getFullYear(), w.getMonth(), w.getDate() + 6))));
+            }),
+          ),
+        ),
+        h(
+          'tbody',
+          {},
+          [0, 1, 2, 3, 4, 5, 6].map((row) =>
+            h(
+              'tr',
+              {},
+              h('th', { 'aria-hidden': 'true' }, row % 2 === 0 && row < 6 && weekday.format(new Date(first.getFullYear(), first.getMonth(), first.getDate() + row))),
+              weeks.map((w) => cell(w, row)),
+            ),
+          ),
+        ),
+      ),
+    ),
+    h(
+      'p',
+      { class: 'legend' },
+      [[undefined, 'none'], ['w2', 'warning'], ['c2', 'critical'], ['n', 'noise']].map(([level, name]) => h('span', {}, h('i', { class: level }), t().legend[name])),
+    ),
+  );
+}
+
+function dayView(key, list) {
+  const date = new Intl.DateTimeFormat(lang, { dateStyle: 'full' }).format(parseDay(key));
+  // Açık sonuçlar asıl nedenin kartında görünür
+  const shown = list.filter((i) => i.closed_at || !list.some((x) => x.id === i.root_id));
+  const groups = [
+    [t().openList, shown.filter((i) => !i.closed_at)],
+    [t().closedList, shown.filter((i) => i.closed_at && !i.noise)],
+    [t().noiseList, shown.filter((i) => i.noise)],
+  ];
+  return h(
+    'section',
+    { class: 'list day', id: 'day' },
+    h('div', { class: 'head' }, h('h2', {}, date), h('a', { href: '#/' }, t().hideDay)),
+    list.length
+      ? groups.map(([title, items]) => items.length > 0 && h('section', { class: 'list' }, h('h3', {}, title), items.map((i) => incidentCard(i, list))))
+      : h('p', { class: 'empty' }, t().dayEmpty),
+  );
 }
 
 // --- Container'lar ---
@@ -509,19 +656,30 @@ async function refresh(force = false) {
       nodes = await stepsView(decodeURIComponent(arg));
     } else {
       const s = await api('/api/state');
-      key = `${lang}${page}${JSON.stringify(s)}${Math.floor(Date.now() / 60_000)}`;
+      // Kapanmış olaya gelen bağlantı, olayın son görüldüğü günü açar
+      const linked = page === 'incident' && !s.incidents.some((i) => i.id === Number(arg)) && s.history.find((i) => i.id === Number(arg));
+      const shownDay = page === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(arg) ? arg : linked ? dayKey(new Date(linked.to)) : null;
+      const day = shownDay && {
+        key: shownDay,
+        incidents: await api(`/api/incidents/between/${parseDay(shownDay).getTime()}/${nextDay(parseDay(shownDay)).getTime()}`),
+      };
+      key = `${lang}${page}${arg}${JSON.stringify(s)}${JSON.stringify(day)}${Math.floor(Date.now() / 60_000)}`;
       if (!force && key === shown) return;
       if (page === 'incident') opened.add(Number(arg)); // başka bir olaydan gelen bağlantı
       const alert = s.dockerError ? [t().dockerError, s.dockerError] : s.modelError && [t().modelError, s.modelError];
       nodes = [
         alert && h('div', { class: 'alert', role: 'alert' }, h('strong', {}, alert[0]), h('span', { class: 'sub' }, alert[1])),
-        ...(page === 'containers' ? containersView(s) : findingsView(s)),
+        ...(page === 'containers' ? containersView(s) : findingsView(s, day)),
       ];
     }
     shown = key;
     // Yenileme klavye odağını kaybettirmesin
     const focused = document.activeElement?.dataset.key;
+    const scrolled = view.querySelector('.cal-box')?.scrollLeft;
     view.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
+    // Dar ekranda takvim en yeni günden başlar
+    const box = view.querySelector('.cal-box');
+    if (box) box.scrollLeft = scrolled ?? box.scrollWidth;
     if (force && page === 'incident') view.querySelector(`[data-key="incident-${Number(arg)}"]`)?.scrollIntoView({ block: 'center' });
     if (focused) view.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   } catch (e) {
@@ -536,7 +694,7 @@ function chrome() {
   const links = { findings: '', containers: 'containers' };
   document.getElementById('nav').replaceChildren(
     ...Object.entries(links).map(([key, path]) =>
-      h('a', { href: `#/${path}`, 'aria-current': path === page || (key === 'findings' && page === 'incident') ? 'page' : undefined }, t().nav[key]),
+      h('a', { href: `#/${path}`, 'aria-current': path === page || (key === 'findings' && (page === 'incident' || page === 'day')) ? 'page' : undefined }, t().nav[key]),
     ),
   );
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
@@ -553,6 +711,7 @@ document.querySelector('.lang').addEventListener('click', (e) => {
 addEventListener('hashchange', () => {
   chrome();
   refresh(true).then(() => {
+    if (location.hash.startsWith('#/day/')) return; // odak tıklanan günde kalır, takvimde oklarla gezilmeye devam edilir
     if (!location.hash.startsWith('#/incident/')) scrollTo(0, 0);
     document.getElementById('view').focus({ preventScroll: true });
   });

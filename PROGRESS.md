@@ -4,6 +4,13 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 
 ## 2026-12-21
 
+- **Ana sayfa sadeleşti, günlük durum takvimi geldi.** Ana sayfada son 30 günün bütün kapanan ve gürültü sayılan olayları da listeleniyordu, açık sorunlar bu kalabalığın içinde kayboluyordu. Kullanıcı, GitHub'daki katkı tablosuna benzer bir günlük sağlık görünümü istedi. Ana sayfada artık yalnız açık sorunlar ve son bir yılın takvimi var. Hücrenin rengi o günün en ağır bulgusunu, koyuluğu sorun sayısını gösteriyor. Bir güne tıklayınca o günün olayları açık, kapanan ve gürültü sayılan diye üç başlık altında açılıyor.
+  - Olay, açıldığı günden son görüldüğü güne kadar her günde sayılıyor. Kapatılma tarihi sayılmıyor: kullanıcı olayı ertesi gün kapatırsa sorun o gün de var görünmesin. Süren olay bugüne kadar uzanıyor.
+  - Gün sınırını tarayıcı kendi saatine göre çiziyor. Container çoğu zaman UTC'de çalışıyor, sunucu tarafında gün hesaplansaydı gece yarısına yakın olaylar yanlış güne düşerdi.
+  - Panel 4 saniyede bir durumu soruyor. Takvim için bu yanıta yalnız gün hesabına yeten alanlar eklendi (olay başına beş alan). Seçilen günün olayları ayrı bir uçtan (`/api/incidents/between/:from/:to`) geliyor. Durum yanıtındaki olay listesi de son 30 günden yalnız açık olaylara indi.
+  - Takvim tek sekme durağı, içinde ok tuşlarıyla geziliyor. Dar ekranda yatay kayıyor ve en yeni günden başlıyor.
+  - Uzun durum adı ("Şu an görünmüyor") kartta başlığın üstüne taşıyordu, artık alt satıra geçiyor.
+  - Agent'ın promptu, şeması ve özeti değişmedi.
 - **Panelden Ölçüm sayfası çıkarıldı.** Kullanıcı bu sayfanın ürünü kullanan kişiye yararı olmadığını, bilgilerin GitHub'da durmasının yettiğini söyledi. Ölçüm, ürünü geliştiren için önemli. Sonuçlar depoda (`evals/results/`) duruyor, README'de özetleniyor. Rehber de ölçülmüş sonucun depoda durmasını ve README'de özetlenmesini istiyor, panelde gösterilmesini istemiyor. Harness ve `npm run eval` aynen duruyor. Panelde kalan izleme aracı her incelemenin agent adımları (trace). Tanıtım videosu bu değişiklikten önce çekildi, Ölçüm sayfası 52. saniyeden sonra orada hâlâ görünüyor.
 
 ## 2026-12-19

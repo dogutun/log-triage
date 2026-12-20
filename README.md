@@ -215,7 +215,7 @@ Testler her push'ta [GitHub Actions](.github/workflows/test.yml) üzerinde de ç
 - **Hook'lar** başka container'a erişimi ve kanıtsız yanıtı geri çevirir, her adımı kaydeder ([src/agent.ts](src/agent.ts)).
 - **Loop engineering:** Kanıtı logda bulunmayan yanıt gerekçesiyle geri döner, agent düzeltip yeniden yanıtlar. Döngünün sınırları kodda durur: 1 kanıt uyarısı, 2 restart itirazı, 12 tur, 0,25 dolar ([src/triage.ts](src/triage.ts)).
 - **Guardrail'ler:** Sırlar agent'a gitmeden maskelenir ([src/mask.ts](src/mask.ts)). Yanıt da kullanıcıya gitmeden kanıt kontrolünden, docker-compose ve metin süzgeçlerinden geçer ([src/triage.ts](src/triage.ts)). Hepsi düz koddur.
-- **Observability:** Panelin agent adımları sayfasında agent'a verilen metin, tool çağrıları, geri çevrilen ve kabul edilen yanıtlar, token, süre ve maliyet görünür. Yarıda kalan inceleme de kaydedilir.
+- **Observability:** Panelin agent adımları sayfasında agent'a verilen metin, tool çağrıları, geri çevrilen ve kabul edilen yanıtlar, token, süre ve maliyet görünür. Yarıda kalan inceleme de kaydedilir. Ana sayfadaki günlük durum takvimi son bir yılın her gününü sorun sayısına ve en ağır bulguya göre renklendirir. Bir güne tıklayınca o günün olayları açık, kapanan ve gürültü sayılan diye ayrılmış olarak açılır ([public/app.js](public/app.js)).
 
 ### Evaluation harness
 

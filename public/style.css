@@ -100,6 +100,7 @@ button.primary:disabled { opacity: 0.6; }
 .incident > summary::-webkit-details-marker { display: none; }
 .incident > summary:hover .title { text-decoration: underline; text-underline-offset: 3px; }
 .incident .title { font-weight: 600; overflow-wrap: anywhere; }
+.incident > summary .status { white-space: normal; }
 .incident .where { grid-column: 2; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
 .incident time { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
 .incident .body { padding: 4px 16px 16px calc(16px + 7.5em + 16px); display: grid; gap: 16px; }
@@ -124,6 +125,27 @@ pre {
 pre + pre { margin-top: 6px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .hint { color: var(--muted); font-size: 0.88rem; }
+
+/* Günlük durum takvimi */
+.cal-box { padding: 12px 16px; }
+.cal { width: auto; border-collapse: separate; border-spacing: 3px; }
+.cal th, .cal td { padding: 0; border: 0; font-size: 0.75rem; font-weight: 400; color: var(--muted); line-height: 13px; }
+.cal thead th { position: relative; height: 16px; }
+.cal thead span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.cal tbody th { padding-right: 6px; text-align: right; white-space: nowrap; }
+:is(.cal a, .legend i) { display: block; width: 13px; height: 13px; border-radius: 2px; background: var(--sunken); }
+.cal a:hover { outline: 1px solid var(--muted); }
+.cal a[aria-current] { outline: 2px solid var(--accent); outline-offset: 1px; }
+:is(.cal a, .legend i).w1 { background: color-mix(in srgb, var(--warning) 40%, var(--sunken)); }
+:is(.cal a, .legend i).w2 { background: color-mix(in srgb, var(--warning) 70%, var(--sunken)); }
+:is(.cal a, .legend i).w3 { background: var(--warning); }
+:is(.cal a, .legend i).c1 { background: color-mix(in srgb, var(--critical) 45%, var(--sunken)); }
+:is(.cal a, .legend i).c2 { background: color-mix(in srgb, var(--critical) 72%, var(--sunken)); }
+:is(.cal a, .legend i).c3 { background: var(--critical); }
+:is(.cal a, .legend i).n { background: color-mix(in srgb, var(--muted) 40%, var(--sunken)); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.86rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.day h3 { font-size: 0.92rem; font-weight: 600; color: var(--muted); }
 
 /* Tablolar */
 .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
