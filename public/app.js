@@ -26,7 +26,7 @@ const TEXT = {
     legend: { none: 'Sorun yok', warning: 'Uyarı', critical: 'Kritik', noise: 'Yalnız gürültü' },
     dayLabel: (date, n, noise) => [`${date}: ${n ? `${n} sorun` : 'sorun yok'}`, noise && `${noise} gürültü`].filter(Boolean).join(', '),
     dayEmpty: 'Bu gün sorun görülmedi.',
-    hideDay: 'Günü kapat',
+    hideDay: 'Listeyi gizle',
     emptyOpen: 'Bütün container\'lar çalışıyor. Yeni bir sorun çıkınca burada görünecek.',
     why: 'Neden',
     evidence: 'Logdaki kanıt',
@@ -112,7 +112,7 @@ const TEXT = {
     dayLabel: (date, n, noise) =>
       [`${date}: ${n ? `${n} ${n === 1 ? 'problem' : 'problems'}` : 'no problems'}`, noise && `${noise} noise`].filter(Boolean).join(', '),
     dayEmpty: 'No problems were seen on this day.',
-    hideDay: 'Close day',
+    hideDay: 'Hide list',
     emptyOpen: 'All containers are working. New problems will appear here.',
     why: 'Why',
     evidence: 'Evidence from the log',

@@ -9,6 +9,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
   - Gün sınırını tarayıcı kendi saatine göre çiziyor. Container çoğu zaman UTC'de çalışıyor, sunucu tarafında gün hesaplansaydı gece yarısına yakın olaylar yanlış güne düşerdi.
   - Panel 4 saniyede bir durumu soruyor. Takvim için bu yanıta yalnız gün hesabına yeten alanlar eklendi (olay başına beş alan). Seçilen günün olayları ayrı bir uçtan (`/api/incidents/between/:from/:to`) geliyor. Durum yanıtındaki olay listesi de son 30 günden yalnız açık olaylara indi.
   - Takvim tek sekme durağı, içinde ok tuşlarıyla geziliyor. Dar ekranda yatay kayıyor ve en yeni günden başlıyor.
+  - Gün listesini kapatan bağlantının adı "Günü kapat"tı. Kullanıcı bunun o günün kayıtlarını kilitliyormuş gibi okunabileceğini söyledi, adı "Listeyi gizle" oldu.
   - Uzun durum adı ("Şu an görünmüyor") kartta başlığın üstüne taşıyordu, artık alt satıra geçiyor.
   - Agent'ın promptu, şeması ve özeti değişmedi.
 - **Panelden Ölçüm sayfası çıkarıldı.** Kullanıcı bu sayfanın ürünü kullanan kişiye yararı olmadığını, bilgilerin GitHub'da durmasının yettiğini söyledi. Ölçüm, ürünü geliştiren için önemli. Sonuçlar depoda (`evals/results/`) duruyor, README'de özetleniyor. Rehber de ölçülmüş sonucun depoda durmasını ve README'de özetlenmesini istiyor, panelde gösterilmesini istemiyor. Harness ve `npm run eval` aynen duruyor. Panelde kalan izleme aracı her incelemenin agent adımları (trace). Tanıtım videosu bu değişiklikten önce çekildi, Ölçüm sayfası 52. saniyeden sonra orada hâlâ görünüyor.
