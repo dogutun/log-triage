@@ -117,12 +117,12 @@ test('panel parolası: yanlış ve eksik parola 401 alır, doğru parola her adr
   const get = (path: string, password?: string) =>
     fetch(url + path, { headers: password === undefined ? {} : { authorization: `Basic ${Buffer.from(`kim:${password}`).toString('base64')}` } });
 
-  const anonymous = await get('/api/evals');
+  const anonymous = await get('/api/state');
   assert.equal(anonymous.status, 401);
   assert.match(anonymous.headers.get('www-authenticate')!, /^Basic/);
   assert.equal((await get('/')).status, 401, 'sayfanın kendisi de parolasız açılmaz');
-  assert.equal((await get('/api/evals', 'gizli')).status, 401);
-  assert.equal((await get('/api/evals', 'gizli:parola')).status, 200);
+  assert.equal((await get('/', 'gizli')).status, 401);
+  assert.equal((await get('/', 'gizli:parola')).status, 200);
 
   const viaName = await new Promise<number>((resolve) =>
     request(url, { headers: { host: 'ev-sunucusu:8090', authorization: `Basic ${btoa('x:gizli:parola')}` } }, (res) => resolve(res.resume().statusCode!)).end(),

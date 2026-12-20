@@ -6,8 +6,6 @@
   --text: #191c1f;
   --muted: #5d656d;
   --accent: #1f6fd0;
-  --series: #257de0;
-  --series-quiet: #a9b1b9;
   --critical: #dc3c3d;
   --critical-text: #b3262a;
   --warning: #fbb315;
@@ -26,8 +24,6 @@
     --text: #eceef0;
     --muted: #a0a8b0;
     --accent: #6aabf1;
-    --series: #338ced;
-    --series-quiet: #616a73;
     --critical-text: #f28b8b;
     --warning-text: #f5c04d;
     --good-text: #5fd072;
@@ -153,20 +149,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .steps summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; }
 .steps details pre { margin-top: 6px; max-height: 320px; overflow: auto; }
 
-/* Ölçüm */
-.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; }
-.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 16px 12px; }
-.chart .hint { margin-bottom: 16px; }
-.plot { position: relative; display: grid; gap: 10px; }
-.bar-row { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); gap: 12px; align-items: center; font-size: 0.92rem; }
-.bar-row .track { position: relative; height: 18px; margin-right: 3em; border-left: 1px solid var(--line); }
-.bar-row .fill { display: block; height: 18px; border-radius: 0 4px 4px 0; background: var(--series-quiet); }
-.bar-row.ours .fill { background: var(--series); }
-.bar-row.ours .name { font-weight: 600; }
-.bar-row .value { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 4px; padding: 0 3px; z-index: 1; background: var(--surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.target { position: absolute; inset: 0 3em 0 calc(10.5em + 12px); pointer-events: none; }
-.target i { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--muted); }
-
 #toast {
   position: fixed;
   left: 50%;
@@ -191,7 +173,4 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
   .stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 16px; border-top: 1px solid var(--line); }
   .stack tr:first-child { border-top: 0; }
   .stack th, .stack td { padding: 0; border: 0; }
-  .bar-row { grid-template-columns: 1fr; gap: 2px; }
-  .target { left: 0; }
-  .target i { display: none; }
 }

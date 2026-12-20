@@ -14,7 +14,6 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY src src
 COPY public public
-COPY evals/results evals/results
 LABEL log-triage.ignore="true"
 # /run/proxy: docker-proxy ile ortak klasör, yalnız Docker'ın kendi alanında durur. Windows ve Mac diskinde soket açılamıyor.
 VOLUME /data /run/proxy

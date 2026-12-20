@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
@@ -26,7 +26,6 @@ const FILES: Record<string, [Buffer, string]> = {
   '/app.js': [asset('app.js'), 'text/javascript; charset=utf-8'],
   '/style.css': [asset('style.css'), 'text/css; charset=utf-8'],
 };
-const RESULTS = new URL('../evals/results/', import.meta.url);
 
 const HEADERS = {
   'Content-Security-Policy':
@@ -158,15 +157,6 @@ function routes(model: string): Route[] {
         if (progress.scanning) throw new HttpError(409, 'Tarama zaten sürüyor');
         void scan(model).catch((e: unknown) => console.error(`Tarama: ${e}`));
       },
-    ],
-    [
-      'GET',
-      /^\/api\/evals$/,
-      async () =>
-        readdirSync(RESULTS)
-          .filter((f) => f.endsWith('.json'))
-          .sort()
-          .map((f) => ({ name: f.slice(0, -5), ...JSON.parse(readFileSync(new URL(f, RESULTS), 'utf8')) })),
     ],
   ];
 }

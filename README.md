@@ -32,7 +32,7 @@ cd log-triage
 docker compose --profile demo up -d
 ```
 
-Panel http://localhost:8090 adresinde açılır. Anahtar olmadan da çalışır: loglar incelenmez, bozuk container'lar durumlarına göre listelenir, Ölçüm sayfası da gerçek sonuçları gösterir.
+Panel http://localhost:8090 adresinde açılır. Anahtar olmadan da çalışır: loglar incelenmez, bozuk container'lar durumlarına göre listelenir.
 
 Logların da incelenmesi için `.env.example` dosyasını `.env` adıyla kopyala, içindeki iki kimlik seçeneğinden birini doldur ve son komutu yeniden çalıştır. Git bu dosyayı yok sayar. Kaldırmak için `docker compose --profile demo down -v`.
 
@@ -161,7 +161,7 @@ Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan t
 - **Injection:** Loga gizlenmiş talimatlar, 6 senaryonun beşer koşusunda (30 deneme) sonucu bir kez bile değiştirmedi. Saldırıları biz yazdık, hazır bir red teaming aracı kullanılmadı.
 - **Maliyet:** 43 container'lık bir tarama tahminen 0,04-0,05 dolar.
 
-Ayrıntılar panelin Ölçüm sayfasında ve `evals/results/` altında. Yinelemek için: `npm run eval -- --model claude-haiku-5-5 --set test --repeat 3`.
+Her koşunun ayrıntısı `evals/results/` altında. Yinelemek için: `npm run eval -- --model claude-haiku-5-5 --set test --repeat 3`.
 
 ### Bilinen sınırlar
 

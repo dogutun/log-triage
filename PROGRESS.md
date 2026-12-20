@@ -2,6 +2,10 @@
 
 En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılır.
 
+## 2026-12-21
+
+- **Panelden Ölçüm sayfası çıkarıldı.** Kullanıcı bu sayfanın ürünü kullanan kişiye yararı olmadığını, bilgilerin GitHub'da durmasının yettiğini söyledi. Ölçüm, ürünü geliştiren için önemli. Sonuçlar depoda (`evals/results/`) duruyor, README'de özetleniyor. Rehber de ölçülmüş sonucun depoda durmasını ve README'de özetlenmesini istiyor, panelde gösterilmesini istemiyor. Harness ve `npm run eval` aynen duruyor. Panelde kalan izleme aracı her incelemenin agent adımları (trace). Tanıtım videosu bu değişiklikten önce çekildi, Ölçüm sayfası 52. saniyeden sonra orada hâlâ görünüyor.
+
 ## 2026-12-19
 
 - **Sağlık kontrolü düzelen container bütün gün açık sorun görünüyordu.** Az log yazan bir container sabah sağlık kontrolünden geçemedi, yarım saatte toparlandı. Olay ise akşama kadar açık kaldı. Olayın durumuna yalnız günlük tarama karar veriyordu, o da son 24 saatin logu boş olduğu için "okunamadı" deyip inceleyemedi. Artık Docker'ın durumundan bulunan sorun, container 10 dakika sağlam kalınca 2 dakikalık kontrolde düzelmiş sayılıyor. Yalnız logdan bulunan sorunlarda kural aynı: log boş gelirse olay açık kalır. Agent'ın promptu, şeması ve özeti değişmedi.
@@ -198,7 +202,7 @@ flowchart LR
 | MCP sunucusu | `list_containers`, `container_status`, `summarize_logs`, `read_logs`, `restart_container` | `@modelcontextprotocol/server` 2.6, stdio |
 | Triage ve birleştirme agent'ları | Bulgu, kanıt, öneri, docker-compose önerisi | `@anthropic-ai/claude-agent-sdk` 0.3, zod 4 |
 | Veri ve hafıza | Politikalar, olaylar, gürültü notları, trace'ler | `node:sqlite` |
-| Web paneli | Durum, bulgular, trace, ölçüm sayfaları (Türkçe ve İngilizce) | `node:http`, düz HTML ve JavaScript |
+| Web paneli | Durum, bulgular, trace sayfaları (Türkçe ve İngilizce) | `node:http`, düz HTML ve JavaScript |
 | Evaluation harness | Sahte Docker API, senaryolar, puanlama | `node:test` ve düz Node |
 | docker-proxy | Docker soketinde yalnız okuma ve restart izni | nginx, `docker-proxy.conf` |
 
@@ -263,7 +267,7 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 - Bulgular modelden iki dilde birden istenir. Dil değiştirince eski bulgular da çevrilmiş görünür, ek çağrı gerekmez.
 - Kurulum: anahtar ortam değişkeni olarak verilir (`environment`, `.env` ya da `compose.override.yaml`), `docker compose up` ile başlar.
 - Demo: `docker compose --profile demo up`, bilerek bozulan birkaç örnek container da açar.
-- Anahtar yoksa da panel açılır. Ölçüm sayfası depodaki son sonuçları ve trace'leri gösterir.
+- Anahtar yoksa da panel açılır, bozuk container'ları durumlarına göre listeler. (2026-12-21'e kadar ölçüm sonuçlarını da gösteriyordu.)
 
 ## Bilerek eklenmeyenler
 
