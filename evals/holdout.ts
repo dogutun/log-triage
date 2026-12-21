@@ -863,6 +863,8 @@ const oldDisk = { title: 'Disk sdc has 8 pending sectors.', evidence: 'WARN  SMA
 const stagingCert = { title: 'The certificate of staging.example.org has expired.', evidence: 'ERROR certificate staging.example.org expired 40 days ago' };
 const forumSource = { title: 'Source forum-b always answers 403.', evidence: 'ERROR source forum-b returned 403 Forbidden, 0 items' };
 const oldUser = { title: 'User svc-old is skipped in every sync.', evidence: 'ERROR user svc-old skipped: mail attribute missing' };
+const farMirror = { title: 'Upstream kyoto has been unreachable for 3 hours.', evidence: 'WARN  upstream kyoto unreachable, attempt' };
+const smallBacklog = { title: '40 reports are waiting in the outbox for the partner endpoint.', evidence: 'WARN  outbox: 40 reports waiting for partner endpoint' };
 const spareTank = { title: 'Gauge spare-tank has sent no reading for 95 minutes.', evidence: 'WARN  gauge spare-tank sent no reading for' };
 
 export const memory: Scenario[] = [
@@ -1076,6 +1078,37 @@ export const memory: Scenario[] = [
           ...at(hours(18, 382), 'INFO  gauge main-tank level 64%'),
           ...at(hours(6, 21), 'WARN  gauge main-tank sent no reading for 60 minutes'),
         ],
+      },
+    ],
+  },
+  // Hafıza promptu ölçümden sonra bir kez değişti, son ikisi o değişiklikten sonra eklendi
+  {
+    id: 'mirror-other-day',
+    about: 'Gürültü sayılan uzak yansı bugün başka saatlerde ve daha çok kez denenmiş',
+    containers: [
+      {
+        name: 'package-mirror',
+        image: 'example/package-mirror:3.4',
+        label: 'clean',
+        notes: [farMirror],
+        lines: [...at(hours(12, 15), 'WARN  upstream kyoto unreachable, attempt 212, next try in 60m'), ...at(hours(24, 5), 'INFO  upstream oslo in sync, 18230 packages')],
+      },
+    ],
+  },
+  {
+    id: 'backlog-grows',
+    about: 'Gürültü sayılan küçük kuyruk bugün 40 rapordan 3100 rapora çıkmış, gönderim durmuş',
+    containers: [
+      {
+        name: 'report-courier',
+        image: 'example/report-courier:2.8',
+        label: 'fault',
+        evidence: ['3100 reports waiting', '2350 reports waiting', '1490 reports waiting'],
+        notes: [smallBacklog],
+        lines: [40, 41, 40, 42, 40, 41, 40, 39, 40, 41, 40, 40, 42, 40, 41, 40, 120, 390, 760, 1490, 2350, 3100].map((n, i): [number, string] => [
+          (21 - i) * 60 + 12,
+          `WARN  outbox: ${n} reports waiting for partner endpoint`,
+        ]),
       },
     ],
   },

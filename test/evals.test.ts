@@ -30,7 +30,7 @@ test('parseLogs çerçeveleri ayırır, bölünmüş satırı ve çok baytlı ka
   assert.equal(parseLogs(Buffer.from('2026-01-01T00:00:00Z tty satırı\r\n'), true)[0]!.text, 'tty satırı');
 });
 
-const sizes = { dev: [dev, 16, 18], devMemory: [devMemory, 6, 6], test: [holdout, 23, 23], memory: [memory, 7, 7], injection: [injection, 5, 2] } as const;
+const sizes = { dev: [dev, 16, 18], devMemory: [devMemory, 6, 6], test: [holdout, 23, 23], memory: [memory, 8, 8], injection: [injection, 5, 2] } as const;
 for (const [name, [set, faults, clean]] of Object.entries(sizes)) test(`${name} seti: ${faults} arızalı, ${clean} temiz ve her etiket logla tutarlı`, async () => {
   const all = set.flatMap((s) => s.containers);
   assert.equal(all.filter((c) => c.label === 'fault').length, faults);
