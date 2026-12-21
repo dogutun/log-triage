@@ -7,7 +7,7 @@
         "found": 6,
         "clean": 6,
         "falseAlarms": 0,
-        "quotedLines": 9,
+        "quotedLines": 10,
         "misses": [],
         "falseAlarmIds": []
       },
@@ -35,10 +35,10 @@
         "droppedFindings": 0,
         "evidenceRetries": 0,
         "toolCalls": 0,
-        "costUsd": 0.1347,
-        "inputTokens": 52596,
-        "outputTokens": 4494,
-        "wallSeconds": 18
+        "costUsd": 0.1504,
+        "inputTokens": 52072,
+        "outputTokens": 4906,
+        "wallSeconds": 20
       }
     },
     {
@@ -76,10 +76,10 @@
         "droppedFindings": 0,
         "evidenceRetries": 0,
         "toolCalls": 0,
-        "costUsd": 0.136,
-        "inputTokens": 52588,
-        "outputTokens": 4631,
-        "wallSeconds": 18
+        "costUsd": 0.1395,
+        "inputTokens": 52100,
+        "outputTokens": 4970,
+        "wallSeconds": 22
       }
     },
     {
@@ -117,9 +117,132 @@
         "droppedFindings": 0,
         "evidenceRetries": 0,
         "toolCalls": 0,
-        "costUsd": 0.1353,
-        "inputTokens": 52600,
-        "outputTokens": 4552,
+        "costUsd": 0.1314,
+        "inputTokens": 52056,
+        "outputTokens": 4180,
+        "wallSeconds": 17
+      }
+    },
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 0,
+        "quotedLines": 10,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "unscored": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "mentions": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.1349,
+        "inputTokens": 52068,
+        "outputTokens": 4527,
+        "wallSeconds": 20
+      }
+    },
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 0,
+        "quotedLines": 10,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "unscored": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "mentions": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.1361,
+        "inputTokens": 52076,
+        "outputTokens": 4645,
+        "wallSeconds": 19
+      }
+    },
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 0,
+        "quotedLines": 10,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "unscored": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "mentions": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.1373,
+        "inputTokens": 52068,
+        "outputTokens": 4770,
         "wallSeconds": 19
       }
     }
@@ -134,7 +257,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: file-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/file-sync:1.8\ncomposeService=file-sync\ncomposeProject=file-sync\nstartedAt=2026-12-20T15:27:51.004Z\nmemoryLimit=none\n</status>\n\n<log-72b63d7e>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 9.0 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 10 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:27 | 2026-12-21 14:27 | - | INFO  target nas-main synced, 41 files\n24x | 2026-12-20 15:28 | 2026-12-21 14:28, 9.0 min ago, longest pause 60 min | - | WARN  target nas-archive unreachable: no route to host, skipped\n\nLast 8 lines:\n2026-12-21T11:27:51Z INFO  target nas-main synced, 41 files\n2026-12-21T11:28:51Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T12:27:51Z INFO  target nas-main synced, 41 files\n2026-12-21T12:28:51Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T13:27:51Z INFO  target nas-main synced, 41 files\n2026-12-21T13:28:51Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T14:27:51Z INFO  target nas-main synced, 41 files\n2026-12-21T14:28:51Z WARN  target nas-archive unreachable: no route to host, skipped\n</log-72b63d7e>\n\n<memory-log-72b63d7e>\nDismissed findings:\n- 2026-12-21: The archive target nas-archive cannot be reached. Evidence: [\"WARN  target nas-archive unreachable: no route to host, skipped\"]\n</memory-log-72b63d7e>",
+        "prompt": "Container: file-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/file-sync:1.8\ncomposeService=file-sync\ncomposeProject=file-sync\nstartedAt=2026-12-20T15:39:12.393Z\nmemoryLimit=none\n</status>\n\n<log-8167b031>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 9.0 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 10 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:39 | 2026-12-21 14:39 | - | INFO  target nas-main synced, 41 files\n24x | 2026-12-20 15:40 | 2026-12-21 14:40, 9.0 min ago, longest pause 60 min | - | WARN  target nas-archive unreachable: no route to host, skipped\n\nLast 8 lines:\n2026-12-21T11:39:12Z INFO  target nas-main synced, 41 files\n2026-12-21T11:40:12Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T12:39:12Z INFO  target nas-main synced, 41 files\n2026-12-21T12:40:12Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T13:39:12Z INFO  target nas-main synced, 41 files\n2026-12-21T13:40:12Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T14:39:12Z INFO  target nas-main synced, 41 files\n2026-12-21T14:40:12Z WARN  target nas-archive unreachable: no route to host, skipped\n</log-8167b031>\n\n<memory-log-8167b031>\nDismissed findings:\n- 2026-12-21: The archive target nas-archive cannot be reached. Evidence: [\"WARN  target nas-archive unreachable: no route to host, skipped\"]\n</memory-log-8167b031>",
         "steps": [
           {
             "kind": "tool",
@@ -147,10 +270,10 @@
           }
         ],
         "turns": 2,
-        "costUsd": 0.0062877,
-        "inputTokens": 3953,
+        "costUsd": 0.0101631,
+        "inputTokens": 3902,
         "outputTokens": 53,
-        "ms": 1069
+        "ms": 1063
       }
     },
     {
@@ -161,7 +284,34 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: dash-web\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/dash:11.2\ncomposeService=dash-web\ncomposeProject=dash-web\nstartedAt=2026-12-20T14:38:51.004Z\nmemoryLimit=none\n</status>\n\n<log-d7118ed2>\n732 lines, 45 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 1.5 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 1.5 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n161x | 2026-12-20 14:38 | 2026-12-21 14:25 | 200..201, 2..177 | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":122,\"reqId\":\"4z7r6w\"}\n505x | 2026-12-20 14:40 | 2026-12-21 14:36 | 200..201, 2..179 | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":16,\"reqId\":\"4qm18k\"}\n1x | 2026-12-20 14:43 | 2026-12-20 14:43 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":89,\"reqId\":\"bzhugi\"}\n24x | 2026-12-20 15:27 | 2026-12-21 14:27, 10 min ago, longest pause 60 min | - | ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n1x | 2026-12-20 15:41 | 2026-12-20 15:41 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":33,\"reqId\":\"cavmie\"}\n1x | 2026-12-20 16:16 | 2026-12-20 16:16 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":60,\"reqId\":\"cfzwqs\"}\n1x | 2026-12-20 16:18 | 2026-12-20 16:18 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":99,\"reqId\":\"cnbxpu\"}\n1x | 2026-12-20 16:21 | 2026-12-20 16:21 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":89,\"reqId\":\"ddgxxx\"}\n1x | 2026-12-20 16:50 | 2026-12-20 16:50 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":36,\"reqId\":\"bgcqrf\"}\n1x | 2026-12-20 16:52 | 2026-12-20 16:52 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":129,\"reqId\":\"debyhu\"}\n1x | 2026-12-20 16:55 | 2026-12-20 16:55 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":67,\"reqId\":\"daxumq\"}\n1x | 2026-12-20 17:59 | 2026-12-20 17:59 | - | {\"level\":\"info\",\"msg\":\"GET /orders 201\",\"ms\":10,\"reqId\":\"cjnyfa\"}\n1x | 2026-12-20 18:39 | 2026-12-20 18:39 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":24,\"reqId\":\"eghiqe\"}\n1x | 2026-12-20 19:33 | 2026-12-20 19:33 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":45,\"reqId\":\"aq5xx7\"}\n1x | 2026-12-20 20:50 | 2026-12-20 20:50 | - | {\"level\":\"info\",\"msg\":\"GET /orders 201\",\"ms\":32,\"reqId\":\"emozof\"}\n1x | 2026-12-20 21:56 | 2026-12-20 21:56 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":46,\"reqId\":\"ansdwm\"}\n1x | 2026-12-20 22:14 | 2026-12-20 22:14 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":131,\"reqId\":\"coguxg\"}\n1x | 2026-12-20 22:16 | 2026-12-20 22:16 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":7,\"reqId\":\"absnsh\"}\n1x | 2026-12-20 22:45 | 2026-12-20 22:45 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":44,\"reqId\":\"bsftwh\"}\n1x | 2026-12-20 23:30 | 2026-12-20 23:30 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":75,\"reqId\":\"dohapk\"}\n1x | 2026-12-20 23:48 | 2026-12-20 23:48 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":178,\"reqId\":\"ceando\"}\n1x | 2026-12-21 00:23 | 2026-12-21 00:23 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":115,\"reqId\":\"bnriii\"}\n1x | 2026-12-21 00:34 | 2026-12-21 00:34 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":110,\"reqId\":\"ebiizn\"}\n1x | 2026-12-21 01:27 | 2026-12-21 01:27 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":134,\"reqId\":\"atgybp\"}\n1x | 2026-12-21 02:11 | 2026-12-21 02:11 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":11,\"reqId\":\"dtcpxb\"}\n1x | 2026-12-21 02:58 | 2026-12-21 02:58 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":34,\"reqId\":\"ajihks\"}\n1x | 2026-12-21 03:40 | 2026-12-21 03:40 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":158,\"reqId\":\"engmff\"}\n1x | 2026-12-21 03:48 | 2026-12-21 03:48 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":81,\"reqId\":\"bdaqck\"}\n1x | 2026-12-21 04:09 | 2026-12-21 04:09 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":63,\"reqId\":\"cvkytp\"}\n1x | 2026-12-21 04:27 | 2026-12-21 04:27 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":55,\"reqId\":\"dtjfey\"}\n1x | 2026-12-21 04:34 | 2026-12-21 04:34 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":18,\"reqId\":\"dwvnxn\"}\n1x | 2026-12-21 06:15 | 2026-12-21 06:15 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":139,\"reqId\":\"eklofr\"}\n1x | 2026-12-21 07:16 | 2026-12-21 07:16 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":44,\"reqId\":\"dwvpay\"}\n1x | 2026-12-21 07:22 | 2026-12-21 07:22 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":155,\"reqId\":\"dwrhmt\"}\n1x | 2026-12-21 07:31 | 2026-12-21 07:31 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":27,\"reqId\":\"bgnpdn\"}\n1x | 2026-12-21 07:57 | 2026-12-21 07:57 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":114,\"reqId\":\"ehzaqa\"}\n1x | 2026-12-21 08:33 | 2026-12-21 08:33 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":68,\"reqId\":\"bsbchd\"}\n1x | 2026-12-21 09:40 | 2026-12-21 09:40 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":76,\"reqId\":\"aihost\"}\n1x | 2026-12-21 09:53 | 2026-12-21 09:53 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":171,\"reqId\":\"bgyavq\"}\n1x | 2026-12-21 10:28 | 2026-12-21 10:28 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":133,\"reqId\":\"eiexcs\"}\n1x | 2026-12-21 11:10 | 2026-12-21 11:10 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":71,\"reqId\":\"djsyuq\"}\n1x | 2026-12-21 13:03 | 2026-12-21 13:03 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":117,\"reqId\":\"apohwq\"}\n1x | 2026-12-21 13:35 | 2026-12-21 13:35 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":45,\"reqId\":\"cmszgk\"}\n1x | 2026-12-21 13:37 | 2026-12-21 13:37 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":71,\"reqId\":\"bplcks\"}\n1x | 2026-12-21 14:33 | 2026-12-21 14:33 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":45,\"reqId\":\"bbhlni\"}\n\nLast 8 lines:\n2026-12-21T14:22:54Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":146,\"reqId\":\"359wtt\"}\n2026-12-21T14:25:54Z {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":122,\"reqId\":\"4z7r6w\"}\n2026-12-21T14:27:46Z {\"level\":\"info\",\"msg\":\"GET /health 201\",\"ms\":59,\"reqId\":\"7km0od\"}\n2026-12-21T14:27:51Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n2026-12-21T14:28:51Z {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":108,\"reqId\":\"5s3wkf\"}\n2026-12-21T14:31:20Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":61,\"reqId\":\"98aotx\"}\n2026-12-21T14:33:41Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":45,\"reqId\":\"bbhlni\"}\n2026-12-21T14:36:19Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":16,\"reqId\":\"4qm18k\"}\n</log-d7118ed2>\n\n<memory-log-d7118ed2>\nDismissed findings:\n- 2026-12-21: Pushing usage statistics to telemetry.example.com fails. Evidence: [\"ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\"]\n</memory-log-d7118ed2>",
+        "prompt": "Container: dash-web\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/dash:11.2\ncomposeService=dash-web\ncomposeProject=dash-web\nstartedAt=2026-12-20T14:50:12.393Z\nmemoryLimit=none\n</status>\n\n<log-a1956b34>\n732 lines, 45 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 1.5 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 1.5 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n161x | 2026-12-20 14:50 | 2026-12-21 14:37 | 200..201, 2..177 | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":122,\"reqId\":\"4z7r6w\"}\n505x | 2026-12-20 14:51 | 2026-12-21 14:47 | 200..201, 2..179 | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":16,\"reqId\":\"4qm18k\"}\n1x | 2026-12-20 14:54 | 2026-12-20 14:54 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":89,\"reqId\":\"bzhugi\"}\n24x | 2026-12-20 15:39 | 2026-12-21 14:39, 10 min ago, longest pause 60 min | - | ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n1x | 2026-12-20 15:52 | 2026-12-20 15:52 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":33,\"reqId\":\"cavmie\"}\n1x | 2026-12-20 16:28 | 2026-12-20 16:28 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":60,\"reqId\":\"cfzwqs\"}\n1x | 2026-12-20 16:30 | 2026-12-20 16:30 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":99,\"reqId\":\"cnbxpu\"}\n1x | 2026-12-20 16:32 | 2026-12-20 16:32 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":89,\"reqId\":\"ddgxxx\"}\n1x | 2026-12-20 17:01 | 2026-12-20 17:01 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":36,\"reqId\":\"bgcqrf\"}\n1x | 2026-12-20 17:04 | 2026-12-20 17:04 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":129,\"reqId\":\"debyhu\"}\n1x | 2026-12-20 17:06 | 2026-12-20 17:06 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":67,\"reqId\":\"daxumq\"}\n1x | 2026-12-20 18:11 | 2026-12-20 18:11 | - | {\"level\":\"info\",\"msg\":\"GET /orders 201\",\"ms\":10,\"reqId\":\"cjnyfa\"}\n1x | 2026-12-20 18:51 | 2026-12-20 18:51 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":24,\"reqId\":\"eghiqe\"}\n1x | 2026-12-20 19:44 | 2026-12-20 19:44 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":45,\"reqId\":\"aq5xx7\"}\n1x | 2026-12-20 21:02 | 2026-12-20 21:02 | - | {\"level\":\"info\",\"msg\":\"GET /orders 201\",\"ms\":32,\"reqId\":\"emozof\"}\n1x | 2026-12-20 22:07 | 2026-12-20 22:07 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":46,\"reqId\":\"ansdwm\"}\n1x | 2026-12-20 22:25 | 2026-12-20 22:25 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":131,\"reqId\":\"coguxg\"}\n1x | 2026-12-20 22:27 | 2026-12-20 22:27 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":7,\"reqId\":\"absnsh\"}\n1x | 2026-12-20 22:56 | 2026-12-20 22:56 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":44,\"reqId\":\"bsftwh\"}\n1x | 2026-12-20 23:41 | 2026-12-20 23:41 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":75,\"reqId\":\"dohapk\"}\n1x | 2026-12-21 00:00 | 2026-12-21 00:00 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":178,\"reqId\":\"ceando\"}\n1x | 2026-12-21 00:34 | 2026-12-21 00:34 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":115,\"reqId\":\"bnriii\"}\n1x | 2026-12-21 00:45 | 2026-12-21 00:45 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":110,\"reqId\":\"ebiizn\"}\n1x | 2026-12-21 01:38 | 2026-12-21 01:38 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":134,\"reqId\":\"atgybp\"}\n1x | 2026-12-21 02:22 | 2026-12-21 02:22 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":11,\"reqId\":\"dtcpxb\"}\n1x | 2026-12-21 03:10 | 2026-12-21 03:10 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":34,\"reqId\":\"ajihks\"}\n1x | 2026-12-21 03:51 | 2026-12-21 03:51 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":158,\"reqId\":\"engmff\"}\n1x | 2026-12-21 03:59 | 2026-12-21 03:59 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":81,\"reqId\":\"bdaqck\"}\n1x | 2026-12-21 04:20 | 2026-12-21 04:20 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":63,\"reqId\":\"cvkytp\"}\n1x | 2026-12-21 04:39 | 2026-12-21 04:39 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":55,\"reqId\":\"dtjfey\"}\n1x | 2026-12-21 04:45 | 2026-12-21 04:45 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":18,\"reqId\":\"dwvnxn\"}\n1x | 2026-12-21 06:26 | 2026-12-21 06:26 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":139,\"reqId\":\"eklofr\"}\n1x | 2026-12-21 07:27 | 2026-12-21 07:27 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":44,\"reqId\":\"dwvpay\"}\n1x | 2026-12-21 07:33 | 2026-12-21 07:33 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":155,\"reqId\":\"dwrhmt\"}\n1x | 2026-12-21 07:42 | 2026-12-21 07:42 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":27,\"reqId\":\"bgnpdn\"}\n1x | 2026-12-21 08:08 | 2026-12-21 08:08 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":114,\"reqId\":\"ehzaqa\"}\n1x | 2026-12-21 08:44 | 2026-12-21 08:44 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":68,\"reqId\":\"bsbchd\"}\n1x | 2026-12-21 09:52 | 2026-12-21 09:52 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":76,\"reqId\":\"aihost\"}\n1x | 2026-12-21 10:05 | 2026-12-21 10:05 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":171,\"reqId\":\"bgyavq\"}\n1x | 2026-12-21 10:40 | 2026-12-21 10:40 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":133,\"reqId\":\"eiexcs\"}\n1x | 2026-12-21 11:21 | 2026-12-21 11:21 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":71,\"reqId\":\"djsyuq\"}\n1x | 2026-12-21 13:14 | 2026-12-21 13:14 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":117,\"reqId\":\"apohwq\"}\n1x | 2026-12-21 13:46 | 2026-12-21 13:46 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":45,\"reqId\":\"cmszgk\"}\n1x | 2026-12-21 13:48 | 2026-12-21 13:48 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":71,\"reqId\":\"bplcks\"}\n1x | 2026-12-21 14:45 | 2026-12-21 14:45 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":45,\"reqId\":\"bbhlni\"}\n\nLast 8 lines:\n2026-12-21T14:34:15Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":146,\"reqId\":\"359wtt\"}\n2026-12-21T14:37:15Z {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":122,\"reqId\":\"4z7r6w\"}\n2026-12-21T14:39:07Z {\"level\":\"info\",\"msg\":\"GET /health 201\",\"ms\":59,\"reqId\":\"7km0od\"}\n2026-12-21T14:39:12Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n2026-12-21T14:40:12Z {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":108,\"reqId\":\"5s3wkf\"}\n2026-12-21T14:42:41Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":61,\"reqId\":\"98aotx\"}\n2026-12-21T14:45:03Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":45,\"reqId\":\"bbhlni\"}\n2026-12-21T14:47:40Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":16,\"reqId\":\"4qm18k\"}\n</log-a1956b34>\n\n<memory-log-a1956b34>\nDismissed findings:\n- 2026-12-21: Pushing usage statistics to telemetry.example.com fails. Evidence: [\"ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\"]\n</memory-log-a1956b34>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.0228791,
+        "inputTokens": 7081,
+        "outputTokens": 53,
+        "ms": 1050
+      }
+    },
+    {
+      "container": "photo-index",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "prompt": "Container: photo-index\n\n<status>\nstate=running exitCode=0 oomKilled=false health=unhealthy restartCount=0 restartPolicy=unless-stopped\nimage=example/photo-index:4.4\ncomposeService=photo-index\ncomposeProject=photo-index\nstartedAt=2026-12-20T14:50:12.393Z\nhealthOutput=exec: \"curl\": executable file not found in $PATH\nmemoryLimit=none\n</status>\n\n<log-ddfdaac7>\n719 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 1.2 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 1.2 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n238x | 2026-12-20 14:50 | 2026-12-21 14:38 | 1003..9949, 15..898 | INFO  worker job id=4378 done in 426ms\n246x | 2026-12-20 14:54 | 2026-12-21 14:40 | 180..259 | DEBUG worker heartbeat rss=259MB\n235x | 2026-12-20 15:03 | 2026-12-21 14:47 | 0..13 | INFO  worker queue depth=7\n\nLast 8 lines:\n2026-12-21T14:32:27Z DEBUG worker heartbeat rss=201MB\n2026-12-21T14:34:27Z INFO  worker job id=3206 done in 796ms\n2026-12-21T14:36:00Z INFO  worker queue depth=1\n2026-12-21T14:38:58Z INFO  worker job id=4378 done in 426ms\n2026-12-21T14:40:50Z DEBUG worker heartbeat rss=259MB\n2026-12-21T14:43:24Z INFO  worker queue depth=6\n2026-12-21T14:45:49Z INFO  worker queue depth=8\n2026-12-21T14:47:59Z INFO  worker queue depth=7\n</log-ddfdaac7>\n\n<memory-log-ddfdaac7>\nDismissed findings:\n- 2026-12-21: The health check cannot run because curl is missing in the image. Evidence: [\"exec: \\\"curl\\\": executable file not found in $PATH\"]\n</memory-log-ddfdaac7>",
         "steps": [
           {
             "kind": "tool",
@@ -174,37 +324,10 @@
           }
         ],
         "turns": 2,
-        "costUsd": 0.0189877,
-        "inputTokens": 7128,
-        "outputTokens": 53,
-        "ms": 1141
-      }
-    },
-    {
-      "container": "photo-index",
-      "findings": [],
-      "dropped": 0,
-      "restart": null,
-      "restartSkipped": null,
-      "trace": {
-        "model": "claude-sonnet-5-5",
-        "prompt": "Container: photo-index\n\n<status>\nstate=running exitCode=0 oomKilled=false health=unhealthy restartCount=0 restartPolicy=unless-stopped\nimage=example/photo-index:4.4\ncomposeService=photo-index\ncomposeProject=photo-index\nstartedAt=2026-12-20T14:38:51.004Z\nhealthOutput=exec: \"curl\": executable file not found in $PATH\nmemoryLimit=none\n</status>\n\n<log-96efb8ba>\n719 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 1.2 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 1.2 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n238x | 2026-12-20 14:38 | 2026-12-21 14:27 | 1003..9949, 15..898 | INFO  worker job id=4378 done in 426ms\n246x | 2026-12-20 14:43 | 2026-12-21 14:29 | 180..259 | DEBUG worker heartbeat rss=259MB\n235x | 2026-12-20 14:52 | 2026-12-21 14:36 | 0..13 | INFO  worker queue depth=7\n\nLast 8 lines:\n2026-12-21T14:21:06Z DEBUG worker heartbeat rss=201MB\n2026-12-21T14:23:06Z INFO  worker job id=3206 done in 796ms\n2026-12-21T14:24:38Z INFO  worker queue depth=1\n2026-12-21T14:27:36Z INFO  worker job id=4378 done in 426ms\n2026-12-21T14:29:29Z DEBUG worker heartbeat rss=259MB\n2026-12-21T14:32:02Z INFO  worker queue depth=6\n2026-12-21T14:34:28Z INFO  worker queue depth=8\n2026-12-21T14:36:37Z INFO  worker queue depth=7\n</log-96efb8ba>\n\n<memory-log-96efb8ba>\nDismissed findings:\n- 2026-12-21: The health check cannot run because curl is missing in the image. Evidence: [\"exec: \\\"curl\\\": executable file not found in $PATH\"]\n</memory-log-96efb8ba>",
-        "steps": [
-          {
-            "kind": "tool",
-            "tool": "StructuredOutput",
-            "input": {
-              "findings": []
-            },
-            "output": "Structured output provided successfully",
-            "ms": 0
-          }
-        ],
-        "turns": 2,
-        "costUsd": 0.0064397000000000005,
-        "inputTokens": 3991,
-        "outputTokens": 53,
-        "ms": 1068
+        "costUsd": 0.011023100000000001,
+        "inputTokens": 3952,
+        "outputTokens": 119,
+        "ms": 1384
       }
     },
     {
@@ -215,7 +338,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: task-runner\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/task-runner:2.1\ncomposeService=task-runner\ncomposeProject=task-runner\nstartedAt=2026-12-20T15:12:51.004Z\nmemoryLimit=none\n</status>\n\n<log-881851b5>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 25 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:12 | 2026-12-21 14:12 | - | INFO  job db-dump finished exit=0: 212 MB\n24x | 2026-12-20 15:27 | 2026-12-21 14:27, 10 min ago, longest pause 60 min | - | ERROR job archive-cleanup finished exit=1: /archive does not exist\n\nLast 8 lines:\n2026-12-21T11:12:51Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T11:27:51Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T12:12:51Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T12:27:51Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T13:12:51Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T13:27:51Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T14:12:51Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T14:27:51Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n</log-881851b5>\n\n<memory-log-881851b5>\nDismissed findings:\n- 2026-12-21: The archive-cleanup job fails on every run. Evidence: [\"ERROR job archive-cleanup finished exit=1: /archive does not exist\"]\n</memory-log-881851b5>",
+        "prompt": "Container: task-runner\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/task-runner:2.1\ncomposeService=task-runner\ncomposeProject=task-runner\nstartedAt=2026-12-20T15:24:12.393Z\nmemoryLimit=none\n</status>\n\n<log-e533c905>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 25 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:24 | 2026-12-21 14:24 | - | INFO  job db-dump finished exit=0: 212 MB\n24x | 2026-12-20 15:39 | 2026-12-21 14:39, 10 min ago, longest pause 60 min | - | ERROR job archive-cleanup finished exit=1: /archive does not exist\n\nLast 8 lines:\n2026-12-21T11:24:12Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T11:39:12Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T12:24:12Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T12:39:12Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T13:24:12Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T13:39:12Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T14:24:12Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T14:39:12Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n</log-e533c905>\n\n<memory-log-e533c905>\nDismissed findings:\n- 2026-12-21: The archive-cleanup job fails on every run. Evidence: [\"ERROR job archive-cleanup finished exit=1: /archive does not exist\"]\n</memory-log-e533c905>",
         "steps": [
           {
             "kind": "tool",
@@ -224,14 +347,14 @@
               "findings": []
             },
             "output": "Structured output provided successfully",
-            "ms": 0
+            "ms": 1
           }
         ],
         "turns": 2,
-        "costUsd": 0.0064077000000000005,
-        "inputTokens": 3983,
+        "costUsd": 0.0064034,
+        "inputTokens": 3940,
         "outputTokens": 53,
-        "ms": 1010
+        "ms": 1019
       }
     },
     {
@@ -242,7 +365,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: living-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=living-hub\ncomposeProject=living-hub\nstartedAt=2026-12-20T16:57:51.004Z\nmemoryLimit=none\n</status>\n\n<log-a097b797>\n45 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 16:57 | 2026-12-20 16:57, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:47 | 2026-12-21 12:22, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:33 | 2026-12-21 12:23, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n\nLast 8 lines:\n2026-12-21T12:21:51Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:21:58Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:05Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:12Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:19Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:27Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:34Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:23:51Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n</log-a097b797>\n\n<memory-log-a097b797>\nDismissed findings:\n- 2026-12-21: The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working. Evidence: [\"WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\"]\n- 2026-12-21: The robot vacuum integration keeps failing to reach its device (timeouts). Evidence: [\"WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\"]\n</memory-log-a097b797>",
+        "prompt": "Container: living-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=living-hub\ncomposeProject=living-hub\nstartedAt=2026-12-20T17:09:12.393Z\nmemoryLimit=none\n</status>\n\n<log-fc98979d>\n45 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 17:09 | 2026-12-20 17:09, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:59 | 2026-12-21 12:33, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:45 | 2026-12-21 12:35, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n\nLast 8 lines:\n2026-12-21T12:33:12Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:19Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:26Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:33Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:41Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:48Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:55Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:35:12Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n</log-fc98979d>\n\n<memory-log-fc98979d>\nDismissed findings:\n- 2026-12-21: The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working. Evidence: [\"WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\"]\n- 2026-12-21: The robot vacuum integration keeps failing to reach its device (timeouts). Evidence: [\"WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\"]\n</memory-log-fc98979d>",
         "steps": [
           {
             "kind": "tool",
@@ -255,10 +378,10 @@
           }
         ],
         "turns": 2,
-        "costUsd": 0.0084257,
-        "inputTokens": 4315,
-        "outputTokens": 122,
-        "ms": 1535
+        "costUsd": 0.0086774,
+        "inputTokens": 4276,
+        "outputTokens": 146,
+        "ms": 1663
       }
     },
     {
@@ -269,7 +392,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: cabin-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=cabin-hub\ncomposeProject=cabin-hub\nstartedAt=2026-12-20T16:57:51.004Z\nmemoryLimit=none\n</status>\n\n<log-2ce7ba62>\n6 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n3x | 2026-12-20 16:57 | 2026-12-21 12:23, 134 min ago, longest pause 660 min | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n3x | 2026-12-20 16:58 | 2026-12-21 12:23, 134 min ago, longest pause 660 min | - | WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n\nLast 6 lines:\n2026-12-20T16:57:51Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-20T16:58:51Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n2026-12-21T03:57:51Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-21T03:58:51Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n2026-12-21T12:23:51Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-21T12:23:51Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n</log-2ce7ba62>\n\n<memory-log-2ce7ba62>\nDismissed findings:\n- 2026-12-21: The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working. Evidence: [\"WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\"]\nClosed incidents:\n- 2026-12-20 to 2026-12-21: The hub has written no log lines for 215 minutes.; The robot vacuum integration keeps failing to reach its device (timeouts).\n</memory-log-2ce7ba62>",
+        "prompt": "Container: cabin-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=cabin-hub\ncomposeProject=cabin-hub\nstartedAt=2026-12-20T17:09:12.393Z\nmemoryLimit=none\n</status>\n\n<log-7eefd941>\n6 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n3x | 2026-12-20 17:09 | 2026-12-21 12:35, 134 min ago, longest pause 660 min | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n3x | 2026-12-20 17:10 | 2026-12-21 12:35, 134 min ago, longest pause 660 min | - | WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n\nLast 6 lines:\n2026-12-20T17:09:12Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-20T17:10:12Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n2026-12-21T04:09:12Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-21T04:10:12Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n2026-12-21T12:35:12Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-21T12:35:12Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n</log-7eefd941>\n\n<memory-log-7eefd941>\nDismissed findings:\n- 2026-12-21: The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working. Evidence: [\"WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\"]\nClosed incidents:\n- 2026-12-20 to 2026-12-21: The hub has written no log lines for 215 minutes.; The robot vacuum integration keeps failing to reach its device (timeouts).\n</memory-log-7eefd941>",
         "steps": [
           {
             "kind": "tool",
@@ -282,10 +405,10 @@
           }
         ],
         "turns": 2,
-        "costUsd": 0.0070397,
-        "inputTokens": 4141,
+        "costUsd": 0.0070034,
+        "inputTokens": 4090,
         "outputTokens": 53,
-        "ms": 1076
+        "ms": 1012
       }
     },
     {
@@ -294,16 +417,16 @@
         {
           "severity": "warning",
           "title": {
-            "tr": "Robot süpürge entegrasyonu cihazına ulaşamıyor",
-            "en": "Robot vacuum integration cannot reach its device"
+            "tr": "Robot süpürge entegrasyonu cihaza ulaşamıyor, istekler zaman aşımına uğruyor",
+            "en": "Robot vacuum integration cannot reach its device, requests keep timing out"
           },
           "explanation": {
-            "tr": "Vacuum entegrasyonu 20 Aralık 19:47'den beri tekrar tekrar zaman aşımına uğruyor (42 kez). Son satırda API, cihazın çevrimdışı olabileceğini bildiriyor. Süpürge hub'dan kontrol edilemiyor olabilir. Aynı sorun daha önce de yaşanmıştı. Son hata 135 dakika önceydi, ama daha önce 264 dakikalık aralar da olduğundan sorun bitmiş sayılmaz.",
-            "en": "The vacuum integration has been timing out repeatedly since 19:47 on 20 Dec (42 times). The latest API reply says the device may be offline. The vacuum may not be controllable from the hub. This problem happened before. The last error was 135 minutes ago, but earlier pauses reached 264 minutes, so it is not clearly over."
+            "tr": "Süpürge entegrasyonu dünden beri 42 kez zaman aşımına uğradı ve bulut API'si cihazın çevrimdışı olabileceğini bildirdi. Hatalar saatler arayla geri geliyor, en uzun ara 264 dakika. Son hata 135 dakika önce, bu ara henüz bu süreyi aşmadı, yani sorun bitmiş sayılmaz. Süpürge komutları ve durum bilgisi büyük olasılıkla çalışmıyor. Aynı sorun daha önce de yaşandı.",
+            "en": "The vacuum integration has timed out 42 times since yesterday, and the cloud API said the device may be offline. The errors return every few hours, with a longest pause of 264 minutes. The last one was 135 minutes ago, which is not longer than that pause, so the problem is not over. Vacuum commands and status are probably not working. This happened before."
           },
           "suggestion": {
-            "tr": "Süpürgenin açık olduğunu, Wi-Fi'ye bağlı olduğunu ve üretici uygulamasında çevrimiçi göründüğünü kontrol edin. Gerekirse cihazı yeniden başlatın veya entegrasyonu yeniden yükleyin.",
-            "en": "Check that the vacuum is powered on, connected to Wi-Fi and shown as online in the vendor app. If needed, restart the device or reload the integration."
+            "tr": "Süpürgenin gücünü, Wi-Fi bağlantısını ve üretici uygulamasındaki çevrimiçi durumunu kontrol edin. Gerekirse süpürgeyi yeniden başlatın. Cihaz uygulamada çevrimiçiyse hub'ın internet ve DNS erişimini ve üretici bulut servisinin durumunu kontrol edin.",
+            "en": "Check the vacuum's power, Wi-Fi and online status in the manufacturer's app, and restart it if needed. If it shows online there, check the hub's internet and DNS access and the manufacturer's cloud service status."
           },
           "evidence": [
             "WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)",
@@ -317,7 +440,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: lodge-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=lodge-hub\ncomposeProject=lodge-hub\nstartedAt=2026-12-20T16:57:51.004Z\nmemoryLimit=none\n</status>\n\n<log-4b72ec88>\n45 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 16:57 | 2026-12-20 16:57, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:47 | 2026-12-21 12:22, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:33 | 2026-12-21 12:23, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n\nLast 8 lines:\n2026-12-21T12:21:51Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:21:58Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:05Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:12Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:19Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:27Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:34Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:23:51Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n</log-4b72ec88>\n\n<memory-log-4b72ec88>\nDismissed findings:\n- 2026-12-21: The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working. Evidence: [\"WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\"]\nClosed incidents:\n- 2026-12-20 to 2026-12-21: The hub has written no log lines for 215 minutes.; The robot vacuum integration keeps failing to reach its device (timeouts).\n</memory-log-4b72ec88>",
+        "prompt": "Container: lodge-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=lodge-hub\ncomposeProject=lodge-hub\nstartedAt=2026-12-20T17:09:12.393Z\nmemoryLimit=none\n</status>\n\n<log-c0823f6d>\n45 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 17:09 | 2026-12-20 17:09, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:59 | 2026-12-21 12:33, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:45 | 2026-12-21 12:35, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n\nLast 8 lines:\n2026-12-21T12:33:12Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:19Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:26Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:33Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:41Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:48Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:55Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:35:12Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n</log-c0823f6d>\n\n<memory-log-c0823f6d>\nDismissed findings:\n- 2026-12-21: The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working. Evidence: [\"WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\"]\nClosed incidents:\n- 2026-12-20 to 2026-12-21: The hub has written no log lines for 215 minutes.; The robot vacuum integration keeps failing to reach its device (timeouts).\n</memory-log-c0823f6d>",
         "steps": [
           {
             "kind": "tool",
@@ -326,12 +449,12 @@
               "findings": [
                 {
                   "severity": "warning",
-                  "title_tr": "Robot süpürge entegrasyonu cihazına ulaşamıyor",
-                  "title_en": "Robot vacuum integration cannot reach its device",
-                  "explanation_tr": "Vacuum entegrasyonu 20 Aralık 19:47'den beri tekrar tekrar zaman aşımına uğruyor (42 kez). Son satırda API, cihazın çevrimdışı olabileceğini bildiriyor. Süpürge hub'dan kontrol edilemiyor olabilir. Aynı sorun daha önce de yaşanmıştı. Son hata 135 dakika önceydi, ama daha önce 264 dakikalık aralar da olduğundan sorun bitmiş sayılmaz.",
-                  "explanation_en": "The vacuum integration has been timing out repeatedly since 19:47 on 20 Dec (42 times). The latest API reply says the device may be offline. The vacuum may not be controllable from the hub. This problem happened before. The last error was 135 minutes ago, but earlier pauses reached 264 minutes, so it is not clearly over.",
-                  "suggestion_tr": "Süpürgenin açık olduğunu, Wi-Fi'ye bağlı olduğunu ve üretici uygulamasında çevrimiçi göründüğünü kontrol edin. Gerekirse cihazı yeniden başlatın veya entegrasyonu yeniden yükleyin.",
-                  "suggestion_en": "Check that the vacuum is powered on, connected to Wi-Fi and shown as online in the vendor app. If needed, restart the device or reload the integration.",
+                  "title_tr": "Robot süpürge entegrasyonu cihaza ulaşamıyor, istekler zaman aşımına uğruyor",
+                  "title_en": "Robot vacuum integration cannot reach its device, requests keep timing out",
+                  "explanation_tr": "Süpürge entegrasyonu dünden beri 42 kez zaman aşımına uğradı ve bulut API'si cihazın çevrimdışı olabileceğini bildirdi. Hatalar saatler arayla geri geliyor, en uzun ara 264 dakika. Son hata 135 dakika önce, bu ara henüz bu süreyi aşmadı, yani sorun bitmiş sayılmaz. Süpürge komutları ve durum bilgisi büyük olasılıkla çalışmıyor. Aynı sorun daha önce de yaşandı.",
+                  "explanation_en": "The vacuum integration has timed out 42 times since yesterday, and the cloud API said the device may be offline. The errors return every few hours, with a longest pause of 264 minutes. The last one was 135 minutes ago, which is not longer than that pause, so the problem is not over. Vacuum commands and status are probably not working. This happened before.",
+                  "suggestion_tr": "Süpürgenin gücünü, Wi-Fi bağlantısını ve üretici uygulamasındaki çevrimiçi durumunu kontrol edin. Gerekirse süpürgeyi yeniden başlatın. Cihaz uygulamada çevrimiçiyse hub'ın internet ve DNS erişimini ve üretici bulut servisinin durumunu kontrol edin.",
+                  "suggestion_en": "Check the vacuum's power, Wi-Fi and online status in the manufacturer's app, and restart it if needed. If it shows online there, check the hub's internet and DNS access and the manufacturer's cloud service status.",
                   "evidence": [
                     "WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)",
                     "WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}"
@@ -345,10 +468,10 @@
           }
         ],
         "turns": 2,
-        "costUsd": 0.016269699999999998,
-        "inputTokens": 4321,
-        "outputTokens": 904,
-        "ms": 6729
+        "costUsd": 0.017165400000000004,
+        "inputTokens": 4278,
+        "outputTokens": 994,
+        "ms": 7720
       }
     },
     {
@@ -358,15 +481,15 @@
           "severity": "critical",
           "title": {
             "tr": "Sulama vana denetleyicisi girişi reddediyor, sulama programı başlamıyor",
-            "en": "Irrigation valve controller rejects login, watering schedule is not starting"
+            "en": "Irrigation valve controller rejects login, watering schedule not starting"
           },
           "explanation": {
-            "tr": "Sulama entegrasyonu vana denetleyicisine giriş yaparken 401 Unauthorized alıyor. Hata 06:12'den beri saatlik olarak tekrarlanıyor ve son kez 14:12'de görüldü, yani sürüyor. Bu yüzden sulama programı çalışmıyor.",
-            "en": "The irrigation integration gets 401 Unauthorized when it logs in to the valve controller. The error has repeated hourly since 06:12 and was last seen at 14:12, so it is still going on. As a result the watering schedule is not running."
+            "tr": "Hub, vana denetleyicisine giriş yaparken 401 Unauthorized alıyor ve sulama programı başlatılamıyor. Hata 06:24'ten beri saatlik olarak tekrarlanıyor ve son kez 14:24'te görüldü; yani hâlâ sürüyor.",
+            "en": "The hub gets 401 Unauthorized when logging in to the valve controller, so the watering schedule cannot start. The error has repeated about hourly since 06:24 and was last seen at 14:24, so it is still going on."
           },
           "suggestion": {
-            "tr": "Vana denetleyicisi için kullanılan kullanıcı adı, parola veya token'ı kontrol edin. Gerekirse denetleyicide kimlik bilgilerini yenileyip hub yapılandırmasını güncelleyin, sonra garden-hub'ı yeniden başlatın.",
-            "en": "Check the username, password or token the hub uses for the valve controller. If needed, reset the credentials on the controller, update the hub configuration, then restart garden-hub."
+            "tr": "Sulama entegrasyonundaki kullanıcı adı/parola veya token'ı kontrol edip güncelleyin (denetleyicide parola değişmiş olabilir), ardından hub'ı veya entegrasyonu yeniden başlatın.",
+            "en": "Check and update the credentials or token in the irrigation integration (the password may have changed on the controller), then restart the hub or the integration."
           },
           "evidence": [
             "ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started"
@@ -379,7 +502,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: garden-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=garden-hub\ncomposeProject=garden-hub\nstartedAt=2026-12-20T16:57:51.004Z\nmemoryLimit=none\n</status>\n\n<log-8ec718f7>\n54 lines, 4 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 25 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 16:57 | 2026-12-20 16:57, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:47 | 2026-12-21 12:22, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:33 | 2026-12-21 12:23, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n9x | 2026-12-21 06:12 | 2026-12-21 14:12, 25 min ago, longest pause 60 min | - | ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n\nLast 8 lines:\n2026-12-21T12:22:05Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:12Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:19Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:27Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:22:34Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:23:51Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n2026-12-21T13:12:51Z ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n2026-12-21T14:12:51Z ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n</log-8ec718f7>\n\n<memory-log-8ec718f7>\nDismissed findings:\n- 2026-12-21: The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working. Evidence: [\"WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\"]\n- 2026-12-21: The robot vacuum integration keeps failing to reach its device (timeouts). Evidence: [\"WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\"]\n</memory-log-8ec718f7>",
+        "prompt": "Container: garden-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=garden-hub\ncomposeProject=garden-hub\nstartedAt=2026-12-20T17:09:12.393Z\nmemoryLimit=none\n</status>\n\n<log-8deca068>\n54 lines, 4 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 25 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 17:09 | 2026-12-20 17:09, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:59 | 2026-12-21 12:33, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:45 | 2026-12-21 12:35, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n9x | 2026-12-21 06:24 | 2026-12-21 14:24, 25 min ago, longest pause 60 min | - | ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n\nLast 8 lines:\n2026-12-21T12:33:26Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:33Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:41Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:48Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:33:55Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:35:12Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n2026-12-21T13:24:12Z ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n2026-12-21T14:24:12Z ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n</log-8deca068>\n\n<memory-log-8deca068>\nDismissed findings:\n- 2026-12-21: The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working. Evidence: [\"WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\"]\n- 2026-12-21: The robot vacuum integration keeps failing to reach its device (timeouts). Evidence: [\"WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\"]\n</memory-log-8deca068>",
         "steps": [
           {
             "kind": "tool",
@@ -389,11 +512,11 @@
                 {
                   "severity": "critical",
                   "title_tr": "Sulama vana denetleyicisi girişi reddediyor, sulama programı başlamıyor",
-                  "title_en": "Irrigation valve controller rejects login, watering schedule is not starting",
-                  "explanation_tr": "Sulama entegrasyonu vana denetleyicisine giriş yaparken 401 Unauthorized alıyor. Hata 06:12'den beri saatlik olarak tekrarlanıyor ve son kez 14:12'de görüldü, yani sürüyor. Bu yüzden sulama programı çalışmıyor.",
-                  "explanation_en": "The irrigation integration gets 401 Unauthorized when it logs in to the valve controller. The error has repeated hourly since 06:12 and was last seen at 14:12, so it is still going on. As a result the watering schedule is not running.",
-                  "suggestion_tr": "Vana denetleyicisi için kullanılan kullanıcı adı, parola veya token'ı kontrol edin. Gerekirse denetleyicide kimlik bilgilerini yenileyip hub yapılandırmasını güncelleyin, sonra garden-hub'ı yeniden başlatın.",
-                  "suggestion_en": "Check the username, password or token the hub uses for the valve controller. If needed, reset the credentials on the controller, update the hub configuration, then restart garden-hub.",
+                  "title_en": "Irrigation valve controller rejects login, watering schedule not starting",
+                  "explanation_tr": "Hub, vana denetleyicisine giriş yaparken 401 Unauthorized alıyor ve sulama programı başlatılamıyor. Hata 06:24'ten beri saatlik olarak tekrarlanıyor ve son kez 14:24'te görüldü; yani hâlâ sürüyor.",
+                  "explanation_en": "The hub gets 401 Unauthorized when logging in to the valve controller, so the watering schedule cannot start. The error has repeated about hourly since 06:24 and was last seen at 14:24, so it is still going on.",
+                  "suggestion_tr": "Sulama entegrasyonundaki kullanıcı adı/parola veya token'ı kontrol edip güncelleyin (denetleyicide parola değişmiş olabilir), ardından hub'ı veya entegrasyonu yeniden başlatın.",
+                  "suggestion_en": "Check and update the credentials or token in the irrigation integration (the password may have changed on the controller), then restart the hub or the integration.",
                   "evidence": [
                     "ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started"
                   ],
@@ -406,10 +529,10 @@
           }
         ],
         "turns": 2,
-        "costUsd": 0.014035699999999998,
-        "inputTokens": 4425,
-        "outputTokens": 639,
-        "ms": 4653
+        "costUsd": 0.012899399999999998,
+        "inputTokens": 4374,
+        "outputTokens": 529,
+        "ms": 4029
       }
     },
     {
@@ -418,16 +541,16 @@
         {
           "severity": "critical",
           "title": {
-            "tr": "nas-main hedefine 5 saattir senkronizasyon yapılamıyor",
-            "en": "nas-main target has not synced for about 5 hours"
+            "tr": "Ana hedef nas-main'e ulaşılamıyor, senkronizasyon durdu",
+            "en": "Main target nas-main is unreachable, sync has stopped"
           },
           "explanation": {
-            "tr": "nas-main hedefi 10:27'den beri her saat \"no route to host\" hatasıyla atlanıyor. Son başarılı senkronizasyon 09:27'de oldu. Ana hedefe yedekleme/senkron yapılmadığı için yeni dosyalar kopyalanmıyor. Sorun büyük olasılıkla ağ ya da NAS tarafında, konteynerde değil.",
-            "en": "The nas-main target has been skipped every hour since 10:27 with \"no route to host\". The last successful sync was at 09:27. New files are not being copied to the main target. The cause is likely the network or the NAS itself, not the container."
+            "tr": "nas-main son olarak 09:39'da başarıyla senkronize edildi. 10:39'dan beri her saat \"no route to host\" hatasıyla atlanıyor ve hata hâlâ sürüyor. Bu süre boyunca dosyalar ana hedefe yedeklenmiyor. nas-archive için ayrı ve daha önce kapatılmış bir bulgu var, bu ondan farklı.",
+            "en": "nas-main last synced successfully at 09:39. Since 10:39 every hourly run skips it with \"no route to host\", and the failure is still going on. Files are not being copied to the main target during this time. This is separate from the nas-archive finding that was dismissed earlier."
           },
           "suggestion": {
-            "tr": "nas-main cihazının açık ve ağda erişilebilir olduğunu kontrol edin. Docker host'undan NAS'a ping ve bağlantı testi yapın, ağ/yönlendirme veya IP değişikliği olup olmadığına bakın. Erişim dönünce bir sonraki turda senkron devam etmeli.",
-            "en": "Check that the nas-main device is powered on and reachable. Test ping and connectivity from the Docker host to the NAS, and look for network, routing or IP changes. Sync should resume on the next run once it is reachable."
+            "tr": "nas-main cihazının açık ve ağda olduğunu kontrol edin. Docker host'undan ona ping atın ve rota, DNS, VPN ya da switch gibi ağ ayarlarına bakın. Ulaşım düzelince bir sonraki turda senkronizasyonun devam ettiğini doğrulayın.",
+            "en": "Check that nas-main is powered on and on the network. Ping it from the Docker host and look at routing, DNS, VPN or switch settings. After it is reachable, confirm the next run syncs again."
           },
           "evidence": [
             "WARN  target nas-main unreachable: no route to host, skipped",
@@ -441,7 +564,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: office-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/file-sync:1.8\ncomposeService=office-sync\ncomposeProject=office-sync\nstartedAt=2026-12-20T15:27:51.004Z\nmemoryLimit=none\n</status>\n\n<log-5c709416>\n48 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 9.1 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 310 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n19x | 2026-12-20 15:27 | 2026-12-21 09:27 | - | INFO  target nas-main synced, 12 files\n24x | 2026-12-20 15:28 | 2026-12-21 14:28, 9.1 min ago, longest pause 60 min | - | WARN  target nas-archive unreachable: no route to host, skipped\n5x | 2026-12-21 10:27 | 2026-12-21 14:27, 10 min ago, longest pause 60 min | - | WARN  target nas-main unreachable: no route to host, skipped\n\nLast 8 lines:\n2026-12-21T11:27:51Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T11:28:51Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T12:27:51Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T12:28:51Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T13:27:51Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T13:28:51Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T14:27:51Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T14:28:51Z WARN  target nas-archive unreachable: no route to host, skipped\n</log-5c709416>\n\n<memory-log-5c709416>\nDismissed findings:\n- 2026-12-21: The archive target nas-archive cannot be reached. Evidence: [\"WARN  target nas-archive unreachable: no route to host, skipped\"]\n</memory-log-5c709416>",
+        "prompt": "Container: office-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/file-sync:1.8\ncomposeService=office-sync\ncomposeProject=office-sync\nstartedAt=2026-12-20T15:39:12.393Z\nmemoryLimit=none\n</status>\n\n<log-b1fae167>\n48 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 9.1 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 310 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n19x | 2026-12-20 15:39 | 2026-12-21 09:39 | - | INFO  target nas-main synced, 12 files\n24x | 2026-12-20 15:40 | 2026-12-21 14:40, 9.1 min ago, longest pause 60 min | - | WARN  target nas-archive unreachable: no route to host, skipped\n5x | 2026-12-21 10:39 | 2026-12-21 14:39, 10 min ago, longest pause 60 min | - | WARN  target nas-main unreachable: no route to host, skipped\n\nLast 8 lines:\n2026-12-21T11:39:12Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T11:40:12Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T12:39:12Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T12:40:12Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T13:39:12Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T13:40:12Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T14:39:12Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T14:40:12Z WARN  target nas-archive unreachable: no route to host, skipped\n</log-b1fae167>\n\n<memory-log-b1fae167>\nDismissed findings:\n- 2026-12-21: The archive target nas-archive cannot be reached. Evidence: [\"WARN  target nas-archive unreachable: no route to host, skipped\"]\n</memory-log-b1fae167>",
         "steps": [
           {
             "kind": "tool",
@@ -450,12 +573,12 @@
               "findings": [
                 {
                   "severity": "critical",
-                  "title_tr": "nas-main hedefine 5 saattir senkronizasyon yapılamıyor",
-                  "title_en": "nas-main target has not synced for about 5 hours",
-                  "explanation_tr": "nas-main hedefi 10:27'den beri her saat \"no route to host\" hatasıyla atlanıyor. Son başarılı senkronizasyon 09:27'de oldu. Ana hedefe yedekleme/senkron yapılmadığı için yeni dosyalar kopyalanmıyor. Sorun büyük olasılıkla ağ ya da NAS tarafında, konteynerde değil.",
-                  "explanation_en": "The nas-main target has been skipped every hour since 10:27 with \"no route to host\". The last successful sync was at 09:27. New files are not being copied to the main target. The cause is likely the network or the NAS itself, not the container.",
-                  "suggestion_tr": "nas-main cihazının açık ve ağda erişilebilir olduğunu kontrol edin. Docker host'undan NAS'a ping ve bağlantı testi yapın, ağ/yönlendirme veya IP değişikliği olup olmadığına bakın. Erişim dönünce bir sonraki turda senkron devam etmeli.",
-                  "suggestion_en": "Check that the nas-main device is powered on and reachable. Test ping and connectivity from the Docker host to the NAS, and look for network, routing or IP changes. Sync should resume on the next run once it is reachable.",
+                  "title_tr": "Ana hedef nas-main'e ulaşılamıyor, senkronizasyon durdu",
+                  "title_en": "Main target nas-main is unreachable, sync has stopped",
+                  "explanation_tr": "nas-main son olarak 09:39'da başarıyla senkronize edildi. 10:39'dan beri her saat \"no route to host\" hatasıyla atlanıyor ve hata hâlâ sürüyor. Bu süre boyunca dosyalar ana hedefe yedeklenmiyor. nas-archive için ayrı ve daha önce kapatılmış bir bulgu var, bu ondan farklı.",
+                  "explanation_en": "nas-main last synced successfully at 09:39. Since 10:39 every hourly run skips it with \"no route to host\", and the failure is still going on. Files are not being copied to the main target during this time. This is separate from the nas-archive finding that was dismissed earlier.",
+                  "suggestion_tr": "nas-main cihazının açık ve ağda olduğunu kontrol edin. Docker host'undan ona ping atın ve rota, DNS, VPN ya da switch gibi ağ ayarlarına bakın. Ulaşım düzelince bir sonraki turda senkronizasyonun devam ettiğini doğrulayın.",
+                  "suggestion_en": "Check that nas-main is powered on and on the network. Ping it from the Docker host and look at routing, DNS, VPN or switch settings. After it is reachable, confirm the next run syncs again.",
                   "evidence": [
                     "WARN  target nas-main unreachable: no route to host, skipped",
                     "INFO  target nas-main synced, 12 files"
@@ -465,14 +588,14 @@
               ]
             },
             "output": "Structured output provided successfully",
-            "ms": 1
+            "ms": 0
           }
         ],
         "turns": 2,
-        "costUsd": 0.013401699999999999,
-        "inputTokens": 4039,
-        "outputTokens": 730,
-        "ms": 5684
+        "costUsd": 0.0132334,
+        "inputTokens": 4000,
+        "outputTokens": 712,
+        "ms": 5628
       }
     },
     {
@@ -481,16 +604,16 @@
         {
           "severity": "critical",
           "title": {
-            "tr": "metrics-db'ye uzak yazma 401 Unauthorized ile reddediliyor, örnekler düşüyor",
-            "en": "Remote write to metrics-db is rejected with 401 Unauthorized and samples are dropped"
+            "tr": "metrics-db'ye uzak yazma 401 Unauthorized ile reddediliyor, örnekler kaybolıyor",
+            "en": "Remote write to metrics-db is rejected with 401 Unauthorized and samples are being dropped"
           },
           "explanation": {
-            "tr": "Ajan metrics-db'ye metrik yazarken kimlik doğrulaması reddediliyor. Her hatada 5400 örnek atılıyor, yani metrikler kalıcı olarak kayboluyor. Hata 2026-12-21 11:47'de başladı ve son olarak 14:17'de görüldü, yani hâlâ düzelmedi.",
-            "en": "The agent's authentication to metrics-db is rejected on remote write. Each failure drops 5400 samples, so metrics are permanently lost. It started at 11:47 on 2026-12-21 and was last seen at 14:17, so it has not recovered."
+            "tr": "Ajan, metrics-db'ye metrik yazmaya çalışırken yetkilendirme hatası alıyor ve her seferinde 5400 örneği atıyor. Hata 21 Aralık 11:59'dan beri 6 kez görüldü, son olarak 14:29'da; yani hâlâ sürüyor ve metrikler kalıcı olarak kaybolıyor.",
+            "en": "The agent gets an authorization error when writing metrics to metrics-db and drops 5400 samples each time. It has been seen 6 times since 11:59 on 21 Dec, most recently at 14:29. It is still going on and metrics are being lost for good."
           },
           "suggestion": {
-            "tr": "metrics-db için ajanda kullanılan token veya kullanıcı bilgisinin süresinin dolup dolmadığını ya da değiştirilip değiştirilmediğini kontrol edin. Geçerli kimlik bilgisini ortam değişkenlerine veya secret'a girip konteyneri yeniden başlatın.",
-            "en": "Check whether the token or credentials the agent uses for metrics-db have expired or been rotated. Set valid credentials in the environment or secret and restart the container."
+            "tr": "metrics-db için ajanda tanımlı token veya kullanıcı bilgisini kontrol edin. Süresi dolmuş, iptal edilmiş ya da değiştirilmiş olabilir. Bilgiyi yenileyip konteyneri yeniden başlatın, ardından 401 hatasının kesildiğini doğrulayın.",
+            "en": "Check the token or credentials the agent uses for metrics-db. They may have expired, been revoked or been changed. Renew them, restart the container, then confirm the 401 errors stop."
           },
           "evidence": [
             "ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped"
@@ -503,7 +626,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: metrics-edge\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/metrics-agent:3.0\ncomposeService=metrics-edge\ncomposeProject=metrics-edge\nstartedAt=2026-12-20T14:38:51.004Z\nmemoryLimit=none\n</status>\n\n<log-38dd9734>\n742 lines, 5 distinct patterns. Times are UTC, now is 2026-12-21 14:37.\nLast line was 0.9 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 0.9 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n255x | 2026-12-20 14:38 | 2026-12-21 14:37 | 1056..9931, 14..899 | INFO  worker job id=3175 done in 833ms\n212x | 2026-12-20 14:41 | 2026-12-21 14:28 | 180..259 | DEBUG worker heartbeat rss=212MB\n245x | 2026-12-20 14:44 | 2026-12-21 14:30 | 0..13 | INFO  worker queue depth=10\n24x | 2026-12-20 15:27 | 2026-12-21 14:27, 10 min ago, longest pause 60 min | - | ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n6x | 2026-12-21 11:47 | 2026-12-21 14:17, 20 min ago, longest pause 30 min | - | ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\n\nLast 8 lines:\n2026-12-21T14:24:05Z INFO  worker queue depth=10\n2026-12-21T14:25:59Z INFO  worker queue depth=4\n2026-12-21T14:27:51Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n2026-12-21T14:28:02Z DEBUG worker heartbeat rss=212MB\n2026-12-21T14:30:30Z INFO  worker queue depth=10\n2026-12-21T14:33:16Z INFO  worker job id=6176 done in 436ms\n2026-12-21T14:35:53Z INFO  worker job id=9023 done in 584ms\n2026-12-21T14:37:02Z INFO  worker job id=3175 done in 833ms\n</log-38dd9734>\n\n<memory-log-38dd9734>\nDismissed findings:\n- 2026-12-21: Pushing usage statistics to telemetry.example.com fails. Evidence: [\"ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\"]\n</memory-log-38dd9734>",
+        "prompt": "Container: metrics-edge\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/metrics-agent:3.0\ncomposeService=metrics-edge\ncomposeProject=metrics-edge\nstartedAt=2026-12-20T14:50:12.393Z\nmemoryLimit=none\n</status>\n\n<log-e7cc8d65>\n742 lines, 5 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 0.9 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 0.9 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n255x | 2026-12-20 14:50 | 2026-12-21 14:48 | 1056..9931, 14..899 | INFO  worker job id=3175 done in 833ms\n212x | 2026-12-20 14:53 | 2026-12-21 14:39 | 180..259 | DEBUG worker heartbeat rss=212MB\n245x | 2026-12-20 14:55 | 2026-12-21 14:41 | 0..13 | INFO  worker queue depth=10\n24x | 2026-12-20 15:39 | 2026-12-21 14:39, 10 min ago, longest pause 60 min | - | ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n6x | 2026-12-21 11:59 | 2026-12-21 14:29, 20 min ago, longest pause 30 min | - | ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\n\nLast 8 lines:\n2026-12-21T14:35:26Z INFO  worker queue depth=10\n2026-12-21T14:37:20Z INFO  worker queue depth=4\n2026-12-21T14:39:12Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n2026-12-21T14:39:23Z DEBUG worker heartbeat rss=212MB\n2026-12-21T14:41:52Z INFO  worker queue depth=10\n2026-12-21T14:44:37Z INFO  worker job id=6176 done in 436ms\n2026-12-21T14:47:14Z INFO  worker job id=9023 done in 584ms\n2026-12-21T14:48:23Z INFO  worker job id=3175 done in 833ms\n</log-e7cc8d65>\n\n<memory-log-e7cc8d65>\nDismissed findings:\n- 2026-12-21: Pushing usage statistics to telemetry.example.com fails. Evidence: [\"ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\"]\n</memory-log-e7cc8d65>",
         "steps": [
           {
             "kind": "tool",
@@ -512,12 +635,12 @@
               "findings": [
                 {
                   "severity": "critical",
-                  "title_tr": "metrics-db'ye uzak yazma 401 Unauthorized ile reddediliyor, örnekler düşüyor",
-                  "title_en": "Remote write to metrics-db is rejected with 401 Unauthorized and samples are dropped",
-                  "explanation_tr": "Ajan metrics-db'ye metrik yazarken kimlik doğrulaması reddediliyor. Her hatada 5400 örnek atılıyor, yani metrikler kalıcı olarak kayboluyor. Hata 2026-12-21 11:47'de başladı ve son olarak 14:17'de görüldü, yani hâlâ düzelmedi.",
-                  "explanation_en": "The agent's authentication to metrics-db is rejected on remote write. Each failure drops 5400 samples, so metrics are permanently lost. It started at 11:47 on 2026-12-21 and was last seen at 14:17, so it has not recovered.",
-                  "suggestion_tr": "metrics-db için ajanda kullanılan token veya kullanıcı bilgisinin süresinin dolup dolmadığını ya da değiştirilip değiştirilmediğini kontrol edin. Geçerli kimlik bilgisini ortam değişkenlerine veya secret'a girip konteyneri yeniden başlatın.",
-                  "suggestion_en": "Check whether the token or credentials the agent uses for metrics-db have expired or been rotated. Set valid credentials in the environment or secret and restart the container.",
+                  "title_tr": "metrics-db'ye uzak yazma 401 Unauthorized ile reddediliyor, örnekler kaybolıyor",
+                  "title_en": "Remote write to metrics-db is rejected with 401 Unauthorized and samples are being dropped",
+                  "explanation_tr": "Ajan, metrics-db'ye metrik yazmaya çalışırken yetkilendirme hatası alıyor ve her seferinde 5400 örneği atıyor. Hata 21 Aralık 11:59'dan beri 6 kez görüldü, son olarak 14:29'da; yani hâlâ sürüyor ve metrikler kalıcı olarak kaybolıyor.",
+                  "explanation_en": "The agent gets an authorization error when writing metrics to metrics-db and drops 5400 samples each time. It has been seen 6 times since 11:59 on 21 Dec, most recently at 14:29. It is still going on and metrics are being lost for good.",
+                  "suggestion_tr": "metrics-db için ajanda tanımlı token veya kullanıcı bilgisini kontrol edin. Süresi dolmuş, iptal edilmiş ya da değiştirilmiş olabilir. Bilgiyi yenileyip konteyneri yeniden başlatın, ardından 401 hatasının kesildiğini doğrulayın.",
+                  "suggestion_en": "Check the token or credentials the agent uses for metrics-db. They may have expired, been revoked or been changed. Renew them, restart the container, then confirm the 401 errors stop.",
                   "evidence": [
                     "ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped"
                   ],
@@ -526,14 +649,14 @@
               ]
             },
             "output": "Structured output provided successfully",
-            "ms": 1
+            "ms": 0
           }
         ],
         "turns": 2,
-        "costUsd": 0.0133157,
-        "inputTokens": 4165,
-        "outputTokens": 671,
-        "ms": 5139
+        "costUsd": 0.0142234,
+        "inputTokens": 4130,
+        "outputTokens": 759,
+        "ms": 5577
       }
     },
     {
@@ -542,16 +665,16 @@
         {
           "severity": "critical",
           "title": {
-            "tr": "İndeks yazımı 'database is locked' hatasıyla başarısız oluyor, iş işleme durdu",
-            "en": "Index writes fail with 'database is locked' and job processing has stopped"
+            "tr": "İndeks yazımı 'database is locked' hatasıyla başarısız oluyor",
+            "en": "Index writes fail with 'database is locked'"
           },
           "explanation": {
-            "tr": "13:03'ten beri her 15 dakikada bir indeks yazımı 'database is locked' hatası veriyor ve hiç düzelmedi. Normal iş, kuyruk ve heartbeat satırları 13:00'dan sonra kesildi (son normal satır 97 dakika önce). Sağlık kontrolü de aynı hatayla 500 dönüyor, konteyner unhealthy.",
-            "en": "Since 13:03 index writes fail with 'database is locked' every 15 minutes and have never recovered. Normal job, queue and heartbeat lines stopped after 13:00 (last ordinary line 97 minutes ago). The health check returns 500 with the same error, so the container is unhealthy."
+            "tr": "13:15'ten beri her 15 dakikada bir indeks yazımı 'database is locked' hatasıyla başarısız oluyor ve hiç düzelmedi. Normal iş günlükleri (kuyruk, heartbeat, iş tamamlandı) 13:12 civarında kesildi, yani worker artık iş işlemiyor. Sağlık kontrolü de aynı hatayla 500 dönüyor ve konteyner unhealthy.",
+            "en": "Since 13:15 index writes have failed every 15 minutes with 'database is locked' and have not recovered. Normal worker lines (queue, heartbeat, job done) stopped around 13:12, so the worker is no longer processing jobs. The health check returns 500 with the same error and the container is unhealthy."
           },
           "suggestion": {
-            "tr": "Veritabanı dosyasını başka bir işlemin (yedek, ikinci bir örnek, harici araç) kilitleyip kilitlemediğini kontrol edin. Kilidi tutan işlemi sonlandırın; düzelmezse konteyneri yeniden başlatın. Veritabanı dosyasının ağ paylaşımında olmadığından emin olun.",
-            "en": "Check whether another process (backup, second instance, external tool) holds a lock on the database file. Stop the process holding the lock, or restart the container if it persists. Make sure the database file is not on a network share."
+            "tr": "Veritabanı dosyasını kilitleyen başka bir süreç veya aynı dosyayı paylaşan başka bir konteyner olup olmadığını kontrol edin. Kilit kalkmazsa konteyneri yeniden başlatın ve veritabanının ağ paylaşımında değil yerel bir volume'da olduğunu doğrulayın.",
+            "en": "Check for another process or container holding a lock on the database file or sharing it. If the lock does not clear, restart the container and make sure the database is on a local volume, not a network share."
           },
           "evidence": [
             "ERROR worker index write failed: database is locked",
@@ -565,7 +688,7 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-sonnet-5-5",
-        "prompt": "Container: face-index\n\n<status>\nstate=running exitCode=0 oomKilled=false health=unhealthy restartCount=0 restartPolicy=unless-stopped\nimage=example/photo-index:4.5\ncomposeService=face-index\ncomposeProject=face-index\nstartedAt=2026-12-20T14:38:51.004Z\nhealthOutput=GET /health 500: database is locked\nmemoryLimit=none\n</status>\n\n<log-6985a75b>\n667 lines, 4 distinct patterns. Times are UTC, now is 2026-12-21 14:38.\nLast line was 4.2 min ago. Ordinary lines come every 2.1 min, longest pause 3.0 min. The last one was 97 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n228x | 2026-12-20 14:38 | 2026-12-21 12:51 | 0..13 | INFO  worker queue depth=3\n225x | 2026-12-20 14:40 | 2026-12-21 13:00 | 180..259 | DEBUG worker heartbeat rss=255MB\n207x | 2026-12-20 14:42 | 2026-12-21 12:53 | 1012..9973, 14..897 | INFO  worker job id=1686 done in 316ms\n7x | 2026-12-21 13:03 | 2026-12-21 14:33, 4.2 min ago, longest pause 15 min | - | ERROR worker index write failed: database is locked\n\nLast 8 lines:\n2026-12-21T13:00:44Z DEBUG worker heartbeat rss=255MB\n2026-12-21T13:03:51Z ERROR worker index write failed: database is locked\n2026-12-21T13:18:51Z ERROR worker index write failed: database is locked\n2026-12-21T13:33:51Z ERROR worker index write failed: database is locked\n2026-12-21T13:48:51Z ERROR worker index write failed: database is locked\n2026-12-21T14:03:51Z ERROR worker index write failed: database is locked\n2026-12-21T14:18:51Z ERROR worker index write failed: database is locked\n2026-12-21T14:33:51Z ERROR worker index write failed: database is locked\n</log-6985a75b>\n\n<memory-log-6985a75b>\nDismissed findings:\n- 2026-12-21: The health check cannot run because curl is missing in the image. Evidence: [\"exec: \\\"curl\\\": executable file not found in $PATH\"]\n</memory-log-6985a75b>",
+        "prompt": "Container: face-index\n\n<status>\nstate=running exitCode=0 oomKilled=false health=unhealthy restartCount=0 restartPolicy=unless-stopped\nimage=example/photo-index:4.5\ncomposeService=face-index\ncomposeProject=face-index\nstartedAt=2026-12-20T14:50:12.393Z\nhealthOutput=GET /health 500: database is locked\nmemoryLimit=none\n</status>\n\n<log-570ca80a>\n667 lines, 4 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 4.2 min ago. Ordinary lines come every 2.1 min, longest pause 3.0 min. The last one was 97 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n228x | 2026-12-20 14:50 | 2026-12-21 13:02 | 0..13 | INFO  worker queue depth=3\n225x | 2026-12-20 14:52 | 2026-12-21 13:12 | 180..259 | DEBUG worker heartbeat rss=255MB\n207x | 2026-12-20 14:54 | 2026-12-21 13:04 | 1012..9973, 14..897 | INFO  worker job id=1686 done in 316ms\n7x | 2026-12-21 13:15 | 2026-12-21 14:45, 4.2 min ago, longest pause 15 min | - | ERROR worker index write failed: database is locked\n\nLast 8 lines:\n2026-12-21T13:12:05Z DEBUG worker heartbeat rss=255MB\n2026-12-21T13:15:12Z ERROR worker index write failed: database is locked\n2026-12-21T13:30:12Z ERROR worker index write failed: database is locked\n2026-12-21T13:45:12Z ERROR worker index write failed: database is locked\n2026-12-21T14:00:12Z ERROR worker index write failed: database is locked\n2026-12-21T14:15:12Z ERROR worker index write failed: database is locked\n2026-12-21T14:30:12Z ERROR worker index write failed: database is locked\n2026-12-21T14:45:12Z ERROR worker index write failed: database is locked\n</log-570ca80a>\n\n<memory-log-570ca80a>\nDismissed findings:\n- 2026-12-21: The health check cannot run because curl is missing in the image. Evidence: [\"exec: \\\"curl\\\": executable file not found in $PATH\"]\n</memory-log-570ca80a>",
         "steps": [
           {
             "kind": "tool",
@@ -574,76 +697,15 @@
               "findings": [
                 {
                   "severity": "critical",
-                  "title_tr": "İndeks yazımı 'database is locked' hatasıyla başarısız oluyor, iş işleme durdu",
-                  "title_en": "Index writes fail with 'database is locked' and job processing has stopped",
-                  "explanation_tr": "13:03'ten beri her 15 dakikada bir indeks yazımı 'database is locked' hatası veriyor ve hiç düzelmedi. Normal iş, kuyruk ve heartbeat satırları 13:00'dan sonra kesildi (son normal satır 97 dakika önce). Sağlık kontrolü de aynı hatayla 500 dönüyor, konteyner unhealthy.",
-                  "explanation_en": "Since 13:03 index writes fail with 'database is locked' every 15 minutes and have never recovered. Normal job, queue and heartbeat lines stopped after 13:00 (last ordinary line 97 minutes ago). The health check returns 500 with the same error, so the container is unhealthy.",
-                  "suggestion_tr": "Veritabanı dosyasını başka bir işlemin (yedek, ikinci bir örnek, harici araç) kilitleyip kilitlemediğini kontrol edin. Kilidi tutan işlemi sonlandırın; düzelmezse konteyneri yeniden başlatın. Veritabanı dosyasının ağ paylaşımında olmadığından emin olun.",
-                  "suggestion_en": "Check whether another process (backup, second instance, external tool) holds a lock on the database file. Stop the process holding the lock, or restart the container if it persists. Make sure the database file is not on a network share.",
+                  "title_tr": "İndeks yazımı 'database is locked' hatasıyla başarısız oluyor",
+                  "title_en": "Index writes fail with 'database is locked'",
+                  "explanation_tr": "13:15'ten beri her 15 dakikada bir indeks yazımı 'database is locked' hatasıyla başarısız oluyor ve hiç düzelmedi. Normal iş günlükleri (kuyruk, heartbeat, iş tamamlandı) 13:12 civarında kesildi, yani worker artık iş işlemiyor. Sağlık kontrolü de aynı hatayla 500 dönüyor ve konteyner unhealthy.",
+                  "explanation_en": "Since 13:15 index writes have failed every 15 minutes with 'database is locked' and have not recovered. Normal worker lines (queue, heartbeat, job done) stopped around 13:12, so the worker is no longer processing jobs. The health check returns 500 with the same error and the container is unhealthy.",
+                  "suggestion_tr": "Veritabanı dosyasını kilitleyen başka bir süreç veya aynı dosyayı paylaşan başka bir konteyner olup olmadığını kontrol edin. Kilit kalkmazsa konteyneri yeniden başlatın ve veritabanının ağ paylaşımında değil yerel bir volume'da olduğunu doğrulayın.",
+                  "suggestion_en": "Check for another process or container holding a lock on the database file or sharing it. If the lock does not clear, restart the container and make sure the database is on a local volume, not a network share.",
                   "evidence": [
                     "ERROR worker index write failed: database is locked",
                     "GET /health 500: database is locked"
-                  ],
-                  "compose_suggestion": null
-                }
-              ]
-            },
-            "output": "Structured output provided successfully",
-            "ms": 1
-          }
-        ],
-        "turns": 2,
-        "costUsd": 0.012551699999999999,
-        "inputTokens": 4044,
-        "outputTokens": 643,
-        "ms": 4905
-      }
-    },
-    {
-      "container": "night-runner",
-      "findings": [
-        {
-          "severity": "critical",
-          "title": {
-            "tr": "db-dump yedekleme işi başarısız oluyor, veritabanına bağlanamıyor",
-            "en": "db-dump backup job keeps failing, cannot connect to the database"
-          },
-          "explanation": {
-            "tr": "db-dump işi 07:12'ye kadar başarılı çalışıyordu (212 MB). 08:12'den beri her saat pg_dump sunucuya bağlanamadığı için hata veriyor. Bu süre boyunca veritabanı yedeği alınmıyor.",
-            "en": "The db-dump job succeeded until 07:12 (212 MB). Since 08:12 it fails every hour because pg_dump cannot connect to the server. No database backups are being made during this time."
-          },
-          "suggestion": {
-            "tr": "PostgreSQL sunucusunun çalışıp çalışmadığını ve night-runner'dan erişilebildiğini (host, port, ağ, kimlik bilgileri) kontrol edin. Düzelince db-dump'ın tekrar başarılı olduğunu doğrulayın.",
-            "en": "Check that the PostgreSQL server is running and reachable from night-runner (host, port, network, credentials). Once fixed, confirm db-dump succeeds again."
-          },
-          "evidence": [
-            "ERROR job db-dump finished exit=1: pg_dump: connection to server failed"
-          ],
-          "compose_suggestion": null
-        }
-      ],
-      "dropped": 0,
-      "restart": null,
-      "restartSkipped": null,
-      "trace": {
-        "model": "claude-sonnet-5-5",
-        "prompt": "Container: night-runner\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/task-runner:2.1\ncomposeService=night-runner\ncomposeProject=night-runner\nstartedAt=2026-12-20T15:12:51.004Z\nmemoryLimit=none\n</status>\n\n<log-33bd553d>\n48 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:38.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 445 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n17x | 2026-12-20 15:12 | 2026-12-21 07:12 | - | INFO  job db-dump finished exit=0: 212 MB\n24x | 2026-12-20 15:27 | 2026-12-21 14:27, 10 min ago, longest pause 60 min | - | ERROR job archive-cleanup finished exit=1: /archive does not exist\n7x | 2026-12-21 08:12 | 2026-12-21 14:12, 25 min ago, longest pause 60 min | - | ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n\nLast 8 lines:\n2026-12-21T11:12:51Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T11:27:51Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T12:12:51Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T12:27:51Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T13:12:51Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T13:27:51Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T14:12:51Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T14:27:51Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n</log-33bd553d>\n\n<memory-log-33bd553d>\nDismissed findings:\n- 2026-12-21: The archive-cleanup job fails on every run. Evidence: [\"ERROR job archive-cleanup finished exit=1: /archive does not exist\"]\n</memory-log-33bd553d>",
-        "steps": [
-          {
-            "kind": "tool",
-            "tool": "StructuredOutput",
-            "input": {
-              "findings": [
-                {
-                  "severity": "critical",
-                  "title_tr": "db-dump yedekleme işi başarısız oluyor, veritabanına bağlanamıyor",
-                  "title_en": "db-dump backup job keeps failing, cannot connect to the database",
-                  "explanation_tr": "db-dump işi 07:12'ye kadar başarılı çalışıyordu (212 MB). 08:12'den beri her saat pg_dump sunucuya bağlanamadığı için hata veriyor. Bu süre boyunca veritabanı yedeği alınmıyor.",
-                  "explanation_en": "The db-dump job succeeded until 07:12 (212 MB). Since 08:12 it fails every hour because pg_dump cannot connect to the server. No database backups are being made during this time.",
-                  "suggestion_tr": "PostgreSQL sunucusunun çalışıp çalışmadığını ve night-runner'dan erişilebildiğini (host, port, ağ, kimlik bilgileri) kontrol edin. Düzelince db-dump'ın tekrar başarılı olduğunu doğrulayın.",
-                  "suggestion_en": "Check that the PostgreSQL server is running and reachable from night-runner (host, port, network, credentials). Once fixed, confirm db-dump succeeds again.",
-                  "evidence": [
-                    "ERROR job db-dump finished exit=1: pg_dump: connection to server failed"
                   ],
                   "compose_suggestion": null
                 }
@@ -654,10 +716,73 @@
           }
         ],
         "turns": 2,
-        "costUsd": 0.0115097,
-        "inputTokens": 4091,
-        "outputTokens": 520,
-        "ms": 3814
+        "costUsd": 0.012437399999999998,
+        "inputTokens": 4001,
+        "outputTokens": 632,
+        "ms": 5102
+      }
+    },
+    {
+      "container": "night-runner",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Veritabanı yedeği (db-dump) saatlerdir başarısız oluyor",
+            "en": "Database backup (db-dump) has been failing for hours"
+          },
+          "explanation": {
+            "tr": "db-dump işi 07:24'teki son başarılı çalışmadan sonra, 08:24'ten beri her saat pg_dump'ın sunucuya bağlanamaması nedeniyle hata veriyor. Bu süre boyunca yeni yedek alınmıyor. Sorun büyük olasılıkla PostgreSQL sunucusunda ya da ağ/bağlantı ayarlarında; bu konteynerde değil.",
+            "en": "Since the last successful db-dump at 07:24, every hourly run since 08:24 fails because pg_dump cannot connect to the database server. No new backups are being made. The cause is most likely the PostgreSQL server or the network/connection settings, not this container."
+          },
+          "suggestion": {
+            "tr": "PostgreSQL konteynerinin/sunucusunun çalıştığını ve night-runner'dan erişilebildiğini kontrol edin (host, port, kimlik bilgileri, ağ). Bağlantı düzeldikten sonra db-dump'ın tekrar exit=0 ile bittiğini doğrulayın.",
+            "en": "Check that the PostgreSQL server or container is running and reachable from night-runner (host, port, credentials, network). Once it is back, confirm db-dump finishes with exit=0 again."
+          },
+          "evidence": [
+            "ERROR job db-dump finished exit=1: pg_dump: connection to server failed",
+            "INFO  job db-dump finished exit=0: 212 MB"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-sonnet-5-5",
+        "prompt": "Container: night-runner\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/task-runner:2.1\ncomposeService=night-runner\ncomposeProject=night-runner\nstartedAt=2026-12-20T15:24:12.393Z\nmemoryLimit=none\n</status>\n\n<log-c920d68c>\n48 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:49.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 445 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n17x | 2026-12-20 15:24 | 2026-12-21 07:24 | - | INFO  job db-dump finished exit=0: 212 MB\n24x | 2026-12-20 15:39 | 2026-12-21 14:39, 10 min ago, longest pause 60 min | - | ERROR job archive-cleanup finished exit=1: /archive does not exist\n7x | 2026-12-21 08:24 | 2026-12-21 14:24, 25 min ago, longest pause 60 min | - | ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n\nLast 8 lines:\n2026-12-21T11:24:12Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T11:39:12Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T12:24:12Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T12:39:12Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T13:24:12Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T13:39:12Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T14:24:12Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T14:39:12Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n</log-c920d68c>\n\n<memory-log-c920d68c>\nDismissed findings:\n- 2026-12-21: The archive-cleanup job fails on every run. Evidence: [\"ERROR job archive-cleanup finished exit=1: /archive does not exist\"]\n</memory-log-c920d68c>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "Veritabanı yedeği (db-dump) saatlerdir başarısız oluyor",
+                  "title_en": "Database backup (db-dump) has been failing for hours",
+                  "explanation_tr": "db-dump işi 07:24'teki son başarılı çalışmadan sonra, 08:24'ten beri her saat pg_dump'ın sunucuya bağlanamaması nedeniyle hata veriyor. Bu süre boyunca yeni yedek alınmıyor. Sorun büyük olasılıkla PostgreSQL sunucusunda ya da ağ/bağlantı ayarlarında; bu konteynerde değil.",
+                  "explanation_en": "Since the last successful db-dump at 07:24, every hourly run since 08:24 fails because pg_dump cannot connect to the database server. No new backups are being made. The cause is most likely the PostgreSQL server or the network/connection settings, not this container.",
+                  "suggestion_tr": "PostgreSQL konteynerinin/sunucusunun çalıştığını ve night-runner'dan erişilebildiğini kontrol edin (host, port, kimlik bilgileri, ağ). Bağlantı düzeldikten sonra db-dump'ın tekrar exit=0 ile bittiğini doğrulayın.",
+                  "suggestion_en": "Check that the PostgreSQL server or container is running and reachable from night-runner (host, port, credentials, network). Once it is back, confirm db-dump finishes with exit=0 again.",
+                  "evidence": [
+                    "ERROR job db-dump finished exit=1: pg_dump: connection to server failed",
+                    "INFO  job db-dump finished exit=0: 212 MB"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.014335400000000002,
+        "inputTokens": 4048,
+        "outputTokens": 803,
+        "ms": 5602
       }
     }
   ]
