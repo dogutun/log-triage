@@ -109,8 +109,29 @@ test('özet sessizliği gösterir, sığmayınca uyarıyı atmaz', () => {
   const lines = Array.from({ length: 300 }, (_, i) => line(i * 2, `step ${words(i)} finished`));
   lines.push(line(600, 'disk error on volume'));
   const out = digest(lines, new Date(start + 900 * 60_000));
-  assert.match(out, /Last line was 300 min ago\. Gap between lines: typical 2\.0 min, longest 2 min/);
+  assert.match(out, /Last line was 300 min ago\. Ordinary lines come every 2\.0 min, longest pause 2\.0 min\. The last one was 302 min ago, which is unusual/);
   assert.match(out, /1x \| .* \| disk error on volume/);
   assert.match(out, /221 more patterns not shown, 221 lines/);
   assert.equal(digest([]), 'No log lines in this window.');
+});
+
+test('özet kesilen hatayı ve olağan sessizliği kendisi hesaplar', () => {
+  const now = Date.parse('2026-01-02T00:00:00Z');
+  const line = (minutesAgo: number, text: string): LogLine => ({ time: new Date(now - minutesAgo * 60_000).toISOString(), stream: 'stdout', text });
+  const every = (minutes: number[], text: string) => minutes.map((m) => line(m, text));
+  const range = (from: number, to: number, step: number) => Array.from({ length: Math.round((from - to) / step) + 1 }, (_, i) => from - i * step);
+  const show = (lines: LogLine[], running = true) => digest(lines, new Date(now), running);
+
+  assert.match(show(every(range(85, 15, 0.5), 'WARN fetch failed')), /, 15 min ago, longest pause 0\.5 min, stopped \|/);
+  assert.doesNotMatch(show(every(range(1300, 40, 60), 'WARN upload failed')), /stopped/, 'saatte bir gelen hata sürüyor');
+  assert.doesNotMatch(show(every([900, 899.9, 899.8, 500, 499.9, 100, 99.9], 'ERROR mail dropped')), /stopped/, 'öbek öbek gelen hata sürüyor');
+  assert.doesNotMatch(show(every([300, 299], 'ERROR oops')), /stopped/, 'iki örnekten sıklık çıkmaz');
+
+  assert.match(show(every(range(300, 200, 1), 'WARN slow')), /only warnings and errors/);
+  assert.match(show(every(range(177, 176, 0.02), 'GET /a 200')), /too close together/, 'ilk dakikanın hareketi olağan sıklık değildir');
+  assert.match(show(every(range(1400, 310, 2), 'tick finished')), /310 min ago, which is unusual/);
+  assert.match(show(every(range(1400, 20, 60), 'sync done')), /20 min ago, which is normal/);
+  const trace = range(600, 200, 40).flatMap((m) => [line(m, 'ERROR crashed'), line(m, '    at main (app.js:1)')]);
+  assert.match(show(trace), /only warnings and errors/, 'stack trace satırı olağan satır sayılmaz');
+  assert.doesNotMatch(show(every(range(85, 15, 0.5), 'WARN fetch failed'), false), /stopped|quiet/, 'durmuş container için hüküm verilmez');
 });

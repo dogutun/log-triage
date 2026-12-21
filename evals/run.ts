@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ANSWER, type Trace } from '../src/agent.ts';
-import { activeIncidents, addNote, setContainer } from '../src/db.ts';
+import { activeIncidents, addNote, ensureIncident, setContainer, updateIncident } from '../src/db.ts';
 import { inspectContainer, listContainers, listenStops, readLogs, statusLine } from '../src/docker.ts';
 import { scan } from '../src/watch.ts';
 import { dev, devMemory, type Scenario } from './dev.ts';
@@ -84,6 +84,11 @@ async function runAgentEval(scenarios: Scenario[], model: string, docker: FakeDo
   for (const name of allowed) setContainer(name, { mode: 'restart' });
   if (!args['no-memory']) {
     for (const f of fixtures) {
+      for (const title of f.closed ?? []) {
+        const text = { tr: title, en: title };
+        const finding = { severity: 'warning' as const, title: text, explanation: text, suggestion: text, evidence: [], compose_suggestion: null };
+        updateIncident(ensureIncident(f.name, Date.now() - DAY_MS).id, { findings: [finding], active: false, closed_at: Date.now() - DAY_MS / 2 });
+      }
       addNote(f.name, (f.notes ?? []).map((n) => ({ title: { tr: n.title, en: n.title }, evidence: [n.evidence] })));
     }
   }

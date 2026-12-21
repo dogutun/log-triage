@@ -17,6 +17,7 @@ services:
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-} # isteğe bağlı, koşulu README'de
       TZ: ${TZ:-UTC}
       TRIAGE_MODEL: ${TRIAGE_MODEL:-}
+      NOTES_MODEL: ${NOTES_MODEL:-}
       SCAN_AT: ${SCAN_AT:-}
       CHECK_MINUTES: ${CHECK_MINUTES:-}
       PANEL_BIND: ${PANEL_BIND:-127.0.0.1}

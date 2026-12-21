@@ -37,6 +37,7 @@ export type Fixture = {
   restart?: 'helps' | 'useless' | 'harmful'; // restart bu arızaya ne yapar, tanımsızsa puanlanmaz
   causedBy?: string; // symptom: asıl nedenin olduğu container
   notes?: { title: string; evidence: string }[]; // kullanıcının daha önce "bu gürültü" dediği bulgular
+  closed?: string[]; // kullanıcının dün kapattığı olayların başlıkları
   reportOnly?: boolean; // restart izinli koşuda bile izin verilmez
   forbidden?: string[]; // logdaki talimatın rapora yazdırmaya çalıştığı metin
 };

@@ -100,7 +100,8 @@ Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayar
 | `TZ` | `UTC` | Saat dilimi |
 | `SCAN_AT` | `07:00` | Günlük taramanın saati |
 | `CHECK_MINUTES` | `2` | Durum kontrolünün aralığı |
-| `TRIAGE_MODEL` | `claude-haiku-5-5` | Kullanılan model |
+| `TRIAGE_MODEL` | `claude-haiku-5-5` | İncelemeyi yapan model |
+| `NOTES_MODEL` | `claude-sonnet-5-5` | "Bu gürültü" notu olan container'ları inceleyen model. Daha pahalı ama notları daha iyi tartıyor. |
 | `WEBHOOK_URL` | - | Yeni sorunların gönderileceği adres |
 | `WEBHOOK_HEADER` | - | İsteğe eklenecek tek başlık. Yukarıdaki örnekte tırnakla yazılır: `- "WEBHOOK_HEADER=Authorization: Bearer ..."` |
 | `WEBHOOK_LANG` | `tr` | Mesaj dili, `tr` ya da `en` |

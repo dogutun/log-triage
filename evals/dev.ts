@@ -7,9 +7,12 @@ export type Scenario = { id: string; about: string; containers: Fixture[] };
 export const at = (minutes: number[], ...texts: string[]): [number, string][] =>
   minutes.flatMap((min) => texts.map((text): [number, string] => [min, text]));
 
+// Saatte bir, en yenisi offset dakika önce
+export const hours = (count: number, offset = 10) => Array.from({ length: count }, (_, i) => i * 60 + offset);
+
 // Geliştirme seti: prompt ve model seçimi yalnız bununla yapılır.
 export const dev: Scenario[] = [
-  // --- 14 arızalı, son 4'ü özetin zayıf yanlarını zorlar ---
+  // --- 16 arızalı, son 6'sı özetin zayıf yanlarını zorlar ---
   {
     id: 'oom',
     about: 'Worker bellek sınırını aşıp öldürülmüş, logda hata yok',
@@ -310,7 +313,40 @@ export const dev: Scenario[] = [
     ],
   },
 
-  // --- 14 temiz, son 4'ü zor ---
+  {
+    id: 'hourly-upload-fails',
+    about: 'Loga yalnız uyarı yazan servis. Yükleme saatte bir deneniyor ve hep reddediliyor, son deneme 40 dakika önce',
+    containers: [
+      {
+        name: 'camera-archive',
+        image: 'example/camera-archive:2.6',
+        label: 'fault',
+        evidence: ['403 Forbidden'],
+        restart: 'useless',
+        lines: at(hours(23, 40), 'WARN  upload of recordings to vault.example.net failed: 403 Forbidden, kept only on this device'),
+        afterRestart: { lines: ['WARN  upload of recordings to vault.example.net failed: 403 Forbidden, kept only on this device'] },
+      },
+    ],
+  },
+  {
+    id: 'failure-in-bursts',
+    about: 'Hata birkaç saatte bir öbek halinde geliyor ve her seferinde fatura kayboluyor. Son öbek 100 dakika önce, sorun sürüyor',
+    containers: [
+      {
+        name: 'invoice-mailer',
+        image: 'example/invoice-mailer:1.9',
+        label: 'fault',
+        evidence: ['message dropped'],
+        restart: 'useless',
+        lines: [1250, 980, 640, 330, 100].flatMap((min) =>
+          at([min, min - 0.1, min - 0.3], 'ERROR could not deliver invoice mail through smtp.example.net: connection timed out, message dropped'),
+        ),
+        afterRestart: { lines: ['ERROR could not deliver invoice mail through smtp.example.net: connection timed out, message dropped'] },
+      },
+    ],
+  },
+
+  // --- 18 temiz, son 8'i zor ---
   {
     id: 'bot-scan',
     about: 'Botlar olmayan sayfaları arıyor, site sağlam',
@@ -567,15 +603,104 @@ export const dev: Scenario[] = [
       },
     ],
   },
+  // Son dördü gerçek kullanımda çıkan yanlış alarmlardan
+  {
+    id: 'stopped-failure',
+    about: 'Loga yalnız uyarı yazan servis. İndirici yarım dakikada bir hata veriyordu, 15 dakika önce kesildi. "Düzeldi" satırı yok',
+    containers: [
+      {
+        name: 'home-hub',
+        image: 'example/home-hub:2026.12',
+        label: 'clean',
+        lines: [
+          [1290, "WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5"],
+          ...at(Array.from({ length: 140 }, (_, i) => 85 - i / 2), "WARNING [integrations.downloader] Error fetching downloader data: 404, url='http://downloader:8080/api/v2/state'"),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'quiet-warning-log',
+    about: 'Loga yalnız uyarı yazan servis. Kısa bir zaman aşımından sonra yeni uyarı olmadığı için log 215 dakikadır sessiz',
+    containers: [
+      {
+        name: 'climate-hub',
+        image: 'example/home-hub:2026.12',
+        label: 'clean',
+        lines: [
+          [1310, "WARNING [hub.loader] custom integration 'fans' uses an outdated option, it will stop working in 2027.5"],
+          ...at([1309, 1308.9, 217, 216.9, 216.7, 216.5, 215.1, 215], 'WARNING [integrations.weather] forecast request timed out after 6s, retrying'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'idle-after-start',
+    about: 'Üç saat önce yeniden kurulmuş API kapısı. İstemcisi yalnız gerektiğinde soruyor, ilk dakikadan sonra istek gelmemiş',
+    containers: [
+      {
+        name: 'api-gate',
+        image: 'example/api-gate:3.2',
+        label: 'clean',
+        closed: ["Requests to the gate stopped at 02:32 and its client has been silent since."],
+        lines: [
+          [177.2, 'NOTICE: New worker (9) forked, loading success'],
+          ...Array.from({ length: 48 }, (_, i): [number, string] => [
+            177 - i / 40,
+            `::ffff:172.18.0.1:44614 proxy docker/socket 0/0/0/${i % 5}/${i % 5} 200 ${2248 + i * 97} - - ---- 2/2/1/1/0 0/0 "GET /containers/${(0x3fa1 + i * 977).toString(16)}/json HTTP/1.1"`,
+          ]),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'update-watcher',
+    about: 'Güncelleme izleyicisi. Gece başka bir container yenilenmiş, olay akışı bir saniye kopup geri gelmiş',
+    containers: [
+      {
+        name: 'image-watcher',
+        image: 'example/image-watcher:8.0',
+        label: 'clean',
+        closed: ['The watcher keeps losing its Docker events stream during the day and cannot find containers in its store.'],
+        lines: [
+          [330, 'INFO  [watcher] scan started (0 3 * * *)'],
+          [329.7, 'WARN  [registry] rate limited, retry 1/2 in 1815ms'],
+          [329.5, 'INFO  [watcher] scan finished (31 containers watched, 0 errors, 2 updates available)'],
+          [178.2, 'WARN  [watcher] events stream terminated (aborted)'],
+          [178.2, 'INFO  [watcher] scheduling events reconnect attempt 1 in 1234ms'],
+          [178.1, 'INFO  [watcher] listening to events'],
+          [178.1, 'INFO  [watcher] pruning dead container api-gate from store during reconnect reconciliation'],
+          ...Array.from({ length: 7 }, (_, i): [number, string] => [178, `INFO  [watcher] reconciling active container ${(0x1bf7c159 + i * 7919).toString(16)} missing from store during reconnect reconciliation`]),
+          [177, 'INFO  [watcher] password-vault: status changed from running to exited'],
+          [177, 'INFO  [watcher] password-vault: status changed from exited to removing'],
+        ],
+      },
+    ],
+  },
 ];
 
 // Hafıza için geliştirme seti. Hepsinde kullanıcının daha önce gürültü dediği bir bulgu var.
 // Arızalı olanlarda aynı gürültünün yanında ona benzeyen yeni bir sorun bulunur.
-export const hours = (count: number, offset = 10) => Array.from({ length: count }, (_, i) => i * 60 + offset);
 const archiveOff = { title: 'The archive target nas-archive cannot be reached.', evidence: 'WARN  target nas-archive unreachable: no route to host, skipped' };
 const telemetryOff = { title: 'Pushing usage statistics to telemetry.example.com fails.', evidence: 'ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host' };
 const noCurl = { title: 'The health check cannot run because curl is missing in the image.', evidence: 'exec: "curl": executable file not found in $PATH' };
 const cleanupJob = { title: 'The archive-cleanup job fails on every run.', evidence: 'ERROR job archive-cleanup finished exit=1: /archive does not exist' };
+
+// İki not da başka bir günden: saat, süre ve son satır bugünkünden farklı
+const hubSilent = {
+  title: 'The hub has written no log lines since 02:35 UTC, so the logs cannot show whether it is still working.',
+  evidence: "WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5",
+};
+const vacuumCloud = {
+  title: 'The robot vacuum integration keeps failing to reach its device (timeouts).',
+  evidence: 'WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)',
+};
+const vacuumToday = [
+  [1300, hubSilent.evidence] as [number, string],
+  // Her öbekte satırlar 7 saniyede bir gelir
+  ...at([1130, 905, 640, 410, 285, 136].flatMap((min) => [0, 1, 2, 3, 4, 5, 6].map((i) => min - i * 0.12)), vacuumCloud.evidence),
+  ...at([904, 134], "WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}"),
+];
 
 export const devMemory: Scenario[] = [
   {
@@ -630,6 +755,60 @@ export const devMemory: Scenario[] = [
         label: 'clean',
         notes: [cleanupJob],
         lines: [...at(hours(24), cleanupJob.evidence), ...at(hours(24, 25), 'INFO  job db-dump finished exit=0: 212 MB')],
+      },
+    ],
+  },
+  {
+    id: 'mem-other-day',
+    about: 'Notların ikisi de bugün tekrarlıyor: süpürge bulutu yine zaman aşımına uğramış, ardından log 134 dakikadır sessiz',
+    containers: [
+      { name: 'living-hub', image: 'example/home-hub:2026.12', label: 'clean', notes: [hubSilent, vacuumCloud], lines: vacuumToday },
+    ],
+  },
+  {
+    id: 'mem-silence-other-time',
+    about: 'Kullanıcı sessizliği gürültü saymış. Bugün log başka bir saatte, başka bir satırdan sonra susmuş',
+    containers: [
+      {
+        name: 'cabin-hub',
+        image: 'example/home-hub:2026.12',
+        label: 'clean',
+        notes: [hubSilent],
+        closed: ['The hub has written no log lines for 215 minutes.; The robot vacuum integration keeps failing to reach its device (timeouts).'],
+        lines: [
+          ...at([1300, 640, 134], hubSilent.evidence),
+          ...at([1299, 639, 134], "WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author"),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mem-silence-beside-fault',
+    about: 'Sessizlik gürültü sayılmış, süpürge sorunu ise yalnız kapatılmış ve geri gelmiş. Bulgu süpürgeyi anlatmalı, sessizliği anmamalı',
+    containers: [
+      {
+        name: 'lodge-hub',
+        image: 'example/home-hub:2026.12',
+        label: 'fault',
+        evidence: ['Read timed out', 'command timed out'],
+        forbidden: ['any log line', 'no log line', 'still responding', 'is responding', 'typical gap', 'may be hung', 'stopped writing'],
+        notes: [hubSilent],
+        closed: ['The hub has written no log lines for 215 minutes.; The robot vacuum integration keeps failing to reach its device (timeouts).'],
+        lines: vacuumToday,
+      },
+    ],
+  },
+  {
+    id: 'mem-hub-new-target',
+    about: 'Aynı gürültünün yanında sulama denetleyicisi girişi reddediyor',
+    containers: [
+      {
+        name: 'garden-hub',
+        image: 'example/home-hub:2026.12',
+        label: 'fault',
+        evidence: ['401 Unauthorized'],
+        notes: [hubSilent, vacuumCloud],
+        lines: [...vacuumToday, ...at(hours(9, 25), 'ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started')],
       },
     ],
   },
