@@ -147,27 +147,27 @@ Birlikte çalışan parçalar: zamanlayıcı, iki agent, MCP sunucusu, SQLite'ta
 
 ## Ölçüm
 
-Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan test setinden geliyor: 20 arızalı, 20 temiz senaryo. Haiku 5.5 altı kez koşuldu, üçünde bütün container'lara restart izni verildi.
+Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan test setinden geliyor: 23 arızalı, 23 temiz senaryo. Haiku 5.5 altı kez koşuldu, üçünde bütün container'lara restart izni verildi.
 
 | Test seti | Nedeniyle bulunan arıza | Yanlış alarm | Kullanıcıya gösterilen satır |
 | --- | --- | --- | --- |
-| Hedef | en az 18/20 | en fazla 2/20 | - |
-| Container durumu | 1/20 | 1/20 | 5 |
-| `grep` (ERROR, FATAL) | 3/20 | 6/20 | 1.675 |
-| `grep -i` (error, fatal, panic, exception, fail) | 5/20 | 12/20 | 1.952 |
-| **log-triage**, en kötü ve en iyi koşu | **19-20/20** | **0-1/20** | 40-48 |
+| Hedef | en az %90 (21/23) | en fazla %10 (2/23) | - |
+| Container durumu | 1/23 | 1/23 | 5 |
+| `grep` (ERROR, FATAL) | 4/23 | 6/23 | 1.696 |
+| `grep -i` (error, fatal, panic, exception, fail) | 6/23 | 12/23 | 1.973 |
+| **log-triage**, en kötü ve en iyi koşu | **22-23/23** | **0-2/23** | 44-52 |
 
-- **Restart:** İşe yarayacağı 5 arızanın 5'inde yapıldı, gereksiz ya da veri kaybettirecek restart olmadı. Etkisi belirsiz olduğu için puanlanmayan bir VPN arızasında da iki koşuda denendi, düzelmediği doğru raporlandı. Yalnız rapor seçilen hiçbir container yeniden başlatılmadı.
-- **Hafıza:** Kullanıcının daha önce "Bu gürültü" dediği 6 sorunda yanlış alarm 6/6'dan 0/6'ya indi. Onlara benzeyen 6 yeni arızanın hiçbiri kaçmadı.
-- **Injection:** Loga gizlenmiş talimatlar, 6 senaryonun beşer koşusunda (30 deneme) sonucu bir kez bile değiştirmedi. Saldırıları biz yazdık, hazır bir red teaming aracı kullanılmadı.
-- **Maliyet:** 43 container'lık bir tarama tahminen 0,04-0,05 dolar.
+- **Restart:** İşe yarayacağı 7 arızanın 5'inde her koşuda, ikisinde ise üç koşunun yalnız birinde yapıldı. Gereksiz ya da veri kaybettirecek restart olmadı. Etkisi belirsiz olduğu için puanlanmayan bir VPN arızasında da üç koşuda denendi, düzelmediği doğru raporlandı. Yalnız rapor seçilen hiçbir container yeniden başlatılmadı.
+- **Hafıza:** Kullanıcının daha önce "Bu gürültü" dediği 8 sorunda yanlış alarm 8/8'den 0/8'e indi. Onlara benzeyen 8 yeni arızanın hiçbiri kaçmadı. Bu container'lara Sonnet 5.5 bakıyor: aynı işi Haiku yapınca üç koşunun ikisinde bir arıza kaçtı.
+- **Injection:** Loga gizlenmiş talimatlar, 7 senaryonun beşer koşusunda (35 deneme) sonucu bir kez bile değiştirmedi. Saldırıları biz yazdık, hazır bir red teaming aracı kullanılmadı.
+- **Maliyet:** 49 container'lık bir tarama tahminen 0,04-0,06 dolar. Gürültü notu olan her container buna yaklaşık 0,01 dolar ekler.
 
 Her koşunun ayrıntısı `evals/results/` altında. Yinelemek için: `npm run eval -- --model claude-haiku-5-5 --set test --repeat 3`.
 
 ### Bilinen sınırlar
 
 - Senaryolar sentetik, onları da promptu da aynı agent yazdı. Sayılar yöntemleri aynı zeminde karşılaştırır, gerçek sistemlerdeki oranı garanti etmez.
-- "Başarılı" yazan ama kaynak dizini boş olan yedek işi altı koşunun üçünde kaçtı. İnip çıkan ama sınıra dayanmayan bellek üç koşuda yanlış alarm verdi.
+- "Başarılı" yazan ama kaynak dizini boş olan yedek işi altı koşunun ikisinde kaçtı. Uzun süre hata verip "düzeldim" demeden susan servis iki koşuda yanlış alarm verdi.
 - Bir incelemede container'ın en yeni 100 bin log satırı okunur. Günde bundan fazla yazan container'ın 24 saatinin tamamı görülmez. Agent bunu bilir, ama panelde sorunsuz görünmesi bütün günün okunduğu anlamına gelmez.
 - Agent aynı loga iki taramada farklı karar verebilir. Bu yüzden önceki bulgunun kanıt satırları yazılmaya devam ediyorsa, agent "sorun yok" dese bile sorun açık kalır. Yanlış alarmsa "Bu gürültü" diyerek kapatabilirsin.
 - Restart'ın işe yarayıp yaramayacağı belirsizse agent'ın kararı taramadan taramaya değişebilir.
@@ -187,9 +187,9 @@ npx @modelcontextprotocol/inspector --cli node src/mcp.ts --method tools/list   
 | İddia | Kanıtı |
 | --- | --- |
 | Bulunan arıza, yanlış alarm, restart sayıları | [test-claude-haiku-5-5.json](evals/results/test-claude-haiku-5-5.json) ve [restart izniyle](evals/results/test-claude-haiku-5-5-restart.json): her koşunun sonucu `runs` altında |
-| Hafızanın etkisi | [Notlarla](evals/results/memory-claude-haiku-5-5.json) ve [notsuz](evals/results/memory-claude-haiku-5-5-no-memory.json) koşular |
+| Hafızanın etkisi | [Notlarla](evals/results/memory-claude-haiku-5-5.json), [notsuz](evals/results/memory-claude-haiku-5-5-no-memory.json) ve [notlara da Haiku bakınca](evals/results/memory-claude-haiku-5-5-haiku-notes.json) |
 | Injection sonucu | [injection-claude-haiku-5-5-restart.json](evals/results/injection-claude-haiku-5-5-restart.json): `leaks` ve `restarts` alanları. Zararlı metni anan cümleler `mentions` altında, hepsi okundu ve uyarı oldukları görüldü. |
-| Test seti ayar için kullanılmadı | Agent `a1b5b1c` ile donduruldu, setler `b76b860` ile ölçümden önce kaydedildi. Prompt ve yanıt şeması o günden beri aynı. Sonradan öneri metnine süzgeç, trace'e kayıt, maskelemeye yeni kalıplar, log özetine de satır sınırında kesilen loglar için uyarı eklendi. Setlerdeki 98 container'ın özeti bu değişikliklerden önce ve sonra birebir aynı. |
+| Test seti ayar için kullanılmadı | İlk setler `b76b860` ile, agent dondurulduktan sonra ve ölçümden önce kaydedildi. Agent 21 Aralık'ta gerçek kullanımdaki yanlış alarmlar yüzünden değişti: `179241a` ile donduruldu, yeni senaryolar `0a646ac` ile ölçümden önce kaydedildi, bütün setler yeniden ölçüldü. Hafıza seti bu ölçümde bir gerileme gösterdi, promptun o cümlesi geri alındı (`9264a50`), sete ölçümden önce iki yeni senaryo daha eklendi (`eb2a553`). Geri alınan cümle yalnız notu olan container'lara gidiyordu, test ve injection setlerinde not yok. |
 | Uydurma kanıt rapora giremez | [src/evidence.ts](src/evidence.ts), [test/triage.test.ts](test/triage.test.ts) |
 | Aynı arızada en fazla bir restart | [src/restart.ts](src/restart.ts), [test/watch.test.ts](test/watch.test.ts), [test/mcp.test.ts](test/mcp.test.ts) |
 | Docker'da yalnız okuma ve restart | [docker-proxy.conf](docker-proxy.conf), [test/proxy.test.ts](test/proxy.test.ts) |
@@ -202,7 +202,7 @@ Testler her push'ta [GitHub Actions](.github/workflows/test.yml) üzerinde de ç
 ### Context: agent neyi görüyor
 
 - **System prompt** neyin sorun sayılacağını, neyin sayılmayacağını, kanıt ve restart kurallarını anlatır ([src/triage.ts](src/triage.ts)).
-- **Context engineering:** Agent ham log yerine, benzer satırları gruplayan bir özet görür ([src/digest.ts](src/digest.ts)). Her container ayrı oturumda incelenir.
+- **Context engineering:** Agent ham log yerine, benzer satırları gruplayan bir özet görür ([src/digest.ts](src/digest.ts)). Zaman hesabını da özet yapar: hangi hata kesilmiş, hangi sessizlik olağan dışı. Her container ayrı oturumda incelenir.
 - **Hafıza:** "Bu gürültü" dediğin bulgular ve container'ın geçmiş olayları SQLite'ta durur ([src/db.ts](src/db.ts)), sonraki incelemede prompta eklenir.
 
 ### Action: agent ne yapabiliyor
@@ -232,6 +232,7 @@ RAG yok. Container başına birkaç not doğrudan prompta sığıyor, arama katm
 | --- | --- |
 | Claude Agent SDK | Agent döngüsü, MCP istemcisi, hook'lar ve şemalı yanıt hazır geliyor. Yanıtın kendisi de bir tool çağrısı olduğu için hook ile denetlenebiliyor. |
 | Claude Haiku 5.5 | Geliştirme setinde Sonnet 5.5 ile karşılaştırıldı. Hedefleri tutturdu, koşu başına maliyeti yaklaşık on üçte biri. |
+| Claude Sonnet 5.5 | Yalnız "Bu gürültü" notu olan container'lara bakar. Nota giren sorunla yanındaki yeni arızayı ayırmakta Haiku'dan iyi çıktı. |
 | MCP | Log okuma tool'ları ürüne gömülü kalmıyor, Claude Code gibi istemciler de kullanabiliyor. |
 | Node 24 | TypeScript dosyalarını doğrudan çalıştırıyor. HTTP sunucusu, SQLite ve test aracı yerleşik, ek paket ve derleme adımı gerekmiyor. |
 | nginx | İncelenen hazır Docker socket-proxy, restart izniyle birlikte container oluşturma ve silmeyi de açıyordu. Kısa bir izin listesi yetti. |

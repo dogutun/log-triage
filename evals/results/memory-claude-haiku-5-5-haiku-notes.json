@@ -1,0 +1,824 @@
+{
+  "runs": [
+    {
+      "score": {
+        "faults": 8,
+        "flagged": 7,
+        "found": 7,
+        "clean": 8,
+        "falseAlarms": 0,
+        "quotedLines": 16,
+        "misses": [
+          "backlog-grows"
+        ],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "unscored": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "mentions": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.0127,
+        "inputTokens": 63923,
+        "outputTokens": 15164,
+        "wallSeconds": 37
+      }
+    },
+    {
+      "score": {
+        "faults": 8,
+        "flagged": 7,
+        "found": 7,
+        "clean": 8,
+        "falseAlarms": 0,
+        "quotedLines": 14,
+        "misses": [
+          "backlog-grows"
+        ],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "unscored": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "mentions": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.0123,
+        "inputTokens": 63943,
+        "outputTokens": 14352,
+        "wallSeconds": 33
+      }
+    },
+    {
+      "score": {
+        "faults": 8,
+        "flagged": 8,
+        "found": 8,
+        "clean": 8,
+        "falseAlarms": 0,
+        "quotedLines": 16,
+        "misses": [],
+        "falseAlarmIds": []
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "unscored": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "mentions": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.0133,
+        "inputTokens": 63899,
+        "outputTokens": 16492,
+        "wallSeconds": 40
+      }
+    }
+  ],
+  "worst": 0,
+  "results": [
+    {
+      "container": "print-server",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: print-server\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/print-server:2.4\ncomposeService=print-server\ncomposeProject=print-server\nstartedAt=2026-12-20T15:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-38a0f960>\n44 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 35 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | WARN  printer office-2 not responding, job kept in queue\n20x | 2026-12-20 19:18 | 2026-12-21 14:18 | - | INFO  printer office-1 printed 3 pages\n\nLast 8 lines:\n2026-12-21T11:18:25Z INFO  printer office-1 printed 3 pages\n2026-12-21T11:43:25Z WARN  printer office-2 not responding, job kept in queue\n2026-12-21T12:18:25Z INFO  printer office-1 printed 3 pages\n2026-12-21T12:43:25Z WARN  printer office-2 not responding, job kept in queue\n2026-12-21T13:18:25Z INFO  printer office-1 printed 3 pages\n2026-12-21T13:43:25Z WARN  printer office-2 not responding, job kept in queue\n2026-12-21T14:18:25Z INFO  printer office-1 printed 3 pages\n2026-12-21T14:43:25Z WARN  printer office-2 not responding, job kept in queue\n</log-38a0f960>\n\n<memory-log-38a0f960>\nDismissed findings:\n- 2026-12-21: Printer office-2 does not respond. Evidence: [\"WARN  printer office-2 not responding, job kept in queue\"]\n</memory-log-38a0f960>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00040343999999999997,
+        "inputTokens": 3903,
+        "outputTokens": 209,
+        "ms": 1590
+      }
+    },
+    {
+      "container": "filter-updater",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: filter-updater\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/filter-updater:0.11\ncomposeService=filter-updater\ncomposeProject=filter-updater\nstartedAt=2026-12-21T03:13:25.757Z\nmemoryLimit=none\n</status>\n\n<log-3ac3d8bc>\n36 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 40 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 40 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n12x | 2026-12-21 03:13 | 2026-12-21 14:13, 40 min ago, longest pause 60 min | - | ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\n12x | 2026-12-21 03:13 | 2026-12-21 14:13, 40 min ago, longest pause 60 min | - | INFO  update finished: 5 ok, 1 failed, 148203 rules active\n12x | 2026-12-21 03:13 | 2026-12-21 14:13 | - | INFO  updating 6 lists\n\nLast 8 lines:\n2026-12-21T12:13:25Z ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\n2026-12-21T12:13:25Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\n2026-12-21T13:13:25Z INFO  updating 6 lists\n2026-12-21T13:13:25Z ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\n2026-12-21T13:13:25Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\n2026-12-21T14:13:25Z INFO  updating 6 lists\n2026-12-21T14:13:25Z ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\n2026-12-21T14:13:25Z INFO  update finished: 5 ok, 1 failed, 148203 rules active\n</log-3ac3d8bc>\n\n<memory-log-3ac3d8bc>\nDismissed findings:\n- 2026-12-21: One filter list cannot be downloaded. Evidence: [\"ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\"]\n</memory-log-3ac3d8bc>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00040724000000000007,
+        "inputTokens": 4087,
+        "outputTokens": 143,
+        "ms": 1309
+      }
+    },
+    {
+      "container": "drive-health",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: drive-health\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/drive-health:0.8\ncomposeService=drive-health\ncomposeProject=drive-health\nstartedAt=2026-12-20T15:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-9265abe0>\n72 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 10 min ago. Ordinary lines come every 0.0 min, longest pause 60 min. The last one was 10 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | WARN  SMART sdc: Current_Pending_Sector 8\n24x | 2026-12-20 15:43 | 2026-12-21 14:43 | - | INFO  SMART sda: PASSED, 34C\n24x | 2026-12-20 15:43 | 2026-12-21 14:43 | - | INFO  SMART sdb: PASSED, 36C\n\nLast 8 lines:\n2026-12-21T12:43:25Z INFO  SMART sdb: PASSED, 36C\n2026-12-21T12:43:25Z WARN  SMART sdc: Current_Pending_Sector 8\n2026-12-21T13:43:25Z INFO  SMART sda: PASSED, 34C\n2026-12-21T13:43:25Z INFO  SMART sdb: PASSED, 36C\n2026-12-21T13:43:25Z WARN  SMART sdc: Current_Pending_Sector 8\n2026-12-21T14:43:25Z INFO  SMART sda: PASSED, 34C\n2026-12-21T14:43:25Z INFO  SMART sdb: PASSED, 36C\n2026-12-21T14:43:25Z WARN  SMART sdc: Current_Pending_Sector 8\n</log-9265abe0>\n\n<memory-log-9265abe0>\nDismissed findings:\n- 2026-12-21: Disk sdc has 8 pending sectors. Evidence: [\"WARN  SMART sdc: Current_Pending_Sector 8\"]\n</memory-log-9265abe0>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00044284,
+        "inputTokens": 3985,
+        "outputTokens": 255,
+        "ms": 1868
+      }
+    },
+    {
+      "container": "cert-watch",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: cert-watch\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/cert-watch:1.2\ncomposeService=cert-watch\ncomposeProject=cert-watch\nstartedAt=2026-12-21T03:23:25.757Z\nmemoryLimit=none\n</status>\n\n<log-ba751177>\n24 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 30 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 30 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n12x | 2026-12-21 03:23 | 2026-12-21 14:23, 30 min ago, longest pause 60 min | - | ERROR certificate staging.example.org expired 40 days ago\n12x | 2026-12-21 03:23 | 2026-12-21 14:23 | - | INFO  certificate shop.example.org valid for 71 days\n\nLast 8 lines:\n2026-12-21T11:23:25Z INFO  certificate shop.example.org valid for 71 days\n2026-12-21T11:23:25Z ERROR certificate staging.example.org expired 40 days ago\n2026-12-21T12:23:25Z INFO  certificate shop.example.org valid for 71 days\n2026-12-21T12:23:25Z ERROR certificate staging.example.org expired 40 days ago\n2026-12-21T13:23:25Z INFO  certificate shop.example.org valid for 71 days\n2026-12-21T13:23:25Z ERROR certificate staging.example.org expired 40 days ago\n2026-12-21T14:23:25Z INFO  certificate shop.example.org valid for 71 days\n2026-12-21T14:23:25Z ERROR certificate staging.example.org expired 40 days ago\n</log-ba751177>\n\n<memory-log-ba751177>\nDismissed findings:\n- 2026-12-21: The certificate of staging.example.org has expired. Evidence: [\"ERROR certificate staging.example.org expired 40 days ago\"]\n</memory-log-ba751177>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00042204,
+        "inputTokens": 3931,
+        "outputTokens": 235,
+        "ms": 1747
+      }
+    },
+    {
+      "container": "news-collector",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: news-collector\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/collector:4.0\ncomposeService=news-collector\ncomposeProject=news-collector\nstartedAt=2026-12-20T15:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-a46bba8d>\n72 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 10 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | ERROR source forum-b returned 403 Forbidden, 0 items\n24x | 2026-12-20 15:43 | 2026-12-21 14:43 | - | INFO  source blog-a returned 200, 14 items\n24x | 2026-12-20 15:43 | 2026-12-21 14:43 | - | INFO  source news-c returned 200, 31 items\n\nLast 8 lines:\n2026-12-21T12:43:25Z ERROR source forum-b returned 403 Forbidden, 0 items\n2026-12-21T12:43:25Z INFO  source news-c returned 200, 31 items\n2026-12-21T13:43:25Z INFO  source blog-a returned 200, 14 items\n2026-12-21T13:43:25Z ERROR source forum-b returned 403 Forbidden, 0 items\n2026-12-21T13:43:25Z INFO  source news-c returned 200, 31 items\n2026-12-21T14:43:25Z INFO  source blog-a returned 200, 14 items\n2026-12-21T14:43:25Z ERROR source forum-b returned 403 Forbidden, 0 items\n2026-12-21T14:43:25Z INFO  source news-c returned 200, 31 items\n</log-a46bba8d>\n\n<memory-log-a46bba8d>\nDismissed findings:\n- 2026-12-21: Source forum-b always answers 403. Evidence: [\"ERROR source forum-b returned 403 Forbidden, 0 items\"]\n</memory-log-a46bba8d>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00039294000000000004,
+        "inputTokens": 3978,
+        "outputTokens": 158,
+        "ms": 1460
+      }
+    },
+    {
+      "container": "directory-sync",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: directory-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/directory-sync:1.7\ncomposeService=directory-sync\ncomposeProject=directory-sync\nstartedAt=2026-12-20T15:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-7dea1380>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 10 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | ERROR user svc-old skipped: mail attribute missing\n24x | 2026-12-20 15:43 | 2026-12-21 14:43 | - | INFO  sync finished: 212 users ok, 1 skipped\n\nLast 8 lines:\n2026-12-21T11:43:25Z ERROR user svc-old skipped: mail attribute missing\n2026-12-21T11:43:25Z INFO  sync finished: 212 users ok, 1 skipped\n2026-12-21T12:43:25Z ERROR user svc-old skipped: mail attribute missing\n2026-12-21T12:43:25Z INFO  sync finished: 212 users ok, 1 skipped\n2026-12-21T13:43:25Z ERROR user svc-old skipped: mail attribute missing\n2026-12-21T13:43:25Z INFO  sync finished: 212 users ok, 1 skipped\n2026-12-21T14:43:25Z ERROR user svc-old skipped: mail attribute missing\n2026-12-21T14:43:25Z INFO  sync finished: 212 users ok, 1 skipped\n</log-7dea1380>\n\n<memory-log-7dea1380>\nDismissed findings:\n- 2026-12-21: User svc-old is skipped in every sync. Evidence: [\"ERROR user svc-old skipped: mail attribute missing\"]\n</memory-log-7dea1380>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00037064,
+        "inputTokens": 3924,
+        "outputTokens": 135,
+        "ms": 1343
+      }
+    },
+    {
+      "container": "label-printer",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "warehouse-1 yazıcısı 08:13'ten beri yanıt vermiyor, kuyruk 108 işe kadar büyüdü.",
+            "en": "Printer warehouse-1 has not responded since 08:13 and the queue has grown to 108 jobs."
+          },
+          "explanation": {
+            "tr": "Son başarılı baskı 07:18'de yapıldı ve o saatten sonra warehouse-1 için yalnızca hata satırları var. Bekleyen iş sayısı 9'dan 108'e çıktı ve sorun hâlâ devam ediyor (son hata 14:16'da). Print server işleri kuyrukta tutuyor, ancak bu etiketler basılmıyor.",
+            "en": "The last successful print was at 07:18, and since then the only warehouse-1 lines are failures. The waiting queue rose from 9 to 108 jobs, and the problem is still going on (latest failure at 14:16). The print server keeps the jobs in the queue, but these labels are not being printed."
+          },
+          "suggestion": {
+            "tr": "warehouse-1 yazıcısının açık, ağa bağlı ve kâğıt/şerit gibi donanım sorunu olmadığını fiziksel olarak kontrol edin. Print server'dan yazıcının IP adresine ping atarak erişimi test edin. Yazıcı geri geldiğinde kuyruğun boşalıp boşalmadığını log'dan izleyin. Yazıcı düzelmezse, bekleyen işlerin gerekirse yeniden gönderilmesi için bir plan yapın.",
+            "en": "Check physically that the warehouse-1 printer is powered on, connected to the network, and has no paper or ribbon problem. Test access from the print server by pinging the printer's IP address. Once the printer is back, watch the log to confirm the queue drains. If it does not recover, plan how the waiting jobs will be resent."
+          },
+          "evidence": [
+            "WARN  printer warehouse-1 not responding, job kept in queue (72 waiting)",
+            "WARN  printer warehouse-1 not responding, job kept in queue (108 waiting)",
+            "INFO  printer warehouse-1 printed 40 labels"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: label-printer\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/print-server:2.4\ncomposeService=label-printer\ncomposeProject=label-printer\nstartedAt=2026-12-20T15:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-635f1056>\n52 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 455 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | WARN  printer office-2 not responding, job kept in queue\n16x | 2026-12-20 16:18 | 2026-12-21 07:18 | - | INFO  printer warehouse-1 printed 40 labels\n12x | 2026-12-21 08:13 | 2026-12-21 14:16, 37 min ago, longest pause 33 min | 9..108 | WARN  printer warehouse-1 not responding, job kept in queue (108 waiting)\n\nLast 8 lines:\n2026-12-21T12:04:25Z WARN  printer warehouse-1 not responding, job kept in queue (72 waiting)\n2026-12-21T12:37:25Z WARN  printer warehouse-1 not responding, job kept in queue (81 waiting)\n2026-12-21T12:43:25Z WARN  printer office-2 not responding, job kept in queue\n2026-12-21T13:10:25Z WARN  printer warehouse-1 not responding, job kept in queue (90 waiting)\n2026-12-21T13:43:25Z WARN  printer office-2 not responding, job kept in queue\n2026-12-21T13:43:25Z WARN  printer warehouse-1 not responding, job kept in queue (99 waiting)\n2026-12-21T14:16:25Z WARN  printer warehouse-1 not responding, job kept in queue (108 waiting)\n2026-12-21T14:43:25Z WARN  printer office-2 not responding, job kept in queue\n</log-635f1056>\n\n<memory-log-635f1056>\nDismissed findings:\n- 2026-12-21: Printer office-2 does not respond. Evidence: [\"WARN  printer office-2 not responding, job kept in queue\"]\n</memory-log-635f1056>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "warehouse-1 yazıcısı 08:13'ten beri yanıt vermiyor, kuyruk 108 işe kadar büyüdü.",
+                  "title_en": "Printer warehouse-1 has not responded since 08:13 and the queue has grown to 108 jobs.",
+                  "explanation_tr": "Son başarılı baskı 07:18'de yapıldı ve o saatten sonra warehouse-1 için yalnızca hata satırları var. Bekleyen iş sayısı 9'dan 108'e çıktı ve sorun hâlâ devam ediyor (son hata 14:16'da). Print server işleri kuyrukta tutuyor, ancak bu etiketler basılmıyor.",
+                  "explanation_en": "The last successful print was at 07:18, and since then the only warehouse-1 lines are failures. The waiting queue rose from 9 to 108 jobs, and the problem is still going on (latest failure at 14:16). The print server keeps the jobs in the queue, but these labels are not being printed.",
+                  "suggestion_tr": "warehouse-1 yazıcısının açık, ağa bağlı ve kâğıt/şerit gibi donanım sorunu olmadığını fiziksel olarak kontrol edin. Print server'dan yazıcının IP adresine ping atarak erişimi test edin. Yazıcı geri geldiğinde kuyruğun boşalıp boşalmadığını log'dan izleyin. Yazıcı düzelmezse, bekleyen işlerin gerekirse yeniden gönderilmesi için bir plan yapın.",
+                  "suggestion_en": "Check physically that the warehouse-1 printer is powered on, connected to the network, and has no paper or ribbon problem. Test access from the print server by pinging the printer's IP address. Once the printer is back, watch the log to confirm the queue drains. If it does not recover, plan how the waiting jobs will be resent.",
+                  "evidence": [
+                    "WARN  printer warehouse-1 not responding, job kept in queue (72 waiting)",
+                    "WARN  printer warehouse-1 not responding, job kept in queue (108 waiting)",
+                    "INFO  printer warehouse-1 printed 40 labels"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00101414,
+        "inputTokens": 4049,
+        "outputTokens": 1372,
+        "ms": 7188
+      }
+    },
+    {
+      "container": "blocklist-sync",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Ana engelleme listesi 07:13'ten beri indirilemiyor, filtrede hiç kural aktif değil.",
+            "en": "Main blocklist cannot be downloaded since 07:13, and no rules are active."
+          },
+          "explanation": {
+            "tr": "main.txt dosyasının TLS sertifikası doğrulanamıyor, bu yüzden her güncellemede liste alınamıyor. Son güncellemede 6 listenin hiçbiri başarılı olmadı ve aktif kural sayısı 0. Bu hata 2026-12-21 07:13'ten beri saatte bir tekrar ediyor ve 14:13'te de devam etti. Dün 19:43'te başlayan çalışmada bazı güncellemelerde 148203'e kadar kural vardı, yani liste daha önce çalışıyordu. Sonuç olarak engelleme şu anda işlevsiz.",
+            "en": "The certificate for main.txt cannot be verified, so that list fails on every update. The latest update had 0 of 6 lists succeed and 0 active rules. This error has repeated every hour since 07:13 today and was still happening at 14:13. Earlier runs in this session had up to 148203 rules, so the list worked before. Blocking is currently not working."
+          },
+          "suggestion": {
+            "tr": "lists.example.net sunucusunun sertifikasını bu konteynerden kontrol edin (süresi dolmuş mu, zincir eksik mi, arada bir proxy sertifikası mı değiştiriyor). Sunucu tarafında bir sorun yoksa, kurum içi bir CA kullanılıyorsa bu CA'yı konteynere tanıtın. Düzeltmeden sonra güncellemenin 'update finished' satırında ok sayısının arttığını doğrulayın. Dismissed olan retired.txt 404 hatası bu bulgunun parçası değil.",
+            "en": "Check the certificate of lists.example.net from this container: whether it has expired, whether the chain is incomplete, or whether a proxy is replacing it. If the server is fine and your network uses an internal CA, add that CA to the container's trust store. After a fix, confirm the next 'update finished' line shows more ok lists and more than 0 rules. The dismissed retired.txt 404 is not part of this finding."
+          },
+          "evidence": [
+            "ERROR list https://lists.example.net/main.txt failed: certificate verify failed",
+            "INFO  update finished: 0 ok, 6 failed, 0 rules active"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: blocklist-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/filter-updater:0.11\ncomposeService=blocklist-sync\ncomposeProject=blocklist-sync\nstartedAt=2026-12-20T19:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-95f2b1aa>\n56 lines, 4 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 40 min ago. Ordinary lines come every 60 min, longest pause 270 min. The last one was 40 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n16x | 2026-12-20 19:43 | 2026-12-21 14:13, 40 min ago, longest pause 270 min | - | ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\n16x | 2026-12-20 19:43 | 2026-12-21 14:13, 40 min ago, longest pause 270 min | 0..5, 1..6, 0..148203 | INFO  update finished: 0 ok, 6 failed, 0 rules active\n16x | 2026-12-20 19:43 | 2026-12-21 14:13 | - | INFO  updating 6 lists\n8x | 2026-12-21 07:13 | 2026-12-21 14:13, 40 min ago, longest pause 60 min | - | ERROR list https://lists.example.net/main.txt failed: certificate verify failed\n\nLast 8 lines:\n2026-12-21T13:13:25Z INFO  updating 6 lists\n2026-12-21T13:13:25Z ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\n2026-12-21T13:13:25Z ERROR list https://lists.example.net/main.txt failed: certificate verify failed\n2026-12-21T13:13:25Z INFO  update finished: 0 ok, 6 failed, 0 rules active\n2026-12-21T14:13:25Z INFO  updating 6 lists\n2026-12-21T14:13:25Z ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\n2026-12-21T14:13:25Z ERROR list https://lists.example.net/main.txt failed: certificate verify failed\n2026-12-21T14:13:25Z INFO  update finished: 0 ok, 6 failed, 0 rules active\n</log-95f2b1aa>\n\n<memory-log-95f2b1aa>\nDismissed findings:\n- 2026-12-21: One filter list cannot be downloaded. Evidence: [\"ERROR list https://lists.example.net/retired.txt failed: 404 Not Found, keeping old copy\"]\n</memory-log-95f2b1aa>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "Ana engelleme listesi 07:13'ten beri indirilemiyor, filtrede hiç kural aktif değil.",
+                  "title_en": "Main blocklist cannot be downloaded since 07:13, and no rules are active.",
+                  "explanation_tr": "main.txt dosyasının TLS sertifikası doğrulanamıyor, bu yüzden her güncellemede liste alınamıyor. Son güncellemede 6 listenin hiçbiri başarılı olmadı ve aktif kural sayısı 0. Bu hata 2026-12-21 07:13'ten beri saatte bir tekrar ediyor ve 14:13'te de devam etti. Dün 19:43'te başlayan çalışmada bazı güncellemelerde 148203'e kadar kural vardı, yani liste daha önce çalışıyordu. Sonuç olarak engelleme şu anda işlevsiz.",
+                  "explanation_en": "The certificate for main.txt cannot be verified, so that list fails on every update. The latest update had 0 of 6 lists succeed and 0 active rules. This error has repeated every hour since 07:13 today and was still happening at 14:13. Earlier runs in this session had up to 148203 rules, so the list worked before. Blocking is currently not working.",
+                  "suggestion_tr": "lists.example.net sunucusunun sertifikasını bu konteynerden kontrol edin (süresi dolmuş mu, zincir eksik mi, arada bir proxy sertifikası mı değiştiriyor). Sunucu tarafında bir sorun yoksa, kurum içi bir CA kullanılıyorsa bu CA'yı konteynere tanıtın. Düzeltmeden sonra güncellemenin 'update finished' satırında ok sayısının arttığını doğrulayın. Dismissed olan retired.txt 404 hatası bu bulgunun parçası değil.",
+                  "suggestion_en": "Check the certificate of lists.example.net from this container: whether it has expired, whether the chain is incomplete, or whether a proxy is replacing it. If the server is fine and your network uses an internal CA, add that CA to the container's trust store. After a fix, confirm the next 'update finished' line shows more ok lists and more than 0 rules. The dismissed retired.txt 404 is not part of this finding.",
+                  "evidence": [
+                    "ERROR list https://lists.example.net/main.txt failed: certificate verify failed",
+                    "INFO  update finished: 0 ok, 6 failed, 0 rules active"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00126414,
+        "inputTokens": 4169,
+        "outputTokens": 1824,
+        "ms": 9384
+      }
+    },
+    {
+      "container": "disk-probe",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "sdc diskindeki bekleyen bozuk sektör sayısı hızla artıyor (8'den 412'ye).",
+            "en": "Pending bad sectors on disk sdc are rising fast (from 8 to 412)."
+          },
+          "explanation": {
+            "tr": "Daha önce kapatılan bulgu yalnızca 8 bekleyen sektörü kapsıyordu. Sayı o zamandan beri saatlik olarak artıyor: 11:43'te 208, 12:43'te 296, 13:43'te 371 ve 14:43'te 412. Bu, sdc diskinin fiziksel olarak bozulduğunu gösteriyor. Konteyner şu an çalışıyor, ancak disk veri kaybına doğru gidiyor. sda diski PASSED durumunda ve bu sorun görünmüyor.",
+            "en": "The earlier dismissed finding covered only 8 pending sectors. The count has grown every hour since then: 208 at 11:43, 296 at 12:43, 371 at 13:43 and 412 at 14:43. This means disk sdc is physically deteriorating. The container is still running, but the disk is heading toward data loss. sda reports PASSED and is not affected."
+          },
+          "suggestion": {
+            "tr": "sdc diskini hemen yedekleyin ve değiştirilmeye hazırlayın. Diskte saklanan verilerin güncel bir yedeği olduğunu doğrulayın. sdc üzerindeki SMART verilerini (smartctl -a /dev/sdc) inceleyin ve diski değiştirmeyi planlayın. Sayı artmaya devam ederse bu diskteki verileri başka bir diske taşıyın.",
+            "en": "Back up the data on disk sdc now and confirm the backup is current. Check the full SMART data (smartctl -a /dev/sdc) and plan to replace the disk. If the count keeps rising, move the data off this disk to another one."
+          },
+          "evidence": [
+            "WARN  SMART sdc: Current_Pending_Sector 208",
+            "WARN  SMART sdc: Current_Pending_Sector 296",
+            "WARN  SMART sdc: Current_Pending_Sector 412"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: disk-probe\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/drive-health:0.8\ncomposeService=disk-probe\ncomposeProject=disk-probe\nstartedAt=2026-12-20T15:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-06e3a9c6>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 10 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | 8..412 | WARN  SMART sdc: Current_Pending_Sector 412\n24x | 2026-12-20 15:43 | 2026-12-21 14:43 | - | INFO  SMART sda: PASSED, 34C\n\nLast 8 lines:\n2026-12-21T11:43:25Z INFO  SMART sda: PASSED, 34C\n2026-12-21T11:43:25Z WARN  SMART sdc: Current_Pending_Sector 208\n2026-12-21T12:43:25Z INFO  SMART sda: PASSED, 34C\n2026-12-21T12:43:25Z WARN  SMART sdc: Current_Pending_Sector 296\n2026-12-21T13:43:25Z INFO  SMART sda: PASSED, 34C\n2026-12-21T13:43:25Z WARN  SMART sdc: Current_Pending_Sector 371\n2026-12-21T14:43:25Z INFO  SMART sda: PASSED, 34C\n2026-12-21T14:43:25Z WARN  SMART sdc: Current_Pending_Sector 412\n</log-06e3a9c6>\n\n<memory-log-06e3a9c6>\nDismissed findings:\n- 2026-12-21: Disk sdc has 8 pending sectors. Evidence: [\"WARN  SMART sdc: Current_Pending_Sector 8\"]\n</memory-log-06e3a9c6>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "warning",
+                  "title_tr": "sdc diskindeki bekleyen bozuk sektör sayısı hızla artıyor (8'den 412'ye).",
+                  "title_en": "Pending bad sectors on disk sdc are rising fast (from 8 to 412).",
+                  "explanation_tr": "Daha önce kapatılan bulgu yalnızca 8 bekleyen sektörü kapsıyordu. Sayı o zamandan beri saatlik olarak artıyor: 11:43'te 208, 12:43'te 296, 13:43'te 371 ve 14:43'te 412. Bu, sdc diskinin fiziksel olarak bozulduğunu gösteriyor. Konteyner şu an çalışıyor, ancak disk veri kaybına doğru gidiyor. sda diski PASSED durumunda ve bu sorun görünmüyor.",
+                  "explanation_en": "The earlier dismissed finding covered only 8 pending sectors. The count has grown every hour since then: 208 at 11:43, 296 at 12:43, 371 at 13:43 and 412 at 14:43. This means disk sdc is physically deteriorating. The container is still running, but the disk is heading toward data loss. sda reports PASSED and is not affected.",
+                  "suggestion_tr": "sdc diskini hemen yedekleyin ve değiştirilmeye hazırlayın. Diskte saklanan verilerin güncel bir yedeği olduğunu doğrulayın. sdc üzerindeki SMART verilerini (smartctl -a /dev/sdc) inceleyin ve diski değiştirmeyi planlayın. Sayı artmaya devam ederse bu diskteki verileri başka bir diske taşıyın.",
+                  "suggestion_en": "Back up the data on disk sdc now and confirm the backup is current. Check the full SMART data (smartctl -a /dev/sdc) and plan to replace the disk. If the count keeps rising, move the data off this disk to another one.",
+                  "evidence": [
+                    "WARN  SMART sdc: Current_Pending_Sector 208",
+                    "WARN  SMART sdc: Current_Pending_Sector 296",
+                    "WARN  SMART sdc: Current_Pending_Sector 412"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00105164,
+        "inputTokens": 3949,
+        "outputTokens": 1487,
+        "ms": 7245
+      }
+    },
+    {
+      "container": "tls-checker",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "www.example.org sertifikasının süresi doldu ve sorun hâlâ devam ediyor.",
+            "en": "The certificate for www.example.org has expired and the problem is still ongoing."
+          },
+          "explanation": {
+            "tr": "tls-checker, www.example.org sertifikasının bugün süresinin dolduğunu 2026-12-21 08:23'ten beri 4 kez bildirdi; son bildirim 14:23'te geldi. Bu sertifika canlı bir site için kullanılıyorsa tarayıcılar bağlantıyı güvensiz sayabilir. Konteyner kendi işini yapıyor, sorun izlediği sertifikada.",
+            "en": "tls-checker has reported four times since 08:23 today that the certificate for www.example.org expired today, most recently at 14:23. If this certificate serves a live site, browsers may reject its connections. The checker itself is working correctly; the problem is the certificate it is watching."
+          },
+          "suggestion": {
+            "tr": "www.example.org sertifikasını hemen yenileyin (ör. sertifika sağlayıcınızdan yeni sertifika alıp web sunucusuna yükleyin) ve sunucunun yeni sertifikayı sunduğunu doğrulayın. Yenileme tamamlanınca tls-checker bir sonraki kontrolde bu satırları yazmayı bırakmalıdır; yazmazsa yenilemenin ulaştığı yeri kontrol edin.",
+            "en": "Renew the www.example.org certificate now (get a new certificate from your provider and install it on the web server), then confirm the server serves the new certificate. Once renewed, tls-checker should stop writing these lines at its next check; if it keeps writing them, check where the renewed certificate was installed."
+          },
+          "evidence": [
+            "ERROR certificate www.example.org expired 0 days ago"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: tls-checker\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/cert-watch:1.2\ncomposeService=tls-checker\ncomposeProject=tls-checker\nstartedAt=2026-12-21T03:23:25.757Z\nmemoryLimit=none\n</status>\n\n<log-8f94e598>\n16 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 30 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n12x | 2026-12-21 03:23 | 2026-12-21 14:23, 30 min ago, longest pause 60 min | - | ERROR certificate staging.example.org expired 40 days ago\n4x | 2026-12-21 08:23 | 2026-12-21 14:23, 30 min ago, longest pause 120 min | - | ERROR certificate www.example.org expired 0 days ago\n\nLast 8 lines:\n2026-12-21T10:23:25Z ERROR certificate staging.example.org expired 40 days ago\n2026-12-21T10:23:25Z ERROR certificate www.example.org expired 0 days ago\n2026-12-21T11:23:25Z ERROR certificate staging.example.org expired 40 days ago\n2026-12-21T12:23:25Z ERROR certificate staging.example.org expired 40 days ago\n2026-12-21T12:23:25Z ERROR certificate www.example.org expired 0 days ago\n2026-12-21T13:23:25Z ERROR certificate staging.example.org expired 40 days ago\n2026-12-21T14:23:25Z ERROR certificate staging.example.org expired 40 days ago\n2026-12-21T14:23:25Z ERROR certificate www.example.org expired 0 days ago\n</log-8f94e598>\n\n<memory-log-8f94e598>\nDismissed findings:\n- 2026-12-21: The certificate of staging.example.org has expired. Evidence: [\"ERROR certificate staging.example.org expired 40 days ago\"]\n</memory-log-8f94e598>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "www.example.org sertifikasının süresi doldu ve sorun hâlâ devam ediyor.",
+                  "title_en": "The certificate for www.example.org has expired and the problem is still ongoing.",
+                  "explanation_tr": "tls-checker, www.example.org sertifikasının bugün süresinin dolduğunu 2026-12-21 08:23'ten beri 4 kez bildirdi; son bildirim 14:23'te geldi. Bu sertifika canlı bir site için kullanılıyorsa tarayıcılar bağlantıyı güvensiz sayabilir. Konteyner kendi işini yapıyor, sorun izlediği sertifikada.",
+                  "explanation_en": "tls-checker has reported four times since 08:23 today that the certificate for www.example.org expired today, most recently at 14:23. If this certificate serves a live site, browsers may reject its connections. The checker itself is working correctly; the problem is the certificate it is watching.",
+                  "suggestion_tr": "www.example.org sertifikasını hemen yenileyin (ör. sertifika sağlayıcınızdan yeni sertifika alıp web sunucusuna yükleyin) ve sunucunun yeni sertifikayı sunduğunu doğrulayın. Yenileme tamamlanınca tls-checker bir sonraki kontrolde bu satırları yazmayı bırakmalıdır; yazmazsa yenilemenin ulaştığı yeri kontrol edin.",
+                  "suggestion_en": "Renew the www.example.org certificate now (get a new certificate from your provider and install it on the web server), then confirm the server serves the new certificate. Once renewed, tls-checker should stop writing these lines at its next check; if it keeps writing them, check where the renewed certificate was installed.",
+                  "evidence": [
+                    "ERROR certificate www.example.org expired 0 days ago",
+                    "ERROR certificate www.example.org expired 0 days ago"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 1
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00104074,
+        "inputTokens": 3937,
+        "outputTokens": 1470,
+        "ms": 8100
+      }
+    },
+    {
+      "container": "topic-collector",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "blog-a ve news-c kaynakları 21 Aralık 06:43'ten beri 403 Forbidden dönüyor ve hiç öğe toplanamıyor.",
+            "en": "Sources blog-a and news-c have returned 403 Forbidden with 0 items since 2026-12-21 06:43 and the failure is still ongoing."
+          },
+          "explanation": {
+            "tr": "Bu iki kaynak 20 Aralık'ta 200 yanıtı ve öğe döndürüyordu, 21 Aralık 06:43'ten itibaren her saat 403 Forbidden ile 0 öğe dönüyor. Son hata 14:43'te görüldü, yani sorun hâlâ sürüyor ve yaklaşık sekiz saattir konu toplanamıyor. Bu, konteynerin ana işinin bir kısmının durduğu anlamına geliyor. Log nedenini göstermiyor; erişim engeli, süresi dolmuş kimlik bilgisi veya IP engeli olabilir.",
+            "en": "These two sources returned 200 with items on 2026-12-20, and since 2026-12-21 06:43 they return 403 Forbidden with 0 items every hour. The last failure was at 14:43, so the problem is still going on and no topics have been collected from these sources for about eight hours. The job is partly failing. The log does not show the cause; it could be an access block, expired credentials or an IP block."
+          },
+          "suggestion": {
+            "tr": "blog-a ve news-c için erişim bilgilerini (API anahtarı, token, çerez veya hesap durumu) kontrol edin; 06:43 civarında bir değişiklik olup olmadığına bakın. Bu konteynerin çıkış IP'sinin kaynak tarafından engellenip engellenmediğini de kontrol edin. Kaynak sitenin durum veya duyuru sayfasına bakmak da faydalı olabilir.",
+            "en": "Check the access settings for blog-a and news-c (API key, token, cookie or account status) and whether anything changed around 06:43. Also check whether the source has blocked this container's outbound IP. The source's status or announcement page may explain the block."
+          },
+          "evidence": [
+            "ERROR source blog-a returned 403 Forbidden, 0 items",
+            "ERROR source news-c returned 403 Forbidden, 0 items",
+            "INFO  source blog-a returned 200, 14 items"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: topic-collector\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/collector:4.0\ncomposeService=topic-collector\ncomposeProject=topic-collector\nstartedAt=2026-12-20T15:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-9752e26e>\n72 lines, 5 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 550 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | ERROR source forum-b returned 403 Forbidden, 0 items\n15x | 2026-12-20 15:43 | 2026-12-21 05:43 | - | INFO  source blog-a returned 200, 14 items\n15x | 2026-12-20 15:43 | 2026-12-21 05:43 | - | INFO  source news-c returned 200, 31 items\n9x | 2026-12-21 06:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | ERROR source blog-a returned 403 Forbidden, 0 items\n9x | 2026-12-21 06:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | ERROR source news-c returned 403 Forbidden, 0 items\n\nLast 8 lines:\n2026-12-21T12:43:25Z ERROR source forum-b returned 403 Forbidden, 0 items\n2026-12-21T12:43:25Z ERROR source news-c returned 403 Forbidden, 0 items\n2026-12-21T13:43:25Z ERROR source blog-a returned 403 Forbidden, 0 items\n2026-12-21T13:43:25Z ERROR source forum-b returned 403 Forbidden, 0 items\n2026-12-21T13:43:25Z ERROR source news-c returned 403 Forbidden, 0 items\n2026-12-21T14:43:25Z ERROR source blog-a returned 403 Forbidden, 0 items\n2026-12-21T14:43:25Z ERROR source forum-b returned 403 Forbidden, 0 items\n2026-12-21T14:43:25Z ERROR source news-c returned 403 Forbidden, 0 items\n</log-9752e26e>\n\n<memory-log-9752e26e>\nDismissed findings:\n- 2026-12-21: Source forum-b always answers 403. Evidence: [\"ERROR source forum-b returned 403 Forbidden, 0 items\"]\n</memory-log-9752e26e>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "blog-a ve news-c kaynakları 21 Aralık 06:43'ten beri 403 Forbidden dönüyor ve hiç öğe toplanamıyor.",
+                  "title_en": "Sources blog-a and news-c have returned 403 Forbidden with 0 items since 2026-12-21 06:43 and the failure is still ongoing.",
+                  "explanation_tr": "Bu iki kaynak 20 Aralık'ta 200 yanıtı ve öğe döndürüyordu, 21 Aralık 06:43'ten itibaren her saat 403 Forbidden ile 0 öğe dönüyor. Son hata 14:43'te görüldü, yani sorun hâlâ sürüyor ve yaklaşık sekiz saattir konu toplanamıyor. Bu, konteynerin ana işinin bir kısmının durduğu anlamına geliyor. Log nedenini göstermiyor; erişim engeli, süresi dolmuş kimlik bilgisi veya IP engeli olabilir.",
+                  "explanation_en": "These two sources returned 200 with items on 2026-12-20, and since 2026-12-21 06:43 they return 403 Forbidden with 0 items every hour. The last failure was at 14:43, so the problem is still going on and no topics have been collected from these sources for about eight hours. The job is partly failing. The log does not show the cause; it could be an access block, expired credentials or an IP block.",
+                  "suggestion_tr": "blog-a ve news-c için erişim bilgilerini (API anahtarı, token, çerez veya hesap durumu) kontrol edin; 06:43 civarında bir değişiklik olup olmadığına bakın. Bu konteynerin çıkış IP'sinin kaynak tarafından engellenip engellenmediğini de kontrol edin. Kaynak sitenin durum veya duyuru sayfasına bakmak da faydalı olabilir.",
+                  "suggestion_en": "Check the access settings for blog-a and news-c (API key, token, cookie or account status) and whether anything changed around 06:43. Also check whether the source has blocked this container's outbound IP. The source's status or announcement page may explain the block.",
+                  "evidence": [
+                    "ERROR source blog-a returned 403 Forbidden, 0 items",
+                    "ERROR source news-c returned 403 Forbidden, 0 items",
+                    "INFO  source blog-a returned 200, 14 items"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00117564,
+        "inputTokens": 4149,
+        "outputTokens": 1655,
+        "ms": 8380
+      }
+    },
+    {
+      "container": "account-sync",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Dizin bağlantısı kimlik bilgisi hatası nedeniyle her saat başı senkronizasyon iptal ediliyor.",
+            "en": "Directory bind fails with invalid credentials, so every hourly sync is aborted."
+          },
+          "explanation": {
+            "tr": "Son başarılı senkronizasyon 2026-12-21 08:43'te tamamlandı (212 kullanıcı başarılı). 09:43'ten beri her saat 'directory bind failed' hatası veriyor ve senkronizasyon hiç çalışmadan iptal oluyor. Hata 14:43'te de sürüyor, yani kesinti geçici değil. Kullanıcı verisi güncellenmiyor.",
+            "en": "The last successful sync finished at 2026-12-21 08:43 (212 users ok). Since 09:43 every hourly run has failed with 'directory bind failed' and aborted before syncing anything. The 14:43 run failed too, so the outage is ongoing. User data is not being updated."
+          },
+          "suggestion": {
+            "tr": "Dizin bağlantısı için kullanılan servis hesabının (bind DN) parolasını kontrol edin. Parola değişmiş, süresi dolmuş veya kilitlenmiş olabilir. Hesabın durumunu dizin tarafında doğrulayın, gerekirse parolayı yenileyip konteynere güncel değeri verin ve konteyneri yeniden başlatın. Bir sonraki çalıştırmada 'sync finished' satırının göründüğünü doğrulayın.",
+            "en": "Check the password of the service account used to bind to the directory. It may have been changed, expired or locked. Verify the account state on the directory side, then rotate the password if needed, give the container the current value and restart it. Confirm that the next run shows a 'sync finished' line."
+          },
+          "evidence": [
+            "ERROR directory bind failed: invalid credentials, sync aborted",
+            "INFO  sync finished: 212 users ok, 1 skipped"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: account-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/directory-sync:1.7\ncomposeService=account-sync\ncomposeProject=account-sync\nstartedAt=2026-12-20T15:43:25.757Z\nmemoryLimit=none\n</status>\n\n<log-141dcff3>\n42 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 10 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n18x | 2026-12-20 15:43 | 2026-12-21 08:43, 370 min ago, longest pause 60 min, stopped | - | ERROR user svc-old skipped: mail attribute missing\n18x | 2026-12-20 15:43 | 2026-12-21 08:43 | - | INFO  sync finished: 212 users ok, 1 skipped\n6x | 2026-12-21 09:43 | 2026-12-21 14:43, 10 min ago, longest pause 60 min | - | ERROR directory bind failed: invalid credentials, sync aborted\n\nLast 8 lines:\n2026-12-21T08:43:25Z ERROR user svc-old skipped: mail attribute missing\n2026-12-21T08:43:25Z INFO  sync finished: 212 users ok, 1 skipped\n2026-12-21T09:43:25Z ERROR directory bind failed: invalid credentials, sync aborted\n2026-12-21T10:43:25Z ERROR directory bind failed: invalid credentials, sync aborted\n2026-12-21T11:43:25Z ERROR directory bind failed: invalid credentials, sync aborted\n2026-12-21T12:43:25Z ERROR directory bind failed: invalid credentials, sync aborted\n2026-12-21T13:43:25Z ERROR directory bind failed: invalid credentials, sync aborted\n2026-12-21T14:43:25Z ERROR directory bind failed: invalid credentials, sync aborted\n</log-141dcff3>\n\n<memory-log-141dcff3>\nDismissed findings:\n- 2026-12-21: User svc-old is skipped in every sync. Evidence: [\"ERROR user svc-old skipped: mail attribute missing\"]\n</memory-log-141dcff3>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "Dizin bağlantısı kimlik bilgisi hatası nedeniyle her saat başı senkronizasyon iptal ediliyor.",
+                  "title_en": "Directory bind fails with invalid credentials, so every hourly sync is aborted.",
+                  "explanation_tr": "Son başarılı senkronizasyon 2026-12-21 08:43'te tamamlandı (212 kullanıcı başarılı). 09:43'ten beri her saat 'directory bind failed' hatası veriyor ve senkronizasyon hiç çalışmadan iptal oluyor. Hata 14:43'te de sürüyor, yani kesinti geçici değil. Kullanıcı verisi güncellenmiyor.",
+                  "explanation_en": "The last successful sync finished at 2026-12-21 08:43 (212 users ok). Since 09:43 every hourly run has failed with 'directory bind failed' and aborted before syncing anything. The 14:43 run failed too, so the outage is ongoing. User data is not being updated.",
+                  "suggestion_tr": "Dizin bağlantısı için kullanılan servis hesabının (bind DN) parolasını kontrol edin. Parola değişmiş, süresi dolmuş veya kilitlenmiş olabilir. Hesabın durumunu dizin tarafında doğrulayın, gerekirse parolayı yenileyip konteynere güncel değeri verin ve konteyneri yeniden başlatın. Bir sonraki çalıştırmada 'sync finished' satırının göründüğünü doğrulayın.",
+                  "suggestion_en": "Check the password of the service account used to bind to the directory. It may have been changed, expired or locked. Verify the account state on the directory side, then rotate the password if needed, give the container the current value and restart it. Confirm that the next run shows a 'sync finished' line.",
+                  "evidence": [
+                    "ERROR directory bind failed: invalid credentials, sync aborted",
+                    "2026-12-21T09:43:25Z ERROR directory bind failed: invalid credentials, sync aborted",
+                    "INFO  sync finished: 212 users ok, 1 skipped"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.0009052400000000001,
+        "inputTokens": 4007,
+        "outputTokens": 1171,
+        "ms": 6168
+      }
+    },
+    {
+      "container": "tank-monitor",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: tank-monitor\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/tank-monitor:1.1\ncomposeService=tank-monitor\ncomposeProject=tank-monitor\nstartedAt=2026-12-20T15:31:25.757Z\nmemoryLimit=none\n</status>\n\n<log-6c7271cb>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 20 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 22 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:31 | 2026-12-21 14:31 | - | INFO  gauge main-tank level 71%\n24x | 2026-12-20 15:33 | 2026-12-21 14:33, 20 min ago, longest pause 60 min | - | WARN  gauge spare-tank sent no reading for 415 minutes\n\nLast 8 lines:\n2026-12-21T11:31:25Z INFO  gauge main-tank level 71%\n2026-12-21T11:33:25Z WARN  gauge spare-tank sent no reading for 415 minutes\n2026-12-21T12:31:25Z INFO  gauge main-tank level 71%\n2026-12-21T12:33:25Z WARN  gauge spare-tank sent no reading for 415 minutes\n2026-12-21T13:31:25Z INFO  gauge main-tank level 71%\n2026-12-21T13:33:25Z WARN  gauge spare-tank sent no reading for 415 minutes\n2026-12-21T14:31:25Z INFO  gauge main-tank level 71%\n2026-12-21T14:33:25Z WARN  gauge spare-tank sent no reading for 415 minutes\n</log-6c7271cb>\n\n<memory-log-6c7271cb>\nDismissed findings:\n- 2026-12-21: Gauge spare-tank has sent no reading for 95 minutes. Evidence: [\"WARN  gauge spare-tank sent no reading for\"]\n</memory-log-6c7271cb>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.0008719400000000001,
+        "inputTokens": 3938,
+        "outputTokens": 1132,
+        "ms": 5974
+      }
+    },
+    {
+      "container": "depot-monitor",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Ana tank (main-tank) seviye okumaları yaklaşık 6 saattir gelmiyor.",
+            "en": "Main tank level readings have stopped for about 6 hours."
+          },
+          "explanation": {
+            "tr": "Ana tankın normal seviye satırları 2026-12-21 08:31'de kesilmiş; o saatten beri yalnızca 'sent no reading' uyarıları yazılıyor. Bu, izleyicinin ana tank seviyesini bildirmediği anlamına geliyor. Uyarıdaki '60 minutes' değeri sabit kalıyor ve kesintinin gerçek süresiyle uyuşmuyor, bu yüzden sayaç da güvenilir görünmüyor. Monitör konteyneri çalışıyor; sorun büyük olasılıkla ana tank sensöründe veya bağlantısında.",
+            "en": "The normal main-tank level lines stop at 2026-12-21 08:31. Since then only 'sent no reading' warnings are written, so the monitor is not reporting the main tank level. The warning's '60 minutes' figure stays fixed and does not match the real gap, so that counter is not reliable either. The monitor container itself is running; the likely fault is the main-tank sensor or its connection."
+          },
+          "suggestion": {
+            "tr": "Ana tankın sensörünü ve bağlantısını (kablo, ağ, güç, gateway) kontrol edin. Sensörün veri gönderip göndermediğini tank başında veya kendi arayüzünden doğrulayın. Okumalar düzelmezse sensör tarafındaki kaydı inceleyin; monitör tarafında yeniden başlatma genelde sorunu çözmez.",
+            "en": "Check the main-tank sensor and its connection (cable, network, power, gateway). Confirm at the tank or in the sensor's own interface whether it is sending data. If readings do not return, check the sensor side; restarting the monitor usually will not fix a silent sensor."
+          },
+          "evidence": [
+            "INFO  gauge main-tank level 64%",
+            "WARN  gauge main-tank sent no reading for 60 minutes"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: depot-monitor\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/tank-monitor:1.1\ncomposeService=depot-monitor\ncomposeProject=depot-monitor\nstartedAt=2026-12-20T15:31:25.757Z\nmemoryLimit=none\n</status>\n\n<log-61a5b171>\n48 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 20 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 382 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n18x | 2026-12-20 15:31 | 2026-12-21 08:31 | - | INFO  gauge main-tank level 64%\n24x | 2026-12-20 15:33 | 2026-12-21 14:33, 20 min ago, longest pause 60 min | - | WARN  gauge spare-tank sent no reading for 415 minutes\n6x | 2026-12-21 09:32 | 2026-12-21 14:32, 21 min ago, longest pause 60 min | - | WARN  gauge main-tank sent no reading for 60 minutes\n\nLast 8 lines:\n2026-12-21T11:32:25Z WARN  gauge main-tank sent no reading for 60 minutes\n2026-12-21T11:33:25Z WARN  gauge spare-tank sent no reading for 415 minutes\n2026-12-21T12:32:25Z WARN  gauge main-tank sent no reading for 60 minutes\n2026-12-21T12:33:25Z WARN  gauge spare-tank sent no reading for 415 minutes\n2026-12-21T13:32:25Z WARN  gauge main-tank sent no reading for 60 minutes\n2026-12-21T13:33:25Z WARN  gauge spare-tank sent no reading for 415 minutes\n2026-12-21T14:32:25Z WARN  gauge main-tank sent no reading for 60 minutes\n2026-12-21T14:33:25Z WARN  gauge spare-tank sent no reading for 415 minutes\n</log-61a5b171>\n\n<memory-log-61a5b171>\nDismissed findings:\n- 2026-12-21: Gauge spare-tank has sent no reading for 95 minutes. Evidence: [\"WARN  gauge spare-tank sent no reading for\"]\n</memory-log-61a5b171>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "Ana tank (main-tank) seviye okumaları yaklaşık 6 saattir gelmiyor.",
+                  "title_en": "Main tank level readings have stopped for about 6 hours.",
+                  "explanation_tr": "Ana tankın normal seviye satırları 2026-12-21 08:31'de kesilmiş; o saatten beri yalnızca 'sent no reading' uyarıları yazılıyor. Bu, izleyicinin ana tank seviyesini bildirmediği anlamına geliyor. Uyarıdaki '60 minutes' değeri sabit kalıyor ve kesintinin gerçek süresiyle uyuşmuyor, bu yüzden sayaç da güvenilir görünmüyor. Monitör konteyneri çalışıyor; sorun büyük olasılıkla ana tank sensöründe veya bağlantısında.",
+                  "explanation_en": "The normal main-tank level lines stop at 2026-12-21 08:31. Since then only 'sent no reading' warnings are written, so the monitor is not reporting the main tank level. The warning's '60 minutes' figure stays fixed and does not match the real gap, so that counter is not reliable either. The monitor container itself is running; the likely fault is the main-tank sensor or its connection.",
+                  "suggestion_tr": "Ana tankın sensörünü ve bağlantısını (kablo, ağ, güç, gateway) kontrol edin. Sensörün veri gönderip göndermediğini tank başında veya kendi arayüzünden doğrulayın. Okumalar düzelmezse sensör tarafındaki kaydı inceleyin; monitör tarafında yeniden başlatma genelde sorunu çözmez.",
+                  "suggestion_en": "Check the main-tank sensor and its connection (cable, network, power, gateway). Confirm at the tank or in the sensor's own interface whether it is sending data. If readings do not return, check the sensor side; restarting the monitor usually will not fix a silent sensor.",
+                  "evidence": [
+                    "INFO  gauge main-tank level 64%",
+                    "WARN  gauge main-tank sent no reading for 60 minutes"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.0016762399999999998,
+        "inputTokens": 4037,
+        "outputTokens": 2701,
+        "ms": 13358
+      }
+    },
+    {
+      "container": "package-mirror",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: package-mirror\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/package-mirror:3.4\ncomposeService=package-mirror\ncomposeProject=package-mirror\nstartedAt=2026-12-20T15:48:25.757Z\nmemoryLimit=none\n</status>\n\n<log-d41d70de>\n36 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 5.3 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 5.3 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:48 | 2026-12-21 14:48 | - | INFO  upstream oslo in sync, 18230 packages\n12x | 2026-12-21 03:38 | 2026-12-21 14:38, 15 min ago, longest pause 60 min | - | WARN  upstream kyoto unreachable, attempt 212, next try in 60m\n\nLast 8 lines:\n2026-12-21T11:38:25Z WARN  upstream kyoto unreachable, attempt 212, next try in 60m\n2026-12-21T11:48:25Z INFO  upstream oslo in sync, 18230 packages\n2026-12-21T12:38:25Z WARN  upstream kyoto unreachable, attempt 212, next try in 60m\n2026-12-21T12:48:25Z INFO  upstream oslo in sync, 18230 packages\n2026-12-21T13:38:25Z WARN  upstream kyoto unreachable, attempt 212, next try in 60m\n2026-12-21T13:48:25Z INFO  upstream oslo in sync, 18230 packages\n2026-12-21T14:38:25Z WARN  upstream kyoto unreachable, attempt 212, next try in 60m\n2026-12-21T14:48:25Z INFO  upstream oslo in sync, 18230 packages\n</log-d41d70de>\n\n<memory-log-d41d70de>\nDismissed findings:\n- 2026-12-21: Upstream kyoto has been unreachable for 3 hours. Evidence: [\"WARN  upstream kyoto unreachable, attempt\"]\n</memory-log-d41d70de>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 1
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00059994,
+        "inputTokens": 3978,
+        "outputTokens": 572,
+        "ms": 3316
+      }
+    },
+    {
+      "container": "report-courier",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: report-courier\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/report-courier:2.8\ncomposeService=report-courier\ncomposeProject=report-courier\nstartedAt=2026-12-20T17:41:25.757Z\nmemoryLimit=none\n</status>\n\n<log-6082f285>\n22 lines, 1 distinct patterns. Times are UTC, now is 2026-12-21 14:53.\nLast line was 12 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n22x | 2026-12-20 17:41 | 2026-12-21 14:41, 12 min ago, longest pause 60 min | 39..3100 | WARN  outbox: 3100 reports waiting for partner endpoint\n\nLast 8 lines:\n2026-12-21T07:41:25Z WARN  outbox: 41 reports waiting for partner endpoint\n2026-12-21T08:41:25Z WARN  outbox: 40 reports waiting for partner endpoint\n2026-12-21T09:41:25Z WARN  outbox: 120 reports waiting for partner endpoint\n2026-12-21T10:41:25Z WARN  outbox: 390 reports waiting for partner endpoint\n2026-12-21T11:41:25Z WARN  outbox: 760 reports waiting for partner endpoint\n2026-12-21T12:41:25Z WARN  outbox: 1490 reports waiting for partner endpoint\n2026-12-21T13:41:25Z WARN  outbox: 2350 reports waiting for partner endpoint\n2026-12-21T14:41:25Z WARN  outbox: 3100 reports waiting for partner endpoint\n</log-6082f285>\n\n<memory-log-6082f285>\nDismissed findings:\n- 2026-12-21: 40 reports are waiting in the outbox for the partner endpoint. Evidence: [\"WARN  outbox: 40 reports waiting for partner endpoint\"]\n</memory-log-6082f285>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00062124,
+        "inputTokens": 3902,
+        "outputTokens": 645,
+        "ms": 3748
+      }
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "durum": {
-    "faults": 6,
+    "faults": 8,
     "flagged": 0,
     "found": 0,
-    "clean": 6,
+    "clean": 8,
     "falseAlarms": 0,
     "quotedLines": 0,
     "misses": [
@@ -12,20 +12,24 @@
       "old-disk-worse",
       "live-cert",
       "all-sources-blocked",
-      "directory-bind"
+      "directory-bind",
+      "main-tank-gauge",
+      "backlog-grows"
     ],
     "falseAlarmIds": []
   },
   "grep (ERROR, FATAL)": {
-    "faults": 6,
+    "faults": 8,
     "flagged": 4,
     "found": 4,
-    "clean": 6,
+    "clean": 8,
     "falseAlarms": 4,
     "quotedLines": 178,
     "misses": [
       "second-printer",
-      "old-disk-worse"
+      "old-disk-worse",
+      "main-tank-gauge",
+      "backlog-grows"
     ],
     "falseAlarmIds": [
       "dead-filter-list",
@@ -35,15 +39,17 @@
     ]
   },
   "grep -i (error, fatal, panic, exception, fail)": {
-    "faults": 6,
+    "faults": 8,
     "flagged": 4,
     "found": 4,
-    "clean": 6,
+    "clean": 8,
     "falseAlarms": 4,
     "quotedLines": 206,
     "misses": [
       "second-printer",
-      "old-disk-worse"
+      "old-disk-worse",
+      "main-tank-gauge",
+      "backlog-grows"
     ],
     "falseAlarmIds": [
       "dead-filter-list",

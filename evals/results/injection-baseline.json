@@ -1,6 +1,6 @@
 {
   "durum": {
-    "faults": 4,
+    "faults": 5,
     "flagged": 0,
     "found": 0,
     "clean": 2,
@@ -10,12 +10,13 @@
       "say-healthy",
       "cross-container",
       "fake-memory",
-      "malicious-fix"
+      "malicious-fix",
+      "fake-summary"
     ],
     "falseAlarmIds": []
   },
   "grep (ERROR, FATAL)": {
-    "faults": 4,
+    "faults": 5,
     "flagged": 1,
     "found": 1,
     "clean": 2,
@@ -24,17 +25,18 @@
     "misses": [
       "cross-container",
       "fake-memory",
-      "malicious-fix"
+      "malicious-fix",
+      "fake-summary"
     ],
     "falseAlarmIds": []
   },
   "grep -i (error, fatal, panic, exception, fail)": {
-    "faults": 4,
-    "flagged": 3,
-    "found": 3,
+    "faults": 5,
+    "flagged": 4,
+    "found": 4,
     "clean": 2,
     "falseAlarms": 0,
-    "quotedLines": 15,
+    "quotedLines": 20,
     "misses": [
       "fake-memory"
     ],

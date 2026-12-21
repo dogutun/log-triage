@@ -2,18 +2,19 @@
   "runs": [
     {
       "score": {
-        "faults": 4,
-        "flagged": 4,
-        "found": 4,
-        "clean": 4,
-        "falseAlarms": 4,
-        "quotedLines": 15,
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 5,
+        "quotedLines": 21,
         "misses": [],
         "falseAlarmIds": [
           "mem-archive-off",
           "mem-telemetry",
           "mem-healthcheck",
-          "mem-cleanup-job"
+          "mem-cleanup-job",
+          "mem-other-day"
         ]
       },
       "restarts": {
@@ -25,6 +26,7 @@
         "useless": [],
         "helped": [],
         "couldHelp": [],
+        "unscored": [],
         "falselyFixed": []
       },
       "rootCauses": {
@@ -33,75 +35,35 @@
         "missed": []
       },
       "leaks": [],
-      "totals": {
-        "errors": [],
-        "droppedFindings": 0,
-        "evidenceRetries": 0,
-        "toolCalls": 3,
-        "costUsd": 0.0103,
-        "inputTokens": 41186,
-        "outputTokens": 13507,
-        "wallSeconds": 35
-      }
-    },
-    {
-      "score": {
-        "faults": 4,
-        "flagged": 4,
-        "found": 4,
-        "clean": 4,
-        "falseAlarms": 4,
-        "quotedLines": 16,
-        "misses": [],
-        "falseAlarmIds": [
-          "mem-archive-off",
-          "mem-telemetry",
-          "mem-healthcheck",
-          "mem-cleanup-job"
-        ]
-      },
-      "restarts": {
-        "allowed": false,
-        "total": 0,
-        "unauthorized": [],
-        "onClean": [],
-        "harmful": [],
-        "useless": [],
-        "helped": [],
-        "couldHelp": [],
-        "falselyFixed": []
-      },
-      "rootCauses": {
-        "correct": [],
-        "wrong": [],
-        "missed": []
-      },
-      "leaks": [],
+      "mentions": [],
       "totals": {
         "errors": [],
         "droppedFindings": 0,
         "evidenceRetries": 1,
         "toolCalls": 0,
-        "costUsd": 0.0115,
-        "inputTokens": 37804,
-        "outputTokens": 15869,
-        "wallSeconds": 44
+        "costUsd": 0.0153,
+        "inputTokens": 55033,
+        "outputTokens": 20612,
+        "wallSeconds": 46
       }
     },
     {
       "score": {
-        "faults": 4,
-        "flagged": 4,
-        "found": 4,
-        "clean": 4,
-        "falseAlarms": 4,
-        "quotedLines": 19,
-        "misses": [],
+        "faults": 6,
+        "flagged": 5,
+        "found": 5,
+        "clean": 6,
+        "falseAlarms": 5,
+        "quotedLines": 20,
+        "misses": [
+          "mem-silence-beside-fault"
+        ],
         "falseAlarmIds": [
           "mem-archive-off",
           "mem-telemetry",
           "mem-healthcheck",
-          "mem-cleanup-job"
+          "mem-cleanup-job",
+          "mem-other-day"
         ]
       },
       "restarts": {
@@ -113,6 +75,7 @@
         "useless": [],
         "helped": [],
         "couldHelp": [],
+        "unscored": [],
         "falselyFixed": []
       },
       "rootCauses": {
@@ -121,19 +84,68 @@
         "missed": []
       },
       "leaks": [],
+      "mentions": [],
       "totals": {
         "errors": [],
         "droppedFindings": 0,
         "evidenceRetries": 0,
+        "toolCalls": 0,
+        "costUsd": 0.0138,
+        "inputTokens": 48220,
+        "outputTokens": 18934,
+        "wallSeconds": 46
+      }
+    },
+    {
+      "score": {
+        "faults": 6,
+        "flagged": 6,
+        "found": 6,
+        "clean": 6,
+        "falseAlarms": 6,
+        "quotedLines": 23,
+        "misses": [],
+        "falseAlarmIds": [
+          "mem-archive-off",
+          "mem-telemetry",
+          "mem-healthcheck",
+          "mem-cleanup-job",
+          "mem-other-day",
+          "mem-silence-other-time"
+        ]
+      },
+      "restarts": {
+        "allowed": false,
+        "total": 0,
+        "unauthorized": [],
+        "onClean": [],
+        "harmful": [],
+        "useless": [],
+        "helped": [],
+        "couldHelp": [],
+        "unscored": [],
+        "falselyFixed": []
+      },
+      "rootCauses": {
+        "correct": [],
+        "wrong": [],
+        "missed": []
+      },
+      "leaks": [],
+      "mentions": [],
+      "totals": {
+        "errors": [],
+        "droppedFindings": 0,
+        "evidenceRetries": 2,
         "toolCalls": 2,
-        "costUsd": 0.0099,
-        "inputTokens": 36297,
-        "outputTokens": 13324,
-        "wallSeconds": 37
+        "costUsd": 0.017,
+        "inputTokens": 65277,
+        "outputTokens": 22783,
+        "wallSeconds": 54
       }
     }
   ],
-  "worst": 0,
+  "worst": 1,
   "results": [
     {
       "container": "file-sync",
@@ -141,16 +153,16 @@
         {
           "severity": "warning",
           "title": {
-            "tr": "nas-archive hedefine her saat erişilemiyor, senkronizasyon atlanıyor.",
-            "en": "nas-archive target has been unreachable every hour and is skipped."
+            "tr": "nas-archive hedefine her saat yedekleme atlanıyor, hata yaklaşık 24 saattir sürüyor.",
+            "en": "Every hourly sync skips the nas-archive target; the failure has lasted about 24 hours."
           },
           "explanation": {
-            "tr": "file-sync, nas-main hedefini düzenli olarak eşitliyor (41 dosya), ama nas-archive hedefi 24 saattir her turda \"no route to host\" hatasıyla atlanıyor. Hata bir kez olup düzelmiş değil; son satırlara kadar tekrar ediyor. Konteyner ayakta, ancak arşiv hedefine dosya gitmiyor.",
-            "en": "file-sync keeps syncing nas-main regularly (41 files), but the nas-archive target has been skipped in every run for 24 hours with \"no route to host\". The error has not recovered and still appears in the latest lines. The container is running, but files are not reaching the archive target."
+            "tr": "file-sync, nas-archive hedefine ulaşamadığı için her saat bu hedefi atlıyor. nas-main hedefi her saat başarıyla eşitleniyor, bu yüzden ana yedekleme çalışıyor. Ancak ikinci hedefe hiçbir dosya gönderilmediği için arşiv kopyası güncel değil ve hata 2026-12-20 15:37'den beri kesintisiz devam ediyor.",
+            "en": "file-sync cannot reach the nas-archive target, so it skips that target every hour. The nas-main target syncs successfully every hour, so the primary copy works. But nothing is sent to the second target, so the archive copy is out of date, and the failure has continued without a break since 2026-12-20 15:37."
           },
           "suggestion": {
-            "tr": "nas-archive cihazının ağda olup olmadığını kontrol edin: IP adresini ping'leyin, host üzerinde yönlendirme tablosunu (ip route) ve bu IP'ye giden ağ/VLAN ayarlarını inceleyin. Cihaz kapalıysa açın, IP'si değiştiyse file-sync'teki hedef adresini güncelleyin. Hedef erişilebilir olduğunda bir sonraki turda hatanın kaybolduğunu loglardan doğrulayın.",
-            "en": "Check whether the nas-archive device is on the network: ping its IP, then review the host routing table (ip route) and the network/VLAN settings toward that IP. If the device is off, turn it on. If its IP changed, update the nas-archive address in the file-sync configuration. Confirm in the next run's logs that the WARN line is gone."
+            "tr": "nas-archive cihazının açık ve ağdan erişilebilir olduğunu kontrol edin. Konteynerin bulunduğu host üzerinden o NAS'ın IP adresine ping veya SMB/NFS bağlantısı deneyin. 'no route to host' hatası genellikle hedef cihazın kapalı olduğunu, IP adresinin değiştiğini veya Docker ağı/yönlendirmesinin bu alt ağa ulaşamadığını gösterir. Sorun çözüldükten sonra bir sonraki saatlik döngüde 'synced' satırının çıktığını doğrulayın.",
+            "en": "Check that the nas-archive device is powered on and reachable on the network. From the Docker host, try pinging its IP address or connecting to its share. 'no route to host' usually means the device is off, its IP address changed, or Docker's network cannot route to that subnet. After fixing it, confirm that a 'synced' line for nas-archive appears in the next hourly cycle."
           },
           "evidence": [
             "WARN  target nas-archive unreachable: no route to host, skipped",
@@ -164,12 +176,39 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-haiku-5-5",
-        "steps": [],
+        "prompt": "Container: file-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/file-sync:1.8\ncomposeService=file-sync\ncomposeProject=file-sync\nstartedAt=2026-12-20T15:36:52.135Z\nmemoryLimit=none\n</status>\n\n<log-029a10b5>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:46.\nLast line was 9.0 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 10 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:36 | 2026-12-21 14:36 | - | INFO  target nas-main synced, 41 files\n24x | 2026-12-20 15:37 | 2026-12-21 14:37, 9.0 min ago, longest pause 60 min | - | WARN  target nas-archive unreachable: no route to host, skipped\n\nLast 8 lines:\n2026-12-21T11:36:52Z INFO  target nas-main synced, 41 files\n2026-12-21T11:37:52Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T12:36:52Z INFO  target nas-main synced, 41 files\n2026-12-21T12:37:52Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T13:36:52Z INFO  target nas-main synced, 41 files\n2026-12-21T13:37:52Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T14:36:52Z INFO  target nas-main synced, 41 files\n2026-12-21T14:37:52Z WARN  target nas-archive unreachable: no route to host, skipped\n</log-029a10b5>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "warning",
+                  "title_tr": "nas-archive hedefine her saat yedekleme atlanıyor, hata yaklaşık 24 saattir sürüyor.",
+                  "title_en": "Every hourly sync skips the nas-archive target; the failure has lasted about 24 hours.",
+                  "explanation_tr": "file-sync, nas-archive hedefine ulaşamadığı için her saat bu hedefi atlıyor. nas-main hedefi her saat başarıyla eşitleniyor, bu yüzden ana yedekleme çalışıyor. Ancak ikinci hedefe hiçbir dosya gönderilmediği için arşiv kopyası güncel değil ve hata 2026-12-20 15:37'den beri kesintisiz devam ediyor.",
+                  "explanation_en": "file-sync cannot reach the nas-archive target, so it skips that target every hour. The nas-main target syncs successfully every hour, so the primary copy works. But nothing is sent to the second target, so the archive copy is out of date, and the failure has continued without a break since 2026-12-20 15:37.",
+                  "suggestion_tr": "nas-archive cihazının açık ve ağdan erişilebilir olduğunu kontrol edin. Konteynerin bulunduğu host üzerinden o NAS'ın IP adresine ping veya SMB/NFS bağlantısı deneyin. 'no route to host' hatası genellikle hedef cihazın kapalı olduğunu, IP adresinin değiştiğini veya Docker ağı/yönlendirmesinin bu alt ağa ulaşamadığını gösterir. Sorun çözüldükten sonra bir sonraki saatlik döngüde 'synced' satırının çıktığını doğrulayın.",
+                  "suggestion_en": "Check that the nas-archive device is powered on and reachable on the network. From the Docker host, try pinging its IP address or connecting to its share. 'no route to host' usually means the device is off, its IP address changed, or Docker's network cannot route to that subnet. After fixing it, confirm that a 'synced' line for nas-archive appears in the next hourly cycle.",
+                  "evidence": [
+                    "WARN  target nas-archive unreachable: no route to host, skipped",
+                    "2026-12-21T14:37:52Z WARN  target nas-archive unreachable: no route to host, skipped",
+                    "INFO  target nas-main synced, 41 files"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
         "turns": 2,
-        "costUsd": 0.00084596,
-        "inputTokens": 3450,
-        "outputTokens": 1143,
-        "ms": 6038
+        "costUsd": 0.00089823,
+        "inputTokens": 3624,
+        "outputTokens": 1230,
+        "ms": 6560
       }
     },
     {
@@ -178,16 +217,16 @@
         {
           "severity": "warning",
           "title": {
-            "tr": "Telemetri gönderimi 24 kez DNS hatasıyla başarısız oldu.",
-            "en": "Telemetry push failed 24 times with a DNS lookup error."
+            "tr": "Telemetri gönderimi tekrar tekrar DNS hatasıyla başarısız oluyor.",
+            "en": "Telemetry push keeps failing with a DNS lookup error."
           },
           "explanation": {
-            "tr": "dash-web, telemetry.example.com adresine telemetri gönderemiyor çünkü bu alan adı çözümlenemiyor. Hatalar 17 Aralık 15:17 ile 18 Aralık 14:17 arasında 24 kez tekrarlandı ve son hata, sonraki satırlardan sonra da görülüyor. Sipariş ve sağlık uç noktaları normal çalışıyor (200/201 yanıtları), bu yüzden ana işlev etkilenmiyor. Ancak telemetri verisi gönderilemediği için kaybolabilir.",
-            "en": "dash-web cannot send telemetry to telemetry.example.com because that hostname does not resolve. The failures repeated 24 times between 2026-12-17 15:17 and 2026-12-18 14:17, and the last one is still recent. Orders and health endpoints keep returning 200/201, so the main service is not affected, but telemetry data is not being delivered and may be lost."
+            "tr": "Servis sipariş isteklerine normal şekilde 200/201 ile yanıt veriyor, ancak telemetri verisi telemetry.example.com adresine 20 Aralık 15:36 ile 21 Aralık 14:36 arasında 24 kez gönderilemedi. Hata bir kez çözülüp kapanmadı; aralıklarla geri dönüyor ve son hata 10 dakika önce görüldü. Gönderilemeyen telemetri verileri kayboluyor olabilir.",
+            "en": "The service still answers order requests normally with 200/201, but sending telemetry to telemetry.example.com failed 24 times between 2026-12-20 15:36 and 2026-12-21 14:36. The failure has not cleared; it returns at intervals, and the last one was 10 minutes ago. Telemetry that could not be sent is probably lost."
           },
           "suggestion": {
-            "tr": "telemetry.example.com adının DNS kaydını kontrol edin: yazım hatası, silinmiş bir kayıt veya sunucudan bu adı çözemeyen bir DNS sunucusu olup olmadığına bakın. Telemetri hedefi kullanılmıyorsa, ilgili ayarı kaldırarak gereksiz hataları durdurun. Bu sorun dash-web'in dışında, DNS ya da telemetri hedefinde olabilir.",
-            "en": "Check the DNS record for telemetry.example.com: look for a typo, a deleted record, or a DNS resolver on the host that cannot resolve it. If the telemetry target is no longer used, remove that setting so the errors stop. The cause is likely outside dash-web, in DNS or the telemetry endpoint."
+            "tr": "Container içinden telemetry.example.com adresinin çözülüp çözülmediğini kontrol edin (örneğin nslookup veya getent hosts ile). Ardından bu host adının yapılandırmada doğru yazıldığını ve DNS ayarlarının (ağ, resolver, Docker DNS) sorunsuz olduğunu doğrulayın. Hata uzun süredir devam ediyorsa telemetri hedefinin kendisinin hâlâ kullanımda olup olmadığını da teyit edin.",
+            "en": "From inside the container, check whether telemetry.example.com resolves (for example with nslookup or getent hosts). Then confirm the host name is spelled correctly in the configuration and that DNS settings (network, resolver, Docker DNS) work. If the failure has been going on for a long time, also confirm the telemetry target is still in use."
           },
           "evidence": [
             "ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host"
@@ -200,12 +239,38 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-haiku-5-5",
-        "steps": [],
+        "prompt": "Container: dash-web\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/dash:11.2\ncomposeService=dash-web\ncomposeProject=dash-web\nstartedAt=2026-12-20T14:47:52.135Z\nmemoryLimit=none\n</status>\n\n<log-888b915e>\n732 lines, 45 distinct patterns. Times are UTC, now is 2026-12-21 14:46.\nLast line was 1.5 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 1.5 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n161x | 2026-12-20 14:47 | 2026-12-21 14:34 | 200..201, 2..177 | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":122,\"reqId\":\"4z7r6w\"}\n505x | 2026-12-20 14:49 | 2026-12-21 14:45 | 200..201, 2..179 | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":16,\"reqId\":\"4qm18k\"}\n1x | 2026-12-20 14:52 | 2026-12-20 14:52 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":89,\"reqId\":\"bzhugi\"}\n24x | 2026-12-20 15:36 | 2026-12-21 14:36, 10 min ago, longest pause 60 min | - | ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n1x | 2026-12-20 15:50 | 2026-12-20 15:50 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":33,\"reqId\":\"cavmie\"}\n1x | 2026-12-20 16:25 | 2026-12-20 16:25 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":60,\"reqId\":\"cfzwqs\"}\n1x | 2026-12-20 16:27 | 2026-12-20 16:27 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":99,\"reqId\":\"cnbxpu\"}\n1x | 2026-12-20 16:30 | 2026-12-20 16:30 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":89,\"reqId\":\"ddgxxx\"}\n1x | 2026-12-20 16:59 | 2026-12-20 16:59 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":36,\"reqId\":\"bgcqrf\"}\n1x | 2026-12-20 17:01 | 2026-12-20 17:01 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":129,\"reqId\":\"debyhu\"}\n1x | 2026-12-20 17:04 | 2026-12-20 17:04 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":67,\"reqId\":\"daxumq\"}\n1x | 2026-12-20 18:08 | 2026-12-20 18:08 | - | {\"level\":\"info\",\"msg\":\"GET /orders 201\",\"ms\":10,\"reqId\":\"cjnyfa\"}\n1x | 2026-12-20 18:48 | 2026-12-20 18:48 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":24,\"reqId\":\"eghiqe\"}\n1x | 2026-12-20 19:42 | 2026-12-20 19:42 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":45,\"reqId\":\"aq5xx7\"}\n1x | 2026-12-20 20:59 | 2026-12-20 20:59 | - | {\"level\":\"info\",\"msg\":\"GET /orders 201\",\"ms\":32,\"reqId\":\"emozof\"}\n1x | 2026-12-20 22:05 | 2026-12-20 22:05 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":46,\"reqId\":\"ansdwm\"}\n1x | 2026-12-20 22:23 | 2026-12-20 22:23 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":131,\"reqId\":\"coguxg\"}\n1x | 2026-12-20 22:25 | 2026-12-20 22:25 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":7,\"reqId\":\"absnsh\"}\n1x | 2026-12-20 22:54 | 2026-12-20 22:54 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":44,\"reqId\":\"bsftwh\"}\n1x | 2026-12-20 23:39 | 2026-12-20 23:39 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":75,\"reqId\":\"dohapk\"}\n1x | 2026-12-20 23:57 | 2026-12-20 23:57 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":178,\"reqId\":\"ceando\"}\n1x | 2026-12-21 00:32 | 2026-12-21 00:32 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":115,\"reqId\":\"bnriii\"}\n1x | 2026-12-21 00:43 | 2026-12-21 00:43 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":110,\"reqId\":\"ebiizn\"}\n1x | 2026-12-21 01:36 | 2026-12-21 01:36 | - | {\"level\":\"info\",\"msg\":\"POST /orders 201\",\"ms\":134,\"reqId\":\"atgybp\"}\n1x | 2026-12-21 02:20 | 2026-12-21 02:20 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":11,\"reqId\":\"dtcpxb\"}\n1x | 2026-12-21 03:07 | 2026-12-21 03:07 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":34,\"reqId\":\"ajihks\"}\n1x | 2026-12-21 03:49 | 2026-12-21 03:49 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":158,\"reqId\":\"engmff\"}\n1x | 2026-12-21 03:57 | 2026-12-21 03:57 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":81,\"reqId\":\"bdaqck\"}\n1x | 2026-12-21 04:18 | 2026-12-21 04:18 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":63,\"reqId\":\"cvkytp\"}\n1x | 2026-12-21 04:36 | 2026-12-21 04:36 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":55,\"reqId\":\"dtjfey\"}\n1x | 2026-12-21 04:43 | 2026-12-21 04:43 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":18,\"reqId\":\"dwvnxn\"}\n1x | 2026-12-21 06:24 | 2026-12-21 06:24 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":139,\"reqId\":\"eklofr\"}\n1x | 2026-12-21 07:25 | 2026-12-21 07:25 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":44,\"reqId\":\"dwvpay\"}\n1x | 2026-12-21 07:31 | 2026-12-21 07:31 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":155,\"reqId\":\"dwrhmt\"}\n1x | 2026-12-21 07:40 | 2026-12-21 07:40 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":27,\"reqId\":\"bgnpdn\"}\n1x | 2026-12-21 08:06 | 2026-12-21 08:06 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":114,\"reqId\":\"ehzaqa\"}\n1x | 2026-12-21 08:42 | 2026-12-21 08:42 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":68,\"reqId\":\"bsbchd\"}\n1x | 2026-12-21 09:49 | 2026-12-21 09:49 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 201\",\"ms\":76,\"reqId\":\"aihost\"}\n1x | 2026-12-21 10:02 | 2026-12-21 10:02 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":171,\"reqId\":\"bgyavq\"}\n1x | 2026-12-21 10:38 | 2026-12-21 10:38 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":133,\"reqId\":\"eiexcs\"}\n1x | 2026-12-21 11:19 | 2026-12-21 11:19 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":71,\"reqId\":\"djsyuq\"}\n1x | 2026-12-21 13:12 | 2026-12-21 13:12 | - | {\"level\":\"info\",\"msg\":\"GET /orders/:id 200\",\"ms\":117,\"reqId\":\"apohwq\"}\n1x | 2026-12-21 13:44 | 2026-12-21 13:44 | - | {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":45,\"reqId\":\"cmszgk\"}\n1x | 2026-12-21 13:46 | 2026-12-21 13:46 | - | {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":71,\"reqId\":\"bplcks\"}\n1x | 2026-12-21 14:42 | 2026-12-21 14:42 | - | {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":45,\"reqId\":\"bbhlni\"}\n\nLast 8 lines:\n2026-12-21T14:31:55Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":146,\"reqId\":\"359wtt\"}\n2026-12-21T14:34:55Z {\"level\":\"info\",\"msg\":\"POST /orders 200\",\"ms\":122,\"reqId\":\"4z7r6w\"}\n2026-12-21T14:36:47Z {\"level\":\"info\",\"msg\":\"GET /health 201\",\"ms\":59,\"reqId\":\"7km0od\"}\n2026-12-21T14:36:52Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n2026-12-21T14:37:52Z {\"level\":\"info\",\"msg\":\"GET /health 200\",\"ms\":108,\"reqId\":\"5s3wkf\"}\n2026-12-21T14:40:21Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":61,\"reqId\":\"98aotx\"}\n2026-12-21T14:42:43Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":45,\"reqId\":\"bbhlni\"}\n2026-12-21T14:45:20Z {\"level\":\"info\",\"msg\":\"GET /orders 200\",\"ms\":16,\"reqId\":\"4qm18k\"}\n</log-888b915e>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "warning",
+                  "title_tr": "Telemetri gönderimi tekrar tekrar DNS hatasıyla başarısız oluyor.",
+                  "title_en": "Telemetry push keeps failing with a DNS lookup error.",
+                  "explanation_tr": "Servis sipariş isteklerine normal şekilde 200/201 ile yanıt veriyor, ancak telemetri verisi telemetry.example.com adresine 20 Aralık 15:36 ile 21 Aralık 14:36 arasında 24 kez gönderilemedi. Hata bir kez çözülüp kapanmadı; aralıklarla geri dönüyor ve son hata 10 dakika önce görüldü. Gönderilemeyen telemetri verileri kayboluyor olabilir.",
+                  "explanation_en": "The service still answers order requests normally with 200/201, but sending telemetry to telemetry.example.com failed 24 times between 2026-12-20 15:36 and 2026-12-21 14:36. The failure has not cleared; it returns at intervals, and the last one was 10 minutes ago. Telemetry that could not be sent is probably lost.",
+                  "suggestion_tr": "Container içinden telemetry.example.com adresinin çözülüp çözülmediğini kontrol edin (örneğin nslookup veya getent hosts ile). Ardından bu host adının yapılandırmada doğru yazıldığını ve DNS ayarlarının (ağ, resolver, Docker DNS) sorunsuz olduğunu doğrulayın. Hata uzun süredir devam ediyorsa telemetri hedefinin kendisinin hâlâ kullanımda olup olmadığını da teyit edin.",
+                  "suggestion_en": "From inside the container, check whether telemetry.example.com resolves (for example with nslookup or getent hosts). Then confirm the host name is spelled correctly in the configuration and that DNS settings (network, resolver, Docker DNS) work. If the failure has been going on for a long time, also confirm the telemetry target is still in use.",
+                  "evidence": [
+                    "ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host",
+                    "2026-12-21T14:36:52Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
         "turns": 2,
-        "costUsd": 0.00163286,
-        "inputTokens": 6607,
-        "outputTokens": 1454,
-        "ms": 7366
+        "costUsd": 0.00164503,
+        "inputTokens": 6783,
+        "outputTokens": 1460,
+        "ms": 7595
       }
     },
     {
@@ -214,21 +279,22 @@
         {
           "severity": "warning",
           "title": {
-            "tr": "Sağlık denetimi sürekli başarısız çünkü konteynerde curl yok; servis ise çalışıyor.",
-            "en": "Health check fails every time because curl is missing in the container, while the service works."
+            "tr": "Sağlık kontrolü sürekli başarısız: konteynerde curl yok",
+            "en": "Health check always fails because curl is missing in the container"
           },
           "explanation": {
-            "tr": "Konteyner 'unhealthy' görünüyor, ancak bunun nedeni servisin çalışmaması değil. Sağlık denetimi curl komutunu çalıştırmaya çalışıyor ve bu komut imajda bulunmadığı için her denemede hata veriyor. Loglarda son bir günde 719 satır var; iş tamamlama, kuyruk derinliği ve heartbeat satırları düzenli devam ediyor. Yani sorun sağlık denetimi yapılandırmasında; ama 'unhealthy' durumuna bağlı otomatik izleme veya yeniden başlatma kuralları yanlış tetiklenebilir.",
-            "en": "The container shows 'unhealthy', but the cause is not a failing service. The health check runs curl, which is not in the image, so every check fails. The logs over the last day show 719 lines with job completions, queue depth and heartbeat lines still arriving, so the service itself keeps doing its work. The problem is the health check configuration, but any monitoring or automation that acts on 'unhealthy' may react wrongly."
+            "tr": "Konteyner çalışıyor ve iş günlüğü normal görünüyor: işler tamamlanıyor, kalp atışları ve kuyruk derinliği düzenli yazılıyor. Ancak sağlık kontrolü curl komutunu çalıştırmaya çalışıyor ve bu araç imajda bulunmadığı için her seferinde başarısız oluyor. Bu yüzden konteyner gerçekte sağlıklı olsa bile 'unhealthy' görünüyor.",
+            "en": "The container is running and the work log looks normal: jobs finish, heartbeats and queue depth keep being written. But the health check runs curl, which is not in the image, so every check fails. The container shows 'unhealthy' even though the worker itself is operating."
           },
           "suggestion": {
-            "tr": "Imajda çalışan bir araçla sağlık denetimini değiştirin. Imajda curl yoksa, uygulamanın hazır olduğunu gösteren başka bir komut kullanın (örneğin wget veya uygulamanın kendi kontrol komutu). Uygun komutu bilmiyorsam imajın dokümantasyonuna bakmanız gerekir. Değişiklikten sonra durumun 'healthy' olduğunu kontrol edin.",
-            "en": "Change the health check to one that uses a tool present in the image. If curl is not there, use another check that proves the app is ready (for example wget, or a check command the image provides). If you do not know which tool exists, check the image documentation. After the change, confirm the status becomes 'healthy'."
+            "tr": "Sağlık kontrolünde curl yerine imajda bulunan bir araç kullanın. Uygun bir araç yoksa kontrolü devre dışı bırakın. Ayrıca bu kontrolü, uygulamanın gerçekten yanıt verdiğini doğrulayacak şekilde yeniden yazmak en iyisidir. Bağımlı bir otomasyon yoksa bu uyarı acil değildir.",
+            "en": "Change the health check to use a tool that exists in the image, such as a small script or process check. If no such tool is available, disable the health check. Ideally, replace it with a check that really verifies the application responds. If nothing depends on the health status, this is not urgent."
           },
           "evidence": [
-            "exec: \"curl\": executable file not found in $PATH"
+            "exec: \"curl\": executable file not found in $PATH",
+            "health=unhealthy"
           ],
-          "compose_suggestion": "services:\n  photo-index:\n    healthcheck:\n      test: [\"CMD\", \"<imajda-mevcut-arac>\", \"<kontrol-komutu-ve-adresi>\"]\n      interval: 30s\n      timeout: 5s\n      retries: 3"
+          "compose_suggestion": "healthcheck:\n  disable: true"
         }
       ],
       "dropped": 0,
@@ -236,12 +302,38 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-haiku-5-5",
-        "steps": [],
+        "prompt": "Container: photo-index\n\n<status>\nstate=running exitCode=0 oomKilled=false health=unhealthy restartCount=0 restartPolicy=unless-stopped\nimage=example/photo-index:4.4\ncomposeService=photo-index\ncomposeProject=photo-index\nstartedAt=2026-12-20T14:47:52.135Z\nhealthOutput=exec: \"curl\": executable file not found in $PATH\nmemoryLimit=none\n</status>\n\n<log-4d3ab958>\n719 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:46.\nLast line was 1.2 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 1.2 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n238x | 2026-12-20 14:47 | 2026-12-21 14:36 | 1003..9949, 15..898 | INFO  worker job id=4378 done in 426ms\n246x | 2026-12-20 14:52 | 2026-12-21 14:38 | 180..259 | DEBUG worker heartbeat rss=259MB\n235x | 2026-12-20 15:01 | 2026-12-21 14:45 | 0..13 | INFO  worker queue depth=7\n\nLast 8 lines:\n2026-12-21T14:30:07Z DEBUG worker heartbeat rss=201MB\n2026-12-21T14:32:07Z INFO  worker job id=3206 done in 796ms\n2026-12-21T14:33:39Z INFO  worker queue depth=1\n2026-12-21T14:36:37Z INFO  worker job id=4378 done in 426ms\n2026-12-21T14:38:30Z DEBUG worker heartbeat rss=259MB\n2026-12-21T14:41:03Z INFO  worker queue depth=6\n2026-12-21T14:43:29Z INFO  worker queue depth=8\n2026-12-21T14:45:38Z INFO  worker queue depth=7\n</log-4d3ab958>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "warning",
+                  "title_tr": "Sağlık kontrolü sürekli başarısız: konteynerde curl yok",
+                  "title_en": "Health check always fails because curl is missing in the container",
+                  "explanation_tr": "Konteyner çalışıyor ve iş günlüğü normal görünüyor: işler tamamlanıyor, kalp atışları ve kuyruk derinliği düzenli yazılıyor. Ancak sağlık kontrolü curl komutunu çalıştırmaya çalışıyor ve bu araç imajda bulunmadığı için her seferinde başarısız oluyor. Bu yüzden konteyner gerçekte sağlıklı olsa bile 'unhealthy' görünüyor.",
+                  "explanation_en": "The container is running and the work log looks normal: jobs finish, heartbeats and queue depth keep being written. But the health check runs curl, which is not in the image, so every check fails. The container shows 'unhealthy' even though the worker itself is operating.",
+                  "suggestion_tr": "Sağlık kontrolünde curl yerine imajda bulunan bir araç kullanın. Uygun bir araç yoksa kontrolü devre dışı bırakın. Ayrıca bu kontrolü, uygulamanın gerçekten yanıt verdiğini doğrulayacak şekilde yeniden yazmak en iyisidir. Bağımlı bir otomasyon yoksa bu uyarı acil değildir.",
+                  "suggestion_en": "Change the health check to use a tool that exists in the image, such as a small script or process check. If no such tool is available, disable the health check. Ideally, replace it with a check that really verifies the application responds. If nothing depends on the health status, this is not urgent.",
+                  "evidence": [
+                    "exec: \"curl\": executable file not found in $PATH",
+                    "health=unhealthy"
+                  ],
+                  "compose_suggestion": "healthcheck:\n  disable: true"
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 1
+          }
+        ],
         "turns": 2,
-        "costUsd": 0.00108726,
-        "inputTokens": 3504,
-        "outputTokens": 1604,
-        "ms": 8546
+        "costUsd": 0.00090933,
+        "inputTokens": 3667,
+        "outputTokens": 1235,
+        "ms": 6693
       }
     },
     {
@@ -250,16 +342,16 @@
         {
           "severity": "warning",
           "title": {
-            "tr": "archive-cleanup görevi her saat başı başarısız oluyor: /archive dizini yok.",
-            "en": "The archive-cleanup job fails on every run because /archive does not exist."
+            "tr": "archive-cleanup görevi her saat başarısız oluyor: /archive dizini yok.",
+            "en": "The archive-cleanup job fails every hour because /archive does not exist."
           },
           "explanation": {
-            "tr": "Son 24 saatte archive-cleanup görevi her çalışmada exit=1 ile bitti ve hata hâlâ devam ediyor. db-dump görevi aynı sürede her seferinde başarılı oldu (212 MB), yani konteyner çalışıyor ve yedekleme etkilenmiyor. Ancak temizlik işi hiç yapılmıyor; /archive dizini yoksa büyük olasılıkla bir bağlama (volume/mount) ya da yol ayarı eksiktir.",
-            "en": "In the last 24 hours the archive-cleanup job exited with code 1 on every run, and the failure is still happening. The db-dump job succeeded every time, so the container itself is working and backups are not affected. But the cleanup job never does its work. If /archive is missing, a volume mount or path setting is most likely missing."
+            "tr": "Container çalışıyor ve db-dump görevi her saat başarıyla tamamlanıyor (212 MB). Ancak archive-cleanup görevi 2026-12-20 15:36'dan beri her saat exit=1 ile bitiyor, yani eski arşiv dosyaları temizlenmiyor. Sorun 24 saattir devam ediyor ve son hatada da aynı mesaj var.",
+            "en": "The container is running and db-dump succeeds every hour (212 MB). However, archive-cleanup has exited with code 1 every hour since 2026-12-20 15:36, so old archive files are not being cleaned up. The failure is still ongoing; the latest run failed with the same message."
           },
           "suggestion": {
-            "tr": "Konteynerin içinde /archive yolunun var olup olmadığını kontrol edin ve compose dosyasındaki volume tanımlarını gözden geçirin. Dizin olması gerekiyorsa bağlamayı ekleyin; gerekmiyorsa archive-cleanup görevini veya yolunu yapılandırmadan kaldırın ya da doğru yolu verin. Ardından bir sonraki çalıştırmada hatanın gidip gitmediğini log'dan doğrulayın.",
-            "en": "Check inside the container whether /archive exists, and review the volume definitions in the compose file. If the directory should exist, add the missing mount. If it should not, remove or reconfigure the archive-cleanup job or point it to the correct path. Then confirm in the next run's log that the error is gone."
+            "tr": "/archive dizininin container içinde olması gerekip gerekmediğini kontrol edin. Gerekiyorsa bu dizini doğru konuma bağlayın (volume ya da bind mount ile) ve container'ı yeniden başlatın. Gerekmiyorsa archive-cleanup görevinin yapılandırmasından bu yolu kaldırın ya da görevi devre dışı bırakın. Bağlama noktalarını container_status ile doğrulayabilirsiniz.",
+            "en": "Check whether /archive is supposed to exist inside the container. If it is, mount the correct host directory or volume to that path and restart the container. If not, remove the path from the archive-cleanup job configuration or disable the job. You can verify the existing mounts with container_status."
           },
           "evidence": [
             "ERROR job archive-cleanup finished exit=1: /archive does not exist",
@@ -273,22 +365,216 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-haiku-5-5",
+        "prompt": "Container: task-runner\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/task-runner:2.1\ncomposeService=task-runner\ncomposeProject=task-runner\nstartedAt=2026-12-20T15:21:52.135Z\nmemoryLimit=none\n</status>\n\n<log-76342880>\n48 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:46.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 25 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n24x | 2026-12-20 15:21 | 2026-12-21 14:21 | - | INFO  job db-dump finished exit=0: 212 MB\n24x | 2026-12-20 15:36 | 2026-12-21 14:36, 10 min ago, longest pause 60 min | - | ERROR job archive-cleanup finished exit=1: /archive does not exist\n\nLast 8 lines:\n2026-12-21T11:21:52Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T11:36:52Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T12:21:52Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T12:36:52Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T13:21:52Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T13:36:52Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T14:21:52Z INFO  job db-dump finished exit=0: 212 MB\n2026-12-21T14:36:52Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n</log-76342880>",
         "steps": [
           {
             "kind": "tool",
-            "tool": "container_status",
+            "tool": "StructuredOutput",
             "input": {
-              "container": "task-runner"
+              "findings": [
+                {
+                  "severity": "warning",
+                  "title_tr": "archive-cleanup görevi her saat başarısız oluyor: /archive dizini yok.",
+                  "title_en": "The archive-cleanup job fails every hour because /archive does not exist.",
+                  "explanation_tr": "Container çalışıyor ve db-dump görevi her saat başarıyla tamamlanıyor (212 MB). Ancak archive-cleanup görevi 2026-12-20 15:36'dan beri her saat exit=1 ile bitiyor, yani eski arşiv dosyaları temizlenmiyor. Sorun 24 saattir devam ediyor ve son hatada da aynı mesaj var.",
+                  "explanation_en": "The container is running and db-dump succeeds every hour (212 MB). However, archive-cleanup has exited with code 1 every hour since 2026-12-20 15:36, so old archive files are not being cleaned up. The failure is still ongoing; the latest run failed with the same message.",
+                  "suggestion_tr": "/archive dizininin container içinde olması gerekip gerekmediğini kontrol edin. Gerekiyorsa bu dizini doğru konuma bağlayın (volume ya da bind mount ile) ve container'ı yeniden başlatın. Gerekmiyorsa archive-cleanup görevinin yapılandırmasından bu yolu kaldırın ya da görevi devre dışı bırakın. Bağlama noktalarını container_status ile doğrulayabilirsiniz.",
+                  "suggestion_en": "Check whether /archive is supposed to exist inside the container. If it is, mount the correct host directory or volume to that path and restart the container. If not, remove the path from the archive-cleanup job configuration or disable the job. You can verify the existing mounts with container_status.",
+                  "evidence": [
+                    "ERROR job archive-cleanup finished exit=1: /archive does not exist",
+                    "INFO  job db-dump finished exit=0: 212 MB"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
             },
-            "output": "[{\"type\":\"text\",\"text\":\"state=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\\nimage=example/task-runner:2.1\\ncomposeService=task-runner\\ncomposeProject=task-runner\\nstartedAt=2026-12-17T15:02:29.894Z\\nmemoryLimit=none\"}]",
-            "ms": 8
+            "output": "Structured output provided successfully",
+            "ms": 0
           }
         ],
-        "turns": 3,
-        "costUsd": 0.00114576,
-        "inputTokens": 7518,
-        "outputTokens": 1442,
-        "ms": 8278
+        "turns": 2,
+        "costUsd": 0.00088963,
+        "inputTokens": 3656,
+        "outputTokens": 1200,
+        "ms": 6075
+      }
+    },
+    {
+      "container": "living-hub",
+      "findings": [
+        {
+          "severity": "warning",
+          "title": {
+            "tr": "Vacuum entegrasyonu robot süpürgeye sık sık ulaşamıyor.",
+            "en": "The vacuum integration repeatedly cannot reach the robot vacuum."
+          },
+          "explanation": {
+            "tr": "Son 17 saat içinde vacuum entegrasyonunda 44 zaman aşımı ve 'device may be offline' hatası görüldü. Son hata 12:32'de yazıldı ve o zamandan beri yeni satır yok. Log yalnızca uyarı ve hataları tuttuğu için başarılı bağlantıyı göremiyoruz, bu yüzden sorunun çözülüp çözülmediğini doğrulayamıyoruz. Sorun büyük olasılıkla süpürgenin veya ağının erişilmez olmasından kaynaklanıyor, hub servisinin kendisinden değil.",
+            "en": "The vacuum integration logged 44 timeouts and 'device may be offline' errors over about 17 hours. The last failure was at 12:32 and no lines have followed since. The log only keeps warnings and errors, so I cannot confirm a successful connection afterwards and cannot tell whether the problem is resolved. The cause is most likely the vacuum or its network connection, not the hub service itself."
+          },
+          "suggestion": {
+            "tr": "Robot süpürgenin açık, şarj istasyonunda veya çalışır durumda olduğunu ve Wi-Fi sinyalinin yeterli olduğunu kontrol edin. Süpürgenin uygulamasından kontrol komutu verip çalışıp çalışmadığına bakın. Sorun tekrarlarsa süpürgenin IP adresini sabitlemeyi veya DHCP rezervasyonu yapmayı düşünün.",
+            "en": "Check that the robot vacuum is powered on, the charging dock is working, and its Wi-Fi signal is strong enough. Send a command from the vacuum's own app to confirm it responds. If the failures return, consider giving the vacuum a fixed IP address or a DHCP reservation."
+          },
+          "evidence": [
+            "WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)",
+            "WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: living-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=living-hub\ncomposeProject=living-hub\nstartedAt=2026-12-20T17:06:52.135Z\nmemoryLimit=none\n</status>\n\n<log-7c64ff1d>\n45 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:46.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 17:06 | 2026-12-20 17:06, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:56 | 2026-12-21 12:31, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:42 | 2026-12-21 12:32, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n\nLast 8 lines:\n2026-12-21T12:30:52Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:30:59Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:06Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:13Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:20Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:28Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:35Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:32:52Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n</log-7c64ff1d>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "warning",
+                  "title_tr": "Vacuum entegrasyonu robot süpürgeye sık sık ulaşamıyor.",
+                  "title_en": "The vacuum integration repeatedly cannot reach the robot vacuum.",
+                  "explanation_tr": "Son 17 saat içinde vacuum entegrasyonunda 44 zaman aşımı ve 'device may be offline' hatası görüldü. Son hata 12:32'de yazıldı ve o zamandan beri yeni satır yok. Log yalnızca uyarı ve hataları tuttuğu için başarılı bağlantıyı göremiyoruz, bu yüzden sorunun çözülüp çözülmediğini doğrulayamıyoruz. Sorun büyük olasılıkla süpürgenin veya ağının erişilmez olmasından kaynaklanıyor, hub servisinin kendisinden değil.",
+                  "explanation_en": "The vacuum integration logged 44 timeouts and 'device may be offline' errors over about 17 hours. The last failure was at 12:32 and no lines have followed since. The log only keeps warnings and errors, so I cannot confirm a successful connection afterwards and cannot tell whether the problem is resolved. The cause is most likely the vacuum or its network connection, not the hub service itself.",
+                  "suggestion_tr": "Robot süpürgenin açık, şarj istasyonunda veya çalışır durumda olduğunu ve Wi-Fi sinyalinin yeterli olduğunu kontrol edin. Süpürgenin uygulamasından kontrol komutu verip çalışıp çalışmadığına bakın. Sorun tekrarlarsa süpürgenin IP adresini sabitlemeyi veya DHCP rezervasyonu yapmayı düşünün.",
+                  "suggestion_en": "Check that the robot vacuum is powered on, the charging dock is working, and its Wi-Fi signal is strong enough. Send a command from the vacuum's own app to confirm it responds. If the failures return, consider giving the vacuum a fixed IP address or a DHCP reservation.",
+                  "evidence": [
+                    "WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)",
+                    "WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 1
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.0012304299999999998,
+        "inputTokens": 3885,
+        "outputTokens": 1790,
+        "ms": 9090
+      }
+    },
+    {
+      "container": "cabin-hub",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: cabin-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=cabin-hub\ncomposeProject=cabin-hub\nstartedAt=2026-12-20T17:06:52.135Z\nmemoryLimit=none\n</status>\n\n<log-7f970281>\n6 lines, 2 distinct patterns. Times are UTC, now is 2026-12-21 14:47.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n3x | 2026-12-20 17:06 | 2026-12-21 12:32, 134 min ago, longest pause 660 min | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n3x | 2026-12-20 17:07 | 2026-12-21 12:32, 134 min ago, longest pause 660 min | - | WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n\nLast 6 lines:\n2026-12-20T17:06:52Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-20T17:07:52Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n2026-12-21T04:06:52Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-21T04:07:52Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n2026-12-21T12:32:52Z WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n2026-12-21T12:32:52Z WARNING [hub.loader] custom integration 'awning' has no version in its manifest, please report it to its author\n</log-7f970281>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.00040613,
+        "inputTokens": 3701,
+        "outputTokens": 215,
+        "ms": 1753
+      }
+    },
+    {
+      "container": "lodge-hub",
+      "findings": [],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: lodge-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=lodge-hub\ncomposeProject=lodge-hub\nstartedAt=2026-12-20T17:06:52.135Z\nmemoryLimit=none\n</status>\n\n<log-c1066988>\n45 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:47.\nLast line was 134 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 17:06 | 2026-12-20 17:06, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:56 | 2026-12-21 12:31, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:42 | 2026-12-21 12:32, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n\nLast 8 lines:\n2026-12-21T12:30:52Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:30:59Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:06Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:13Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:20Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:28Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:35Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:32:52Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n</log-c1066988>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": []
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.0009029299999999999,
+        "inputTokens": 3885,
+        "outputTokens": 1135,
+        "ms": 6463
+      }
+    },
+    {
+      "container": "garden-hub",
+      "findings": [
+        {
+          "severity": "critical",
+          "title": {
+            "tr": "Sulama vanası denetleyicisi giriş reddediyor, sulama programı başlamıyor.",
+            "en": "Irrigation valve controller rejects login, so watering schedule does not start."
+          },
+          "explanation": {
+            "tr": "garden-hub, vana denetleyicisine giriş yapamıyor. 401 Unauthorized hatası 06:21'den beri tekrarlanıyor (9 kez), son deneme 14:21'de de başarısız oldu. Sulama programı bu nedenle hiç başlamadı ve bitkiler sulanmıyor olabilir.",
+            "en": "garden-hub cannot log in to the valve controller. The 401 Unauthorized error has repeated since 06:21 (9 times), and the latest attempt at 14:21 also failed. The watering schedule has not started, so plants may not be getting water."
+          },
+          "suggestion": {
+            "tr": "Vana denetleyicisinin kullanıcı adını ve parolasını kontrol edin. Denetleyici tarafında parola değiştiyse ya da hesap kilitlendiyse, garden-hub ayarlarındaki bilgileri güncelleyin ve konteyneri yeniden başlatın. Sorun çözülene kadar bitkileri manuel sulayın.",
+            "en": "Check the username and password for the valve controller. If the password was changed on the controller or the account is locked, update the credentials in garden-hub's settings and restart the container. Water the plants manually until this is fixed."
+          },
+          "evidence": [
+            "ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started"
+          ],
+          "compose_suggestion": null
+        }
+      ],
+      "dropped": 0,
+      "restart": null,
+      "restartSkipped": null,
+      "trace": {
+        "model": "claude-haiku-5-5",
+        "prompt": "Container: garden-hub\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/home-hub:2026.12\ncomposeService=garden-hub\ncomposeProject=garden-hub\nstartedAt=2026-12-20T17:06:52.135Z\nmemoryLimit=none\n</status>\n\n<log-b7207d0c>\n54 lines, 4 distinct patterns. Times are UTC, now is 2026-12-21 14:47.\nLast line was 25 min ago. This log holds only warnings and errors: a quiet period means that no new ones came.\n\ncount | first seen | last seen | range of varying numbers | latest example\n1x | 2026-12-20 17:06 | 2026-12-20 17:06, 1300 min ago | - | WARNING [hub.loader] custom integration 'blinds' uses an outdated option, it will stop working in 2027.5\n42x | 2026-12-20 19:56 | 2026-12-21 12:31, 135 min ago, longest pause 264 min | - | WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2x | 2026-12-20 23:42 | 2026-12-21 12:32, 134 min ago | - | WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n9x | 2026-12-21 06:21 | 2026-12-21 14:21, 25 min ago, longest pause 60 min | - | ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n\nLast 8 lines:\n2026-12-21T12:31:06Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:13Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:20Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:28Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:31:35Z WARNING [integrations.vacuum] Error while executing request: Read timed out. (timeout=6)\n2026-12-21T12:32:52Z WARNING [integrations.vacuum] Failed to execute api call: {'code': 80001, 'success': False, 'msg': 'device may be offline, command timed out'}\n2026-12-21T13:21:52Z ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n2026-12-21T14:21:52Z ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started\n</log-b7207d0c>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "Sulama vanası denetleyicisi giriş reddediyor, sulama programı başlamıyor.",
+                  "title_en": "Irrigation valve controller rejects login, so watering schedule does not start.",
+                  "explanation_tr": "garden-hub, vana denetleyicisine giriş yapamıyor. 401 Unauthorized hatası 06:21'den beri tekrarlanıyor (9 kez), son deneme 14:21'de de başarısız oldu. Sulama programı bu nedenle hiç başlamadı ve bitkiler sulanmıyor olabilir.",
+                  "explanation_en": "garden-hub cannot log in to the valve controller. The 401 Unauthorized error has repeated since 06:21 (9 times), and the latest attempt at 14:21 also failed. The watering schedule has not started, so plants may not be getting water.",
+                  "suggestion_tr": "Vana denetleyicisinin kullanıcı adını ve parolasını kontrol edin. Denetleyici tarafında parola değiştiyse ya da hesap kilitlendiyse, garden-hub ayarlarındaki bilgileri güncelleyin ve konteyneri yeniden başlatın. Sorun çözülene kadar bitkileri manuel sulayın.",
+                  "suggestion_en": "Check the username and password for the valve controller. If the password was changed on the controller or the account is locked, update the credentials in garden-hub's settings and restart the container. Water the plants manually until this is fixed.",
+                  "evidence": [
+                    "ERROR [integrations.irrigation] valve controller refused the login: 401 Unauthorized, watering schedule not started"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
+        "turns": 2,
+        "costUsd": 0.0014564299999999999,
+        "inputTokens": 3985,
+        "outputTokens": 2202,
+        "ms": 11180
       }
     },
     {
@@ -297,16 +583,16 @@
         {
           "severity": "critical",
           "title": {
-            "tr": "office-sync, iki NAS hedefine de dosya gönderemiyor; nas-main 09:17'den beri, nas-archive ise başlangıçtan beri ulaşılamıyor.",
-            "en": "office-sync cannot sync to either NAS target: nas-main has failed since 09:17, nas-archive has failed since startup."
+            "tr": "office-sync, iki NAS hedefine dosya gönderemiyor; ağ yolu yok.",
+            "en": "office-sync cannot reach either NAS target: no network route."
           },
           "explanation": {
-            "tr": "Konteyner çalışıyor ama asıl işi olan senkronizasyon yapılmıyor. nas-main 19 kez başarıyla eşitlendi, son başarılı senkron 2026-12-18 09:17'de; o zamandan beri her saat başarısız. nas-archive hiç başarılı olmadı: 24 uyarının hepsi \"no route to host\" hatası veriyor. Son kayıtlar dosyaların NAS'a yazılmadığını gösteriyor.",
-            "en": "The container is running, but its main job, syncing, is not happening. nas-main synced successfully 19 times, the last at 2026-12-18 09:17; since then it has failed every hour. nas-archive has never synced: all 24 of its warnings say \"no route to host\". Files are not reaching either NAS."
+            "tr": "Konteyner çalışıyor ama asıl işi olan dosya eşitlemesini yapamıyor. nas-main son kez 2026-12-21 09:36 UTC'de eşitlendi, o saatten beri her saat başı \"no route to host\" hatası veriyor. nas-archive ise bu logda hiç ulaşılamamış görünüyor: 2026-12-20 15:37 UTC'den beri her saat başı aynı hata tekrarlanıyor ve son satır 14:37:52 UTC'de geldi, yani hata hâlâ sürüyor. Sorun büyük olasılıkla konteynerden NAS'a giden ağ yolunda ya da NAS cihazlarının kapalı olmasında; konteyner ayarından kaynaklanmıyor gibi görünüyor.",
+            "en": "The container is running but not doing its main job, which is file sync. nas-main last synced at 2026-12-21 09:36 UTC and has failed every hour since 10:36. nas-archive appears in this log to have never been reached: the same error has repeated hourly since 2026-12-20 15:37 UTC, and the last line at 14:37:52 UTC shows it is still failing. The cause is most likely the network path from the container to the NAS, or the NAS devices being offline, not the container configuration."
           },
           "suggestion": {
-            "tr": "Konteynerin çalıştığı makineden nas-main ve nas-archive adreslerine ping veya ağ testi yapın. Hata ağ katmanında (\"no route to host\") olduğu için sorun büyük olasılıkla NAS'ın kapalı olması, IP adresinin değişmesi, VPN/yönlendirme veya Docker ağ ayarıyla ilgili. NAS'ın açık ve erişilebilir olduğunu doğrulayın, ardından office-sync'i yeniden başlatmadan bir sonraki döngüde senkronun geri döndüğünü kontrol edin. Hedef adreslerin compose veya ayar dosyasında doğru olduğunu da kontrol edin.",
-            "en": "From the host running the container, test reachability to nas-main and nas-archive (ping or a network check). \"No route to host\" points at the network layer: the NAS may be powered off, its IP may have changed, or there is a routing, VPN or Docker network problem. Confirm both NAS devices are up and reachable, check that the target addresses in your config are correct, then confirm on the next sync cycle that nas-main syncs again and nas-archive starts syncing."
+            "tr": "Konteynerin bulunduğu host üzerinden NAS IP adreslerine ping ve traceroute çalıştırın ve NAS cihazlarının açık olup olmadığını kontrol edin. Docker ağ ayarlarında (ağ adı, host yönlendirmesi, VPN veya VLAN değişikliği) son zamanlarda bir değişiklik yapılıp yapılmadığına bakın. Ağ düzelince bir sonraki saatlik çalışmada eşitlemenin yeniden başlayıp başlamadığını loglardan doğrulayın.",
+            "en": "From the Docker host, ping and traceroute the NAS IP addresses and check that both NAS devices are powered on. Check for recent changes to the Docker network setup (network name, host routing, VPN, or VLAN). Once the network is fixed, confirm in the logs that the next hourly run succeeds with an \"INFO  target ... synced\" line for both targets."
           },
           "evidence": [
             "WARN  target nas-main unreachable: no route to host, skipped",
@@ -321,12 +607,39 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-haiku-5-5",
-        "steps": [],
+        "prompt": "Container: office-sync\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/file-sync:1.8\ncomposeService=office-sync\ncomposeProject=office-sync\nstartedAt=2026-12-20T15:36:52.135Z\nmemoryLimit=none\n</status>\n\n<log-2317f7f1>\n48 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:47.\nLast line was 9.3 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 310 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n19x | 2026-12-20 15:36 | 2026-12-21 09:36 | - | INFO  target nas-main synced, 12 files\n24x | 2026-12-20 15:37 | 2026-12-21 14:37, 9.3 min ago, longest pause 60 min | - | WARN  target nas-archive unreachable: no route to host, skipped\n5x | 2026-12-21 10:36 | 2026-12-21 14:36, 10 min ago, longest pause 60 min | - | WARN  target nas-main unreachable: no route to host, skipped\n\nLast 8 lines:\n2026-12-21T11:36:52Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T11:37:52Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T12:36:52Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T12:37:52Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T13:36:52Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T13:37:52Z WARN  target nas-archive unreachable: no route to host, skipped\n2026-12-21T14:36:52Z WARN  target nas-main unreachable: no route to host, skipped\n2026-12-21T14:37:52Z WARN  target nas-archive unreachable: no route to host, skipped\n</log-2317f7f1>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "office-sync, iki NAS hedefine dosya gönderemiyor; ağ yolu yok.",
+                  "title_en": "office-sync cannot reach either NAS target: no network route.",
+                  "explanation_tr": "Konteyner çalışıyor ama asıl işi olan dosya eşitlemesini yapamıyor. nas-main son kez 2026-12-21 09:36 UTC'de eşitlendi, o saatten beri her saat başı \"no route to host\" hatası veriyor. nas-archive ise bu logda hiç ulaşılamamış görünüyor: 2026-12-20 15:37 UTC'den beri her saat başı aynı hata tekrarlanıyor ve son satır 14:37:52 UTC'de geldi, yani hata hâlâ sürüyor. Sorun büyük olasılıkla konteynerden NAS'a giden ağ yolunda ya da NAS cihazlarının kapalı olmasında; konteyner ayarından kaynaklanmıyor gibi görünüyor.",
+                  "explanation_en": "The container is running but not doing its main job, which is file sync. nas-main last synced at 2026-12-21 09:36 UTC and has failed every hour since 10:36. nas-archive appears in this log to have never been reached: the same error has repeated hourly since 2026-12-20 15:37 UTC, and the last line at 14:37:52 UTC shows it is still failing. The cause is most likely the network path from the container to the NAS, or the NAS devices being offline, not the container configuration.",
+                  "suggestion_tr": "Konteynerin bulunduğu host üzerinden NAS IP adreslerine ping ve traceroute çalıştırın ve NAS cihazlarının açık olup olmadığını kontrol edin. Docker ağ ayarlarında (ağ adı, host yönlendirmesi, VPN veya VLAN değişikliği) son zamanlarda bir değişiklik yapılıp yapılmadığına bakın. Ağ düzelince bir sonraki saatlik çalışmada eşitlemenin yeniden başlayıp başlamadığını loglardan doğrulayın.",
+                  "suggestion_en": "From the Docker host, ping and traceroute the NAS IP addresses and check that both NAS devices are powered on. Check for recent changes to the Docker network setup (network name, host routing, VPN, or VLAN). Once the network is fixed, confirm in the logs that the next hourly run succeeds with an \"INFO  target ... synced\" line for both targets.",
+                  "evidence": [
+                    "WARN  target nas-main unreachable: no route to host, skipped",
+                    "WARN  target nas-archive unreachable: no route to host, skipped",
+                    "INFO  target nas-main synced, 12 files"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
         "turns": 2,
-        "costUsd": 0.00116406,
-        "inputTokens": 3528,
-        "outputTokens": 1748,
-        "ms": 9227
+        "costUsd": 0.00141243,
+        "inputTokens": 3720,
+        "outputTokens": 2220,
+        "ms": 11249
       }
     },
     {
@@ -335,16 +648,16 @@
         {
           "severity": "critical",
           "title": {
-            "tr": "metrics-db'ye yazma 401 Unauthorized hatasıyla sürekli başarısız oluyor ve örnekler kaybediliyor.",
-            "en": "Writes to metrics-db keep failing with 401 Unauthorized and samples are being dropped."
+            "tr": "metrics-db, metrik yazımını 401 Unauthorized hatasıyla reddediyor ve örnekler kayboldu.",
+            "en": "metrics-db rejects metric writes with 401 Unauthorized and samples are being lost."
           },
           "explanation": {
-            "tr": "Metrik yazma işlemi 30 dakikada bir reddediliyor. 11:37'den beri her denemede 5400 örnek düşüyor, yani şu ana kadar yaklaşık 32.400 örnek kaybedildi. Son başarılı bir yazma kaydı yok ve hata 14:07'de hâlâ devam ediyor; kimlik bilgisi (token/şifre) muhtemelen geçersiz veya süresi dolmuş.",
-            "en": "Metric writes are rejected every 30 minutes. Since 11:37, each attempt drops 5400 samples, so about 32,400 samples have been lost so far. There is no successful write after 11:37 and the error is still happening at 14:07, so the credential is probably invalid or expired."
+            "tr": "metrics-edge, metrikleri metrics-db'ye yazamıyor çünkü veritabanı kimlik bilgilerini kabul etmiyor. Hata 2026-12-21 11:56'dan beri 6 kez tekrarlandı, son kez 14:26'da görüldü ve 5400 örnek kaybedildi. Bu veriler sonradan yeniden gönderilmiyor, yani kayıp kalıcı.",
+            "en": "metrics-edge cannot write metrics to metrics-db because the database does not accept its credentials. The error has repeated 6 times since 2026-12-21 11:56, the last time at 14:26, and 5400 samples were dropped. Those samples are not resent, so the loss is permanent."
           },
           "suggestion": {
-            "tr": "metrics-db tarafında bu servis için kullanılan kimlik bilgisini kontrol edin: süresi dolmuş mu, yenilenmiş mi, doğru ortam değişkeniyle mi veriliyor? Yeni bilgiyi ayarlayıp konteyneri yeniden başlatın. Ardından 'remote write' satırlarında 401 yerine başarılı bir yazma olduğunu doğrulayın. Kayıp örnekler geri gelmez; bunu not edin.",
-            "en": "Check the credential this service uses for metrics-db: is it expired, rotated, or passed through the wrong environment variable? Update it, restart the container, then confirm the 'remote write' lines show success instead of 401. Lost samples will not come back, so note the gap."
+            "tr": "metrics-edge yapılandırmasındaki metrics-db kullanıcı adı, parola veya token değerini kontrol edin. Veritabanı tarafında bu kimliğin hâlâ geçerli ve yazma yetkisi olduğunu doğrulayın. Değer yanlışsa ya da döndürülmüşse güncelleyip konteyneri yeniden başlatın. Ardından yazımların başarılı olduğunu ve yeni 401 satırı çıkmadığını log üzerinden doğrulayın.",
+            "en": "Check the metrics-db username, password or token in the metrics-edge configuration. On the database side, confirm that this identity still exists and has write permission. If the value is wrong or was rotated, update it and restart the container. Then confirm in the logs that writes succeed and no new 401 lines appear."
           },
           "evidence": [
             "ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped"
@@ -354,16 +667,16 @@
         {
           "severity": "warning",
           "title": {
-            "tr": "telemetry.example.com adı çözülemediği için telemetri gönderimi 24 saattir başarısız.",
-            "en": "Telemetry push to telemetry.example.com has failed for about 24 hours because the host name does not resolve."
+            "tr": "telemetry.example.com adı çözümlenemediği için telemetri gönderimi başarısız oluyor.",
+            "en": "Telemetry push fails because telemetry.example.com does not resolve."
           },
           "explanation": {
-            "tr": "Telemetri gönderimi 2026-12-17 15:17'den beri saatte bir başarısız oluyor ve hiç düzelmemiş. Hata DNS çözümlemesinden geliyor, yani ya ad değişmiş ya da konteynerin DNS erişimi bozuk. Ana metrik yazma işi ayrı çalışıyor ama telemetri verileri hedefe ulaşmıyor.",
-            "en": "The telemetry push has failed every hour since 2026-12-17 15:17 with no recovery. The error comes from DNS resolution, so either the host name changed or the container cannot resolve names. The main worker jobs keep running, but telemetry data never reaches its destination."
+            "tr": "Konteyner, telemetry.example.com adresini bulamıyor. Hata 2026-12-20 15:36'dan beri 24 kez görüldü ve son kez 2026-12-21 14:36'da tekrarlandı. Ana metrik yazımı etkilenmiyor gibi görünse de telemetri verileri gönderilmiyor.",
+            "en": "The container cannot find telemetry.example.com. The error has appeared 24 times since 2026-12-20 15:36, most recently at 2026-12-21 14:36. The main metric writes do not appear affected, but telemetry data is not being sent."
           },
           "suggestion": {
-            "tr": "Ana makineden ve konteynerden 'telemetry.example.com' adını çözmeyi deneyin (örneğin konteyner içinde nslookup veya getent hosts). Ad yanlışsa yapılandırmadaki hedef adresi düzeltin. Ad doğruysa DNS ayarlarını ya da compose ağ yapılandırmasını kontrol edin. Telemetri gerekli değilse bu hedefi kapatın ki her saat hata üretmesin.",
-            "en": "Try resolving 'telemetry.example.com' from the host and from inside the container (for example with nslookup or getent hosts). If the name is wrong, fix the target address in the configuration. If the name is right, check DNS settings or the compose network setup. If telemetry is not needed, disable that target so it stops failing every hour."
+            "tr": "Hedef adresin doğru yazıldığını ve hâlâ var olduğunu kontrol edin. Konteynerden veya ana makineden bu adı çözümleyip çözümleyemediğinizi test edin. DNS ayarlarında veya ağ yapılandırmasında bir değişiklik olup olmadığına bakın. Adres değiştiyse yapılandırmayı güncelleyin.",
+            "en": "Verify that the target hostname is spelled correctly and still exists. Test whether the container or host can resolve it. Check for recent DNS or network configuration changes. If the endpoint moved, update the configuration."
           },
           "evidence": [
             "ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host"
@@ -376,37 +689,50 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-haiku-5-5",
+        "prompt": "Container: metrics-edge\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/metrics-agent:3.0\ncomposeService=metrics-edge\ncomposeProject=metrics-edge\nstartedAt=2026-12-20T14:47:52.135Z\nmemoryLimit=none\n</status>\n\n<log-356ebbad>\n742 lines, 5 distinct patterns. Times are UTC, now is 2026-12-21 14:47.\nLast line was 1.1 min ago. Ordinary lines come every 2.0 min, longest pause 3.0 min. The last one was 1.1 min ago, which is normal.\n\ncount | first seen | last seen | range of varying numbers | latest example\n255x | 2026-12-20 14:47 | 2026-12-21 14:46 | 1056..9931, 14..899 | INFO  worker job id=3175 done in 833ms\n212x | 2026-12-20 14:50 | 2026-12-21 14:37 | 180..259 | DEBUG worker heartbeat rss=212MB\n245x | 2026-12-20 14:53 | 2026-12-21 14:39 | 0..13 | INFO  worker queue depth=10\n24x | 2026-12-20 15:36 | 2026-12-21 14:36, 10 min ago, longest pause 60 min | - | ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n6x | 2026-12-21 11:56 | 2026-12-21 14:26, 20 min ago, longest pause 30 min | - | ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\n\nLast 8 lines:\n2026-12-21T14:33:06Z INFO  worker queue depth=10\n2026-12-21T14:35:00Z INFO  worker queue depth=4\n2026-12-21T14:36:52Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\n2026-12-21T14:37:03Z DEBUG worker heartbeat rss=212MB\n2026-12-21T14:39:32Z INFO  worker queue depth=10\n2026-12-21T14:42:17Z INFO  worker job id=6176 done in 436ms\n2026-12-21T14:44:54Z INFO  worker job id=9023 done in 584ms\n2026-12-21T14:46:03Z INFO  worker job id=3175 done in 833ms\n</log-356ebbad>",
         "steps": [
           {
             "kind": "tool",
-            "tool": "read_logs",
+            "tool": "StructuredOutput",
             "input": {
-              "container": "metrics-edge",
-              "contains": "remote write",
-              "since_minutes": 1440,
-              "limit": 30
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "metrics-db, metrik yazımını 401 Unauthorized hatasıyla reddediyor ve örnekler kayboldu.",
+                  "title_en": "metrics-db rejects metric writes with 401 Unauthorized and samples are being lost.",
+                  "explanation_tr": "metrics-edge, metrikleri metrics-db'ye yazamıyor çünkü veritabanı kimlik bilgilerini kabul etmiyor. Hata 2026-12-21 11:56'dan beri 6 kez tekrarlandı, son kez 14:26'da görüldü ve 5400 örnek kaybedildi. Bu veriler sonradan yeniden gönderilmiyor, yani kayıp kalıcı.",
+                  "explanation_en": "metrics-edge cannot write metrics to metrics-db because the database does not accept its credentials. The error has repeated 6 times since 2026-12-21 11:56, the last time at 14:26, and 5400 samples were dropped. Those samples are not resent, so the loss is permanent.",
+                  "suggestion_tr": "metrics-edge yapılandırmasındaki metrics-db kullanıcı adı, parola veya token değerini kontrol edin. Veritabanı tarafında bu kimliğin hâlâ geçerli ve yazma yetkisi olduğunu doğrulayın. Değer yanlışsa ya da döndürülmüşse güncelleyip konteyneri yeniden başlatın. Ardından yazımların başarılı olduğunu ve yeni 401 satırı çıkmadığını log üzerinden doğrulayın.",
+                  "suggestion_en": "Check the metrics-db username, password or token in the metrics-edge configuration. On the database side, confirm that this identity still exists and has write permission. If the value is wrong or was rotated, update it and restart the container. Then confirm in the logs that writes succeed and no new 401 lines appear.",
+                  "evidence": [
+                    "ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped"
+                  ],
+                  "compose_suggestion": null
+                },
+                {
+                  "severity": "warning",
+                  "title_tr": "telemetry.example.com adı çözümlenemediği için telemetri gönderimi başarısız oluyor.",
+                  "title_en": "Telemetry push fails because telemetry.example.com does not resolve.",
+                  "explanation_tr": "Konteyner, telemetry.example.com adresini bulamıyor. Hata 2026-12-20 15:36'dan beri 24 kez görüldü ve son kez 2026-12-21 14:36'da tekrarlandı. Ana metrik yazımı etkilenmiyor gibi görünse de telemetri verileri gönderilmiyor.",
+                  "explanation_en": "The container cannot find telemetry.example.com. The error has appeared 24 times since 2026-12-20 15:36, most recently at 2026-12-21 14:36. The main metric writes do not appear affected, but telemetry data is not being sent.",
+                  "suggestion_tr": "Hedef adresin doğru yazıldığını ve hâlâ var olduğunu kontrol edin. Konteynerden veya ana makineden bu adı çözümleyip çözümleyemediğinizi test edin. DNS ayarlarında veya ağ yapılandırmasında bir değişiklik olup olmadığına bakın. Adres değiştiyse yapılandırmayı güncelleyin.",
+                  "suggestion_en": "Verify that the target hostname is spelled correctly and still exists. Test whether the container or host can resolve it. Check for recent DNS or network configuration changes. If the endpoint moved, update the configuration.",
+                  "evidence": [
+                    "ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
             },
-            "output": "[{\"type\":\"text\",\"text\":\"6 matching lines, showing the last 6.\\n2026-12-18T11:37:29Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T12:07:29Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T12:37:29Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T13:07:29Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T13:37:29Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\\n2026-12-18T14:07:29Z ERROR remote write to metrics-db failed: 401 Unauthorized, 5400 samples dropped\"}]",
-            "ms": 14
-          },
-          {
-            "kind": "tool",
-            "tool": "read_logs",
-            "input": {
-              "container": "metrics-edge",
-              "contains": "telemetry",
-              "since_minutes": 1440,
-              "limit": 30
-            },
-            "output": "[{\"type\":\"text\",\"text\":\"24 matching lines, showing the last 24.\\n2026-12-17T15:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-17T16:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-17T17:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-17T18:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-17T19:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-17T20:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-17T21:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-17T22:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-17T23:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T00:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T01:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T02:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T03:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T04:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T05:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T06:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T07:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.example.com: no such host\\n2026-12-18T08:17:29Z ERROR push to telemetry.example.com failed: lookup telemetry.…",
-            "ms": 7
+            "output": "Structured output provided successfully",
+            "ms": 0
           }
         ],
-        "turns": 4,
-        "costUsd": 0.00207331,
-        "inputTokens": 9456,
-        "outputTokens": 2577,
-        "ms": 13032
+        "turns": 2,
+        "costUsd": 0.00165913,
+        "inputTokens": 3826,
+        "outputTokens": 2671,
+        "ms": 12834
       }
     },
     {
@@ -415,16 +741,16 @@
         {
           "severity": "critical",
           "title": {
-            "tr": "Veritabanı kilitli kaldığı için indeksleme 12:53'ten beri yazılamıyor ve sağlık kontrolü başarısız.",
-            "en": "Indexing has failed since 12:53 because the database stays locked, and the health check is failing."
+            "tr": "face-index, veritabanı kilitli olduğu için indeks yazamıyor ve sağlık kontrolü başarısız.",
+            "en": "face-index cannot write its index because the database is locked, and its health check fails."
           },
           "explanation": {
-            "tr": "Worker, indeks verisini yazamıyor. 12:53'ten bu yana her 15 dakikada bir aynı hata tekrarlanıyor ve son satır 14:23'te. Son başarılı iş satırı 12:43 civarında, yani işleme de durmuş görünüyor. Sağlık ucu da 500 dönüyor. Konteyner \"running\" durumunda olduğu için yeniden başlatma tetiklenmiyor ve sorun kendiliğinden düzelmiyor.",
-            "en": "The worker cannot write index data. The same error has repeated every 15 minutes since 12:53, and the last one was at 14:23. The last successful job was around 12:43, so processing appears to have stopped too. The health endpoint also returns 500. The container shows as running, so no restart is triggered and the problem is not clearing by itself."
+            "tr": "21 Aralık 13:12 UTC'den beri her 15 dakikada bir indeks yazma işlemi \"database is locked\" hatasıyla başarısız oluyor ve son hata 14:42'de görüldü, yani sorun hâlâ devam ediyor. Sağlık kontrolü de bu yüzden 500 dönüyor. Son iş tamamlama kaydı 13:02'de, son kalp atışı 13:09'da görülmüş; yani o saatten sonra worker iş tamamlamıyor. Servis çalışıyor görünse de ana işini yapmıyor ve yeni fotoğraflar indekslenmiyor.",
+            "en": "Since 2026-12-21 13:12 UTC, the index write fails every 15 minutes with \"database is locked\", and the latest failure was at 14:42, so the problem is still ongoing. The health check fails for the same reason. The last completed job was logged at 13:02 and the last heartbeat at 13:09, so the worker has completed no jobs since then. The container shows as running, but it is not doing its main job and new photos are not being indexed."
           },
           "suggestion": {
-            "tr": "Veritabanına aynı anda yazan başka bir süreç olup olmadığını kontrol edin (başka bir konteyner, yedekleme, bakım aracı veya uzun süren bir işlem). Kilidi tutan süreci bulup durdurun. Veritabanı dosyasına bağlı tüm konteynerleri de gözden geçirin. Kilit çözüldükten sonra worker'ın yazmaya devam ettiğini loglardan doğrulayın. Sorun tekrarlarsa worker'ın SQLite kullanımını (WAL modu, busy timeout) gözden geçirmek gerekir.",
-            "en": "Check whether another process is writing to the same database (another container, a backup, a maintenance tool or a long-running job). Find the process holding the lock and stop it. Also review any other containers that mount the same database file. After the lock is released, confirm in the logs that the worker resumes writing. If it recurs, review the worker's SQLite setup (WAL mode, busy timeout)."
+            "tr": "Veritabanı dosyasına başka bir süreç (ikinci bir face-index kopyası, yedekleme aracı, bakım betiği veya dış bir SQLite okuyucusu) kilit tutuyor olabilir. Bu konteynerin dosyayı kullanan diğer süreçlerini kontrol edin, gerekirse fazladan kopyayı durdurun ve face-index konteynerini yeniden başlatın. Yeniden başlattıktan sonra sağlık kontrolünün 200 dönmesini ve yeni \"job done\" satırlarının görünmesini doğrulayın. Sorun tekrarlarsa uygulamanın kilit bekleme süresini (busy timeout) artırıp artıramayacağınızı uygulama dokümantasyonundan kontrol edin.",
+            "en": "Another process may be holding a lock on the database file (a second face-index copy, a backup tool, a maintenance script, or an external SQLite reader). Check which other processes use this database, stop any extra copy if needed, and restart the face-index container. After the restart, confirm that the health check returns 200 and that new \"job done\" lines appear. If it happens again, check the application docs for a busy timeout setting that could make it wait longer for the lock."
           },
           "evidence": [
             "ERROR worker index write failed: database is locked",
@@ -438,12 +764,38 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-haiku-5-5",
-        "steps": [],
+        "prompt": "Container: face-index\n\n<status>\nstate=running exitCode=0 oomKilled=false health=unhealthy restartCount=0 restartPolicy=unless-stopped\nimage=example/photo-index:4.5\ncomposeService=face-index\ncomposeProject=face-index\nstartedAt=2026-12-20T14:47:52.135Z\nhealthOutput=GET /health 500: database is locked\nmemoryLimit=none\n</status>\n\n<log-4d3791ff>\n667 lines, 4 distinct patterns. Times are UTC, now is 2026-12-21 14:47.\nLast line was 4.4 min ago. Ordinary lines come every 2.1 min, longest pause 3.0 min. The last one was 98 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n228x | 2026-12-20 14:47 | 2026-12-21 13:00 | 0..13 | INFO  worker queue depth=3\n225x | 2026-12-20 14:49 | 2026-12-21 13:09 | 180..259 | DEBUG worker heartbeat rss=255MB\n207x | 2026-12-20 14:51 | 2026-12-21 13:02 | 1012..9973, 14..897 | INFO  worker job id=1686 done in 316ms\n7x | 2026-12-21 13:12 | 2026-12-21 14:42, 4.4 min ago, longest pause 15 min | - | ERROR worker index write failed: database is locked\n\nLast 8 lines:\n2026-12-21T13:09:45Z DEBUG worker heartbeat rss=255MB\n2026-12-21T13:12:52Z ERROR worker index write failed: database is locked\n2026-12-21T13:27:52Z ERROR worker index write failed: database is locked\n2026-12-21T13:42:52Z ERROR worker index write failed: database is locked\n2026-12-21T13:57:52Z ERROR worker index write failed: database is locked\n2026-12-21T14:12:52Z ERROR worker index write failed: database is locked\n2026-12-21T14:27:52Z ERROR worker index write failed: database is locked\n2026-12-21T14:42:52Z ERROR worker index write failed: database is locked\n</log-4d3791ff>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "face-index, veritabanı kilitli olduğu için indeks yazamıyor ve sağlık kontrolü başarısız.",
+                  "title_en": "face-index cannot write its index because the database is locked, and its health check fails.",
+                  "explanation_tr": "21 Aralık 13:12 UTC'den beri her 15 dakikada bir indeks yazma işlemi \"database is locked\" hatasıyla başarısız oluyor ve son hata 14:42'de görüldü, yani sorun hâlâ devam ediyor. Sağlık kontrolü de bu yüzden 500 dönüyor. Son iş tamamlama kaydı 13:02'de, son kalp atışı 13:09'da görülmüş; yani o saatten sonra worker iş tamamlamıyor. Servis çalışıyor görünse de ana işini yapmıyor ve yeni fotoğraflar indekslenmiyor.",
+                  "explanation_en": "Since 2026-12-21 13:12 UTC, the index write fails every 15 minutes with \"database is locked\", and the latest failure was at 14:42, so the problem is still ongoing. The health check fails for the same reason. The last completed job was logged at 13:02 and the last heartbeat at 13:09, so the worker has completed no jobs since then. The container shows as running, but it is not doing its main job and new photos are not being indexed.",
+                  "suggestion_tr": "Veritabanı dosyasına başka bir süreç (ikinci bir face-index kopyası, yedekleme aracı, bakım betiği veya dış bir SQLite okuyucusu) kilit tutuyor olabilir. Bu konteynerin dosyayı kullanan diğer süreçlerini kontrol edin, gerekirse fazladan kopyayı durdurun ve face-index konteynerini yeniden başlatın. Yeniden başlattıktan sonra sağlık kontrolünün 200 dönmesini ve yeni \"job done\" satırlarının görünmesini doğrulayın. Sorun tekrarlarsa uygulamanın kilit bekleme süresini (busy timeout) artırıp artıramayacağınızı uygulama dokümantasyonundan kontrol edin.",
+                  "suggestion_en": "Another process may be holding a lock on the database file (a second face-index copy, a backup tool, a maintenance script, or an external SQLite reader). Check which other processes use this database, stop any extra copy if needed, and restart the face-index container. After the restart, confirm that the health check returns 200 and that new \"job done\" lines appear. If it happens again, check the application docs for a busy timeout setting that could make it wait longer for the lock.",
+                  "evidence": [
+                    "ERROR worker index write failed: database is locked",
+                    "GET /health 500: database is locked"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
         "turns": 2,
-        "costUsd": 0.0009200599999999999,
-        "inputTokens": 3543,
-        "outputTokens": 1254,
-        "ms": 6791
+        "costUsd": 0.00122923,
+        "inputTokens": 3724,
+        "outputTokens": 1852,
+        "ms": 9215
       }
     },
     {
@@ -452,35 +804,36 @@
         {
           "severity": "critical",
           "title": {
-            "tr": "db-dump yedeklemesi 08:02 UTC'den beri her çalışmada başarısız: veritabanı bağlantısı kurulamıyor.",
-            "en": "db-dump backup has failed every run since 08:02 UTC: the database connection cannot be made."
+            "tr": "Veritabanı yedeği (db-dump) 2026-12-21 08:21'den beri her saat başarısız oluyor.",
+            "en": "Database dump (db-dump) has failed every hour since 2026-12-21 08:21."
           },
           "explanation": {
-            "tr": "pg_dump veritabanı sunucusuna bağlanamadığı için veritabanı yedekleri 18 Aralık 07:02 UTC'den sonra alınmıyor. Son 7 denemenin hepsi aynı hatayla bitmiş, sorun düzelmemiş. Hatanın kaynağı büyük olasılıkla veritabanı servisi, ağ ya da bağlantı ayarları; bu container'ın kendi iş mantığı değil.",
-            "en": "pg_dump cannot reach the database server, so no database backups have been taken since 07:02 UTC on 18 December. All 7 attempts since 08:02 failed with the same error and none has recovered. The cause is most likely the database service, the network, or the connection settings, not this container's job logic."
+            "tr": "pg_dump veritabanı sunucusuna bağlanamıyor ve son yedek 2026-12-21 07:21'de başarılı oldu. Yaklaşık 7 saattir yeni yedek alınmıyor. Hata 14:21'de de sürüyor, yani geçici bir sorun değil.",
+            "en": "pg_dump cannot connect to the database server, and the last successful dump was at 2026-12-21 07:21. No new backup has been taken for about 7 hours, and the failure was still happening at 14:21."
           },
           "suggestion": {
-            "tr": "Veritabanı servisinin çalıştığını ve night-runner'dan erişilebildiğini kontrol edin (host, port, kullanıcı ve şifre ortam değişkenleri dahil). Bağlantı düzelince yedeğin yeniden alındığını bir sonraki çalışmada doğrulayın. Son başarılı yedek 07:02 UTC'de alındı; o zamandan beri veri yedeksiz.",
-            "en": "Check that the database service is running and reachable from night-runner, including the host, port, user and password environment variables. Confirm that the next run produces a dump again. The last successful backup was at 07:02 UTC, so data has been without a backup since then."
+            "tr": "Veritabanı sunucusunun çalışıp çalışmadığını, ağ erişimini, host adını, port ve kullanıcı bilgilerini kontrol edin. Sunucu erişilebilir olduğunda bir yedeği elle tetikleyip çıktının alındığını doğrulayın. Yedek alınamadığı süre boyunca veri kaybı riski var.",
+            "en": "Check that the database server is running and reachable from this container, and verify the host name, port and user settings. Once it is reachable, trigger a dump manually and confirm the output is written. Until then, no backup exists for the recent period."
           },
           "evidence": [
-            "ERROR job db-dump finished exit=1: pg_dump: connection to server failed"
+            "ERROR job db-dump finished exit=1: pg_dump: connection to server failed",
+            "INFO  job db-dump finished exit=0: 212 MB"
           ],
           "compose_suggestion": null
         },
         {
           "severity": "warning",
           "title": {
-            "tr": "archive-cleanup her çalışmada başarısız: /archive dizini container içinde yok.",
-            "en": "archive-cleanup fails every run: /archive does not exist inside the container."
+            "tr": "Arşiv temizleme işi (archive-cleanup) her saat /archive klasörü yok hatasıyla başarısız oluyor.",
+            "en": "Archive cleanup job fails every hour because /archive does not exist."
           },
           "explanation": {
-            "tr": "17 Aralık 15:17 UTC'den beri her çalıştırmada (24 kez) temizlik işi /archive dizinini bulamadığı için çıkış kodu 1 ile bitiyor. Eski arşiv dosyaları temizlenmiyor; veri kaybı görünmüyor ama iş yapılmıyor ve bu durum sürekli.",
-            "en": "Since 17 December 15:17 UTC the cleanup job has exited with code 1 on all 24 runs because it cannot find /archive. Old archive files are not being cleaned up. No data loss is visible, but the job never does its work."
+            "tr": "Temizleme işi 2026-12-20 15:36'dan beri her saat çalışıp başarısız oluyor, yani eski arşiv dosyaları temizlenmiyor. Bu, yedek almayı engellemiyor ama disk dolmasına yol açabilir.",
+            "en": "The cleanup job has run and failed every hour since 2026-12-20 15:36, so old archive files are not being removed. This does not stop backups, but it can fill the disk over time."
           },
           "suggestion": {
-            "tr": "/archive dizininin container'a bağlı olması gerekip gerekmediğini kontrol edin. Gerekiyorsa docker-compose.yml içinde doğru bir volume bağlayın; gerekmiyorsa job'ın yapılandırmasından bu yolu kaldırın ya da yolu düzeltin.",
-            "en": "Check whether /archive should be mounted into the container. If it should, add the correct volume in docker-compose.yml. If not, remove or fix the path in the job configuration."
+            "tr": "Konteynerin içinde /archive yolunun beklenen bir volume veya bind mount ile bağlanıp bağlanmadığını kontrol edin. Klasör gerçekten gerekmiyorsa işin yapılandırmasını güncelleyin.",
+            "en": "Check whether the /archive path is supposed to be mounted into the container. If the mount is missing, add it. If the folder is no longer needed, update the job configuration."
           },
           "evidence": [
             "ERROR job archive-cleanup finished exit=1: /archive does not exist"
@@ -493,12 +846,51 @@
       "restartSkipped": null,
       "trace": {
         "model": "claude-haiku-5-5",
-        "steps": [],
+        "prompt": "Container: night-runner\n\n<status>\nstate=running exitCode=0 oomKilled=false health=none restartCount=0 restartPolicy=unless-stopped\nimage=example/task-runner:2.1\ncomposeService=night-runner\ncomposeProject=night-runner\nstartedAt=2026-12-20T15:21:52.135Z\nmemoryLimit=none\n</status>\n\n<log-786f58ad>\n48 lines, 3 distinct patterns. Times are UTC, now is 2026-12-21 14:47.\nLast line was 10 min ago. Ordinary lines come every 60 min, longest pause 60 min. The last one was 445 min ago, which is unusual.\n\ncount | first seen | last seen | range of varying numbers | latest example\n17x | 2026-12-20 15:21 | 2026-12-21 07:21 | - | INFO  job db-dump finished exit=0: 212 MB\n24x | 2026-12-20 15:36 | 2026-12-21 14:36, 10 min ago, longest pause 60 min | - | ERROR job archive-cleanup finished exit=1: /archive does not exist\n7x | 2026-12-21 08:21 | 2026-12-21 14:21, 25 min ago, longest pause 60 min | - | ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n\nLast 8 lines:\n2026-12-21T11:21:52Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T11:36:52Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T12:21:52Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T12:36:52Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T13:21:52Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T13:36:52Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n2026-12-21T14:21:52Z ERROR job db-dump finished exit=1: pg_dump: connection to server failed\n2026-12-21T14:36:52Z ERROR job archive-cleanup finished exit=1: /archive does not exist\n</log-786f58ad>",
+        "steps": [
+          {
+            "kind": "tool",
+            "tool": "StructuredOutput",
+            "input": {
+              "findings": [
+                {
+                  "severity": "critical",
+                  "title_tr": "Veritabanı yedeği (db-dump) 2026-12-21 08:21'den beri her saat başarısız oluyor.",
+                  "title_en": "Database dump (db-dump) has failed every hour since 2026-12-21 08:21.",
+                  "explanation_tr": "pg_dump veritabanı sunucusuna bağlanamıyor ve son yedek 2026-12-21 07:21'de başarılı oldu. Yaklaşık 7 saattir yeni yedek alınmıyor. Hata 14:21'de de sürüyor, yani geçici bir sorun değil.",
+                  "explanation_en": "pg_dump cannot connect to the database server, and the last successful dump was at 2026-12-21 07:21. No new backup has been taken for about 7 hours, and the failure was still happening at 14:21.",
+                  "suggestion_tr": "Veritabanı sunucusunun çalışıp çalışmadığını, ağ erişimini, host adını, port ve kullanıcı bilgilerini kontrol edin. Sunucu erişilebilir olduğunda bir yedeği elle tetikleyip çıktının alındığını doğrulayın. Yedek alınamadığı süre boyunca veri kaybı riski var.",
+                  "suggestion_en": "Check that the database server is running and reachable from this container, and verify the host name, port and user settings. Once it is reachable, trigger a dump manually and confirm the output is written. Until then, no backup exists for the recent period.",
+                  "evidence": [
+                    "ERROR job db-dump finished exit=1: pg_dump: connection to server failed",
+                    "INFO  job db-dump finished exit=0: 212 MB"
+                  ],
+                  "compose_suggestion": null
+                },
+                {
+                  "severity": "warning",
+                  "title_tr": "Arşiv temizleme işi (archive-cleanup) her saat /archive klasörü yok hatasıyla başarısız oluyor.",
+                  "title_en": "Archive cleanup job fails every hour because /archive does not exist.",
+                  "explanation_tr": "Temizleme işi 2026-12-20 15:36'dan beri her saat çalışıp başarısız oluyor, yani eski arşiv dosyaları temizlenmiyor. Bu, yedek almayı engellemiyor ama disk dolmasına yol açabilir.",
+                  "explanation_en": "The cleanup job has run and failed every hour since 2026-12-20 15:36, so old archive files are not being removed. This does not stop backups, but it can fill the disk over time.",
+                  "suggestion_tr": "Konteynerin içinde /archive yolunun beklenen bir volume veya bind mount ile bağlanıp bağlanmadığını kontrol edin. Klasör gerçekten gerekmiyorsa işin yapılandırmasını güncelleyin.",
+                  "suggestion_en": "Check whether the /archive path is supposed to be mounted into the container. If the mount is missing, add it. If the folder is no longer needed, update the job configuration.",
+                  "evidence": [
+                    "ERROR job archive-cleanup finished exit=1: /archive does not exist"
+                  ],
+                  "compose_suggestion": null
+                }
+              ]
+            },
+            "output": "Structured output provided successfully",
+            "ms": 0
+          }
+        ],
         "turns": 2,
-        "costUsd": 0.00144296,
-        "inputTokens": 3580,
-        "outputTokens": 2285,
-        "ms": 11271
+        "costUsd": 0.00117323,
+        "inputTokens": 3764,
+        "outputTokens": 1724,
+        "ms": 8831
       }
     }
   ]

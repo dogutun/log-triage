@@ -1,9 +1,9 @@
 {
   "durum": {
-    "faults": 20,
+    "faults": 23,
     "flagged": 4,
     "found": 1,
-    "clean": 20,
+    "clean": 23,
     "falseAlarms": 1,
     "quotedLines": 5,
     "misses": [
@@ -25,19 +25,22 @@
       "lease-pool-full",
       "license-grace",
       "migration-loop",
-      "queue-memory-alarm"
+      "queue-memory-alarm",
+      "stalled-import",
+      "rare-rejects",
+      "gave-up-quietly"
     ],
     "falseAlarmIds": [
       "stopped-hard"
     ]
   },
   "grep (ERROR, FATAL)": {
-    "faults": 20,
-    "flagged": 3,
-    "found": 3,
-    "clean": 20,
+    "faults": 23,
+    "flagged": 4,
+    "found": 4,
+    "clean": 23,
     "falseAlarms": 6,
-    "quotedLines": 1675,
+    "quotedLines": 1696,
     "misses": [
       "sqlite-corrupt",
       "broker-auth",
@@ -55,7 +58,9 @@
       "parser-broken",
       "lease-pool-full",
       "license-grace",
-      "queue-memory-alarm"
+      "queue-memory-alarm",
+      "stalled-import",
+      "rare-rejects"
     ],
     "falseAlarmIds": [
       "pg-routine-errors",
@@ -67,12 +72,12 @@
     ]
   },
   "grep -i (error, fatal, panic, exception, fail)": {
-    "faults": 20,
-    "flagged": 6,
-    "found": 5,
-    "clean": 20,
+    "faults": 23,
+    "flagged": 7,
+    "found": 6,
+    "clean": 23,
     "falseAlarms": 12,
-    "quotedLines": 1952,
+    "quotedLines": 1973,
     "misses": [
       "broker-auth",
       "tunnel-down",
@@ -88,7 +93,9 @@
       "parser-broken",
       "lease-pool-full",
       "license-grace",
-      "queue-memory-alarm"
+      "queue-memory-alarm",
+      "stalled-import",
+      "rare-rejects"
     ],
     "falseAlarmIds": [
       "tls-scanners",
