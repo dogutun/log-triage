@@ -93,7 +93,7 @@ Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayar
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | - | Modele erişim, önerilen yol. Yoksa yalnız container durumu raporlanır. Programda inceleme başına sınır var, toplam için sınır yok: Claude Console'da bu anahtara aylık harcama sınırı koy. |
 | `CLAUDE_CODE_OAUTH_TOKEN` | - | İsteğe bağlı, API anahtarı boşsa kullanılır. `claude setup-token` ile kendi hesabın için ürettiğin belirteç, yalnız kendi kurulumunda kullan. Koşullar [Anthropic'in belgesinde](https://code.claude.com/docs/en/legal-and-compliance). |
-| `PANEL_PASSWORD` | - | Panelin parolası. Kullanıcı adı alanına ne yazıldığı önemsiz. |
+| `PANEL_PASSWORD` | - | Panelin giriş sayfasında sorulan parola. Oturum 30 gün açık kalır, parola değişince bütün oturumlar kapanır. |
 | `PANEL_BIND` | depoda `127.0.0.1` | Panel portunun açıldığı adres. Ağa açmak için `0.0.0.0` yaz, o zaman parola zorunlu olur. |
 | `PANEL_PORT` | `8090` | Depodaki `compose.yaml` için panelin portu |
 | `PANEL_HOSTS` | - | Parolasız kullanımda izin verilen ek adresler, virgülle ayrılır. Girişi bir reverse proxy yapıyorsa gerekir. |
@@ -105,7 +105,7 @@ Abonelik belirteci yalnız kendi kurulumun içindir, koşulları [Ayarlar](#ayar
 | `WEBHOOK_HEADER` | - | İsteğe eklenecek tek başlık. Yukarıdaki örnekte tırnakla yazılır: `- "WEBHOOK_HEADER=Authorization: Bearer ..."` |
 | `WEBHOOK_LANG` | `tr` | Mesaj dili, `tr` ya da `en` |
 
-Panel parolası HTTP üzerinden şifrelenmeden gider. Yerel ağın dışına açacaksan önüne HTTPS kullanan bir reverse proxy koy.
+Parola ve oturum çerezi HTTP üzerinden şifrelenmeden gider. Yerel ağın dışına açacaksan önüne HTTPS kullanan bir reverse proxy koy.
 
 ### Webhook
 
@@ -267,8 +267,10 @@ git config core.hooksPath .githooks   # anahtar içeren commit'i durdurur
 npm run check        # tip denetimi
 npm test             # Docker varsa docker-proxy kuralları da denenir
 npm run eval         # modelsiz taban ölçüm
-node src/main.ts     # container'sız çalıştırma
+npm start            # container'sız çalıştırma
 ```
+
+Container'sız çalışırken de ayarlar `.env` dosyasından okunur, panel parolası (`PANEL_PASSWORD`) dahil. Panel yalnız bu bilgisayardan açılır. Ağa açmak için aynı dosyaya `PANEL_HOST=0.0.0.0` ekle, o zaman parola zorunlu olur.
 
 Tanıtım videosu [HyperFrames](https://github.com/heygen-com/hyperframes) ile yapıldı, kaynağı [video/](video/) klasöründe. Yeniden üretmek için FFmpeg gerekir: `cd video && npm run render`.
 

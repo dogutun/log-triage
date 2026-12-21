@@ -18,7 +18,6 @@ LABEL log-triage.ignore="true"
 # /run/proxy: docker-proxy ile ortak klasör, yalnız Docker'ın kendi alanında durur. Windows ve Mac diskinde soket açılamıyor.
 VOLUME /data /run/proxy
 EXPOSE 8090
-# Parola açıksa sayfa 401 döner, o da panelin ayakta olduğunu gösterir
 HEALTHCHECK --interval=30s --start-period=10s CMD ["node", "-e", "fetch('http://localhost:8090/').then((r) => process.exit(r.status < 500 ? 0 : 1), () => process.exit(1))"]
 # Docker'ın oluşturduğu veri klasörünün sahibi root olur. Root yalnız bunu düzeltir, program yetkisiz "node" kullanıcısıyla çalışır.
 ENTRYPOINT ["sh", "-c", "umask 077 && chown node /data && exec setpriv --reuid=node --regid=node --clear-groups --no-new-privs \"$0\" \"$@\""]

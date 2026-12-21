@@ -143,24 +143,52 @@ test('takvim: gün listesinde kapanan ve gürültü sayılan olay da var, süren
   assert.ok((history.get(ongoing.id) as { to: number }).to >= now, 'süren olay bugüne kadar uzanır');
 });
 
-test('panel parolası: yanlış ve eksik parola 401 alır, doğru parola her adresten açar', async (t) => {
-  const web = await startWeb({ model: 'x', host: '127.0.0.1', port: 0, password: 'gizli:parola' });
-  t.after(() => web.close());
-  const url = `http://127.0.0.1:${(web.address() as AddressInfo).port}`;
-  const get = (path: string, password?: string) =>
-    fetch(url + path, { headers: password === undefined ? {} : { authorization: `Basic ${Buffer.from(`kim:${password}`).toString('base64')}` } });
+test('panel girişi: veri oturumsuz verilmez, çıkışta ve parola değişince oturum düşer', async (t) => {
+  const start = async (password: string) => {
+    const web = await startWeb({ model: 'x', host: '127.0.0.1', port: 0, password });
+    t.after(() => web.close());
+    const url = `http://127.0.0.1:${(web.address() as AddressInfo).port}`;
+    return {
+      get: (path: string, headers: Record<string, string> = {}) => fetch(url + path, { headers }),
+      post: (path: string, body: unknown, headers: Record<string, string> = {}) =>
+        fetch(url + path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }),
+    };
+  };
+  const panel = await start('gizli:parola');
 
-  const anonymous = await get('/api/state');
+  assert.equal((await panel.get('/')).status, 200, 'giriş sayfası açılır');
+  const anonymous = await panel.get('/api/state');
   assert.equal(anonymous.status, 401);
-  assert.match(anonymous.headers.get('www-authenticate')!, /^Basic/);
-  assert.equal((await get('/')).status, 401, 'sayfanın kendisi de parolasız açılmaz');
-  assert.equal((await get('/', 'gizli')).status, 401);
-  assert.equal((await get('/', 'gizli:parola')).status, 200);
+  assert.equal(anonymous.headers.get('www-authenticate'), null, 'tarayıcı kendi giriş penceresini açmasın');
+  assert.equal((await panel.get('/api/session')).status, 401);
+  assert.equal((await panel.post('/api/scan', {})).status, 401);
+  assert.equal((await panel.get('/api/state', { cookie: 'log_triage_session=uydurma' })).status, 401);
 
-  const viaName = await new Promise<number>((resolve) =>
-    request(url, { headers: { host: 'ev-sunucusu:8090', authorization: `Basic ${btoa('x:gizli:parola')}` } }, (res) => resolve(res.resume().statusCode!)).end(),
-  );
-  assert.equal(viaName, 200);
+  for (const body of [{ password: 'gizli' }, { password: '' }, {}]) {
+    const refused = await panel.post('/api/login', body);
+    assert.equal(refused.status, 401);
+    assert.equal(refused.headers.get('set-cookie'), null);
+  }
+
+  const login = async (headers = {}) => (await panel.post('/api/login', { password: 'gizli:parola' }, headers)).headers.get('set-cookie')!;
+  const first = await login();
+  assert.match(first, /; HttpOnly; SameSite=Strict$/);
+  assert.match(await login({ 'x-forwarded-proto': 'https' }), /; Secure$/);
+  const cookie = first.split(';')[0]!;
+  const other = (await login()).split(';')[0]!;
+  assert.deepEqual(await (await panel.get('/api/session', { cookie: `baska=1; ${cookie}` })).json(), { password: true });
+
+  const restarted = await start('gizli:parola');
+  assert.equal((await restarted.get('/api/session', { cookie })).status, 200, 'yeniden başlatma oturumu düşürmez');
+  const changed = await start('yeni parola');
+  assert.equal((await changed.get('/api/session', { cookie })).status, 401, 'parola değişince eski oturum geçmez');
+
+  assert.equal((await panel.post('/api/logout', {}, { cookie })).status, 200);
+  assert.equal((await panel.get('/api/session', { cookie })).status, 401, 'çıkıştan sonra eski çerez işe yaramaz');
+  assert.equal((await panel.get('/api/session', { cookie: other })).status, 200, 'başka tarayıcının oturumu sürer');
+
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 31 * 86_400_000 });
+  assert.equal((await panel.get('/api/session', { cookie: other })).status, 401, 'oturum 30 gün sonra biter');
 });
 
 test('webhook: yeni sorun bir kez, ortak neden tek mesajda, alıcı bozuksa hata dışarı çıkmaz', async (t) => {

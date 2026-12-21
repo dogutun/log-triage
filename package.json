@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "start": "node --env-file-if-exists=.env src/main.ts",
     "check": "tsc --noEmit",
     "test": "node --test",
     "eval": "node evals/run.ts"

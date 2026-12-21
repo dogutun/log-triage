@@ -86,6 +86,12 @@ const TEXT = {
     kind: { scan: 'Günlük tarama', check: 'Durum kontrolü' },
     failed: 'İşlem yapılamadı',
     offline: 'Panel sunucusuna ulaşılamıyor.',
+    loginTitle: 'Panele giriş',
+    password: 'Parola',
+    passwordHint: 'Kurulumda PANEL_PASSWORD ile verdiğiniz parola.',
+    wrongPassword: 'Parola yanlış.',
+    signIn: 'Giriş yap',
+    signOut: 'Çıkış yap',
   },
   en: {
     nav: { findings: 'Findings', containers: 'Containers' },
@@ -173,6 +179,12 @@ const TEXT = {
     kind: { scan: 'Daily scan', check: 'State check' },
     failed: 'That did not work',
     offline: 'The panel server cannot be reached.',
+    loginTitle: 'Sign in to the panel',
+    password: 'Password',
+    passwordHint: 'The password you set as PANEL_PASSWORD during setup.',
+    wrongPassword: 'Wrong password.',
+    signIn: 'Sign in',
+    signOut: 'Sign out',
   },
 };
 
@@ -235,7 +247,7 @@ function toast(message) {
 async function api(path, body) {
   const res = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error);
+  if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status });
   return data;
 }
 async function act(path, body, done) {
@@ -246,6 +258,46 @@ async function act(path, body, done) {
     toast(`${t().failed}: ${e.message}`);
   }
   await refresh(true);
+}
+
+// --- Giriş ---
+
+let session = null; // oturum açılana kadar boş, menü de görünmez
+
+function loginView() {
+  const input = h('input', { id: 'password', type: 'password', autocomplete: 'current-password', required: true, 'aria-describedby': 'password-hint' });
+  const button = h('button', { class: 'primary' }, t().signIn);
+  const error = h('p', { class: 'error', role: 'alert' });
+  const submit = async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    error.textContent = '';
+    try {
+      await api('/api/login', { password: input.value });
+      await refresh(true);
+      document.getElementById('view').focus({ preventScroll: true });
+    } catch (e) {
+      error.textContent = e.status === 401 ? t().wrongPassword : e.status ? `${t().failed}: ${e.message}` : t().offline;
+      button.disabled = false;
+      input.select();
+    }
+  };
+  return h(
+    'form',
+    { class: 'login', onsubmit: submit },
+    h('h1', {}, t().loginTitle),
+    h('div', {}, h('label', { for: 'password' }, t().password), input, h('p', { class: 'hint', id: 'password-hint' }, t().passwordHint)),
+    error,
+    button,
+  );
+}
+
+function showLogin() {
+  session = null;
+  shown = 'login';
+  chrome();
+  document.getElementById('view').replaceChildren(loginView());
+  document.getElementById('password').focus();
 }
 
 // --- Bulgular ---
@@ -660,6 +712,10 @@ async function refresh(force = false) {
   const [page = '', arg] = location.hash.replace(/^#\/?/, '').split('/');
   const view = document.getElementById('view');
   try {
+    if (!session) {
+      session = await api('/api/session');
+      chrome();
+    }
     let nodes;
     let key;
     if (page === 'steps') {
@@ -696,6 +752,7 @@ async function refresh(force = false) {
     if (force && page === 'incident') view.querySelector(`[data-key="incident-${Number(arg)}"]`)?.scrollIntoView({ block: 'center' });
     if (focused) view.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   } catch (e) {
+    if (e.status === 401) return showLogin();
     shown = '';
     view.replaceChildren(h('div', { class: 'alert', role: 'alert' }, h('strong', {}, t().offline), h('span', { class: 'sub' }, e.message)));
   }
@@ -705,11 +762,11 @@ function chrome() {
   document.documentElement.lang = lang;
   const page = location.hash.replace(/^#\/?/, '').split('/')[0];
   const links = { findings: '', containers: 'containers' };
-  document.getElementById('nav').replaceChildren(
-    ...Object.entries(links).map(([key, path]) =>
-      h('a', { href: `#/${path}`, 'aria-current': path === page || (key === 'findings' && (page === 'incident' || page === 'day')) ? 'page' : undefined }, t().nav[key]),
-    ),
+  const nav = Object.entries(links).map(([key, path]) =>
+    h('a', { href: `#/${path}`, 'aria-current': path === page || (key === 'findings' && (page === 'incident' || page === 'day')) ? 'page' : undefined }, t().nav[key]),
   );
+  if (session?.password) nav.push(h('button', { type: 'button', onclick: () => act('/api/logout', {}, '') }, t().signOut));
+  document.getElementById('nav').replaceChildren(...(session ? nav : []));
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
 }
 
@@ -732,4 +789,4 @@ addEventListener('hashchange', () => {
 });
 chrome();
 refresh(true);
-setInterval(() => document.visibilityState === 'visible' && refresh(), 4000);
+setInterval(() => document.visibilityState === 'visible' && shown !== 'login' && refresh(), 4000);

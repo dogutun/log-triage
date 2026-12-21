@@ -46,6 +46,10 @@ CREATE TABLE IF NOT EXISTS note (  -- kullanıcının "bu gürültü" dediği bu
   title TEXT NOT NULL,
   evidence TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS session (  -- panel oturumları
+  id TEXT PRIMARY KEY,  -- çerezdeki belirtecin özeti, kendisi hiçbir yerde durmaz
+  expires_at INTEGER NOT NULL
+);
 `;
 
 const DEFAULT_DIR = fileURLToPath(new URL('../data', import.meta.url));
@@ -72,6 +76,19 @@ export function db(): DatabaseSync {
     open = { dir, db: handle };
   }
   return open.db;
+}
+
+export function addSession(id: string, expiresAt: number): void {
+  db().prepare('DELETE FROM session WHERE expires_at <= ?').run(Date.now());
+  db().prepare('INSERT INTO session (id, expires_at) VALUES (?, ?)').run(id, expiresAt);
+}
+
+export function hasSession(id: string): boolean {
+  return db().prepare('SELECT 1 FROM session WHERE id = ? AND expires_at > ?').get(id, Date.now()) !== undefined;
+}
+
+export function deleteSession(id: string): void {
+  db().prepare('DELETE FROM session WHERE id = ?').run(id);
 }
 
 export type Mode = 'report' | 'restart';

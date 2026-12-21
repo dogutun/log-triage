@@ -1,12 +1,15 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 import {
   addNote,
+  addSession,
   containerRow,
   deleteNote,
+  deleteSession,
+  hasSession,
   incidentById,
   lastRuns,
   lastScanAt,
@@ -29,6 +32,7 @@ const FILES: Record<string, [Buffer, string]> = {
 };
 
 const DAY = 24 * 60 * 60_000;
+const SESSION = 30 * DAY;
 
 const HEADERS = {
   'Content-Security-Policy':
@@ -50,23 +54,23 @@ type Access = { password: string; hosts: Set<string> };
 
 const digest = (text: string) => createHash('sha256').update(text).digest();
 
-// HTTP Basic: giriş penceresini tarayıcı açar. Kullanıcı adı önemsizdir.
-async function checkPassword(req: IncomingMessage, password: string): Promise<void> {
-  const [, encoded = ''] = /^Basic (\S+)$/i.exec(req.headers.authorization ?? '') ?? [];
-  const given = Buffer.from(encoded, 'base64').toString();
-  if (timingSafeEqual(digest(given.slice(given.indexOf(':') + 1)), digest(password))) return;
-  if (encoded) await sleep(1_000); // parola denemeyi yavaşlatır
-  throw new HttpError(401, 'Parola gerekli');
+// Parola da özete girer: PANEL_PASSWORD değişince eski oturumlar kendiliğinden düşer
+const sessionId = (token: string, password: string) => digest(`${token}\n${password}`).toString('hex');
+const tokenOf = (req: IncomingMessage) => /(?:^|;\s*)log_triage_session=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1] ?? '';
+
+function setCookie(res: ServerResponse, token: string, maxAgeMs: number): void {
+  // Panel düz HTTP ile de kullanılıyor, Secure orada çerezi çalışmaz hale getirir
+  const secure = res.req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `log_triage_session=${token}; Path=/; Max-Age=${maxAgeMs / 1000}; HttpOnly; SameSite=Strict${secure}`);
 }
 
 // Parola yoksa panel yalnız bilinen adlardan açılır: başka bir site DNS rebinding ile erişemesin.
-// Parola varsa buna gerek kalmaz, tarayıcı parolayı başka bir siteye göndermez.
+// Parola varsa buna gerek kalmaz, tarayıcı oturum çerezini başka bir siteye göndermez.
 // Origin ve JSON zorunluluğu her durumda başka siteden gönderilen isteği durdurur.
-async function checkAccess(req: IncomingMessage, { password, hosts }: Access): Promise<void> {
+function checkAccess(req: IncomingMessage, { password, hosts }: Access): void {
   const host = req.headers.host ?? '';
   const name = URL.canParse(`http://${host}`) ? new URL(`http://${host}`).hostname : '';
-  if (password) await checkPassword(req, password);
-  else if (!hosts.has(name)) throw new HttpError(403, `"${name}" adresi izinli değil. PANEL_PASSWORD verin ya da adresi PANEL_HOSTS ayarına ekleyin.`);
+  if (!password && !hosts.has(name)) throw new HttpError(403, `"${name}" adresi izinli değil. PANEL_PASSWORD verin ya da adresi PANEL_HOSTS ayarına ekleyin.`);
   if (req.method === 'GET') return;
   const origin = req.headers.origin;
   if (origin && (!URL.canParse(origin) || new URL(origin).host !== host)) throw new HttpError(403, 'Yabancı kaynaktan istek');
@@ -119,15 +123,40 @@ async function state(model: string) {
   };
 }
 
-type Route = [method: string, path: RegExp, handler: (args: string[], body: unknown) => Promise<unknown>];
+const LOGIN = /^\/api\/login$/;
 
-function routes(model: string): Route[] {
+type Route = [method: string, path: RegExp, handler: (args: string[], body: unknown, res: ServerResponse) => Promise<unknown>];
+
+function routes(model: string, password: string): Route[] {
   const incident = (id: string) => {
     const found = incidentById(Number(id));
     if (!found) throw new HttpError(404, 'Olay bulunamadı');
     return found;
   };
   return [
+    ['GET', /^\/api\/session$/, async () => ({ password: password !== '' })],
+    [
+      'POST',
+      LOGIN,
+      async (_, body, res) => {
+        const input = z.object({ password: z.string() }).safeParse(body);
+        if (!input.success || !timingSafeEqual(digest(input.data.password), digest(password))) {
+          await sleep(1_000); // parola denemeyi yavaşlatır
+          throw new HttpError(401, 'Parola yanlış');
+        }
+        const token = randomBytes(32).toString('base64url');
+        addSession(sessionId(token, password), Date.now() + SESSION);
+        setCookie(res, token, SESSION);
+      },
+    ],
+    [
+      'POST',
+      /^\/api\/logout$/,
+      async (_args, _body, res) => {
+        deleteSession(sessionId(tokenOf(res.req), password));
+        setCookie(res, '', 0);
+      },
+    ],
     ['GET', /^\/api\/state$/, () => state(model)],
     ['GET', /^\/api\/containers\/([^/]+)\/runs$/, async ([name]) => runsOf(name!)],
     [
@@ -185,29 +214,29 @@ function routes(model: string): Route[] {
 type WebOptions = { model: string; host: string; port: number; hosts?: string[]; password?: string };
 
 export function startWeb({ model, host, port, hosts = [], password = '' }: WebOptions): Promise<Server> {
-  const table = routes(model);
+  const table = routes(model, password);
   const access = { password, hosts: new Set(['localhost', '127.0.0.1', '[::1]', ...hosts]) };
 
   const server = createServer(async (req, res) => {
     const send = (code: number, type: string, body: string | Buffer) =>
       res.writeHead(code, { ...HEADERS, 'Content-Type': type }).end(body);
     try {
-      await checkAccess(req, access);
+      checkAccess(req, access);
       const path = new URL(req.url!, 'http://panel').pathname;
       const file = req.method === 'GET' ? FILES[path] : undefined;
-      if (file) return void send(200, file[1], file[0]);
+      if (file) return void send(200, file[1], file[0]); // giriş sayfası da bunlar, içlerinde veri yok
+      if (password && !LOGIN.test(path) && !hasSession(sessionId(tokenOf(req), password))) throw new HttpError(401, 'Oturum açılmamış');
       for (const [method, pattern, handler] of table) {
         const match = method === req.method && pattern.exec(path);
         if (!match) continue;
         const args = match.slice(1).map(decodeURIComponent);
-        const result = await handler(args, method === 'POST' ? await readJson(req) : undefined);
+        const result = await handler(args, method === 'POST' ? await readJson(req) : undefined, res);
         return void send(200, 'application/json', JSON.stringify(result ?? { ok: true }));
       }
       throw new HttpError(404, 'Bulunamadı');
     } catch (e) {
       const code = e instanceof HttpError ? e.code : 500;
       if (code === 500) console.error(`Panel: ${e}`);
-      if (code === 401) res.setHeader('WWW-Authenticate', 'Basic realm="log-triage", charset="UTF-8"');
       send(code, 'application/json', JSON.stringify({ error: e instanceof HttpError ? e.message : 'Sunucu hatası' }));
     }
   });

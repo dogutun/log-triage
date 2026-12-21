@@ -14,7 +14,7 @@ npm run eval -- --model claude-haiku-5-5 --restart     # bütün container'lara 
 npm run eval -- --model claude-haiku-5-5 --only oom    # yalnız adı verilen senaryolar, kaydetmez
 npm run eval -- --model claude-haiku-5-5 --set test --repeat 3   # setler: dev, dev-memory, test, memory, injection
 npm run eval -- --model claude-haiku-5-5 --set memory --no-memory   # gürültü notları verilmeden
-node src/main.ts                                       # zamanlayıcı ve panel (http://localhost:8090)
+npm start                                              # zamanlayıcı ve panel (http://localhost:8090), ayarları .env dosyasından okur
 docker compose --profile demo up -d --build            # ürün ve bilerek bozulan örnek container'lar
 cd video && npm run check && npm run render            # tanıtım videosu, FFmpeg gerekir
 ```

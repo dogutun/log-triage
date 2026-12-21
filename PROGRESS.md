@@ -4,6 +4,12 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
 
 ## 2026-12-21
 
+- **Panele giriş sayfası geldi.** Parola HTTP Basic ile soruluyordu: tarayıcının kendi penceresi açılıyordu, çıkış yapmanın yolu yoktu. Kullanıcı düzgün bir giriş ekranı istedi. Artık panelin içinde Türkçe ve İngilizce bir giriş sayfası, menüde de "Çıkış yap" var.
+  - Oturum çerezle tutuluyor (`HttpOnly`, `SameSite=Strict`, HTTPS arkasında `Secure`) ve 30 gün sürüyor. Belirteç rastgele, veritabanında yalnız özeti duruyor, bu sayede yeniden başlatma oturumu düşürmüyor. Parola da özete katıldığı için `PANEL_PASSWORD` değişince bütün oturumlar kapanıyor.
+  - Panelin HTML, JavaScript ve CSS dosyaları artık parolasız iniyor. Kaynak kodu zaten açık, içlerinde veri yok. Giriş dışındaki bütün `/api` uçları oturum istiyor.
+  - Basic kaldırıldı. İkisi birlikte dursaydı parolayı önbelleğinde tutan tarayıcıda çıkış yapmak işe yaramazdı.
+  - Container'sız çalıştırmada `.env` dosyası okunmuyordu, parola yalnız ortam değişkeniyle verilebiliyordu. `npm start` bu dosyayı okuyor, `PANEL_PASSWORD` da artık `.env.example` içinde.
+  - Agent'ın promptu, şeması ve özeti değişmedi.
 - **Ana sayfa sadeleşti, günlük durum takvimi geldi.** Ana sayfada son 30 günün bütün kapanan ve gürültü sayılan olayları da listeleniyordu, açık sorunlar bu kalabalığın içinde kayboluyordu. Kullanıcı, GitHub'daki katkı tablosuna benzer bir günlük sağlık görünümü istedi. Ana sayfada artık yalnız açık sorunlar ve son bir yılın takvimi var. Hücrenin rengi o günün en ağır bulgusunu, koyuluğu sorun sayısını gösteriyor. Bir güne tıklayınca o günün olayları açık, kapanan ve gürültü sayılan diye üç başlık altında açılıyor.
   - Olay, açıldığı günden son görüldüğü güne kadar her günde sayılıyor. Kapatılma tarihi sayılmıyor: kullanıcı olayı ertesi gün kapatırsa sorun o gün de var görünmesin. Süren olay bugüne kadar uzanıyor.
   - Gün sınırını tarayıcı kendi saatine göre çiziyor. Container çoğu zaman UTC'de çalışıyor, sunucu tarafında gün hesaplansaydı gece yarısına yakın olaylar yanlış güne düşerdi.
