@@ -3,10 +3,9 @@
     #root { position: absolute; inset: 0; background: #1b5fb4; overflow: hidden; }
     #p-zemin { position: absolute; inset: 0; background: #0b1828; }
     #p-pencere { position: absolute; left: 160px; top: 40px; width: 1600px; height: 840px; border-radius: 18px; overflow: hidden; background: #131517; box-shadow: 0 0 0 2px #3a4756, 0 30px 80px rgba(0, 0, 0, 0.5); }
-    #p-kamera { position: absolute; left: 0; top: 0; width: 1280px; height: 1580px; transform-origin: 0 0; }
+    #p-kamera { position: absolute; left: 0; top: 0; width: 1280px; height: 1810px; transform-origin: 0 0; }
     #p-kamera img { position: absolute; left: 0; top: 0; width: 1280px; display: block; }
     .p-cerceve { position: absolute; border: 2.5px solid #f5c04d; border-radius: 9px; }
-    .p-ortu { position: absolute; background: #1b1e21; height: 32px; transform-origin: 100% 50%; }
     #p-imlec { position: absolute; left: 0; top: 0; width: 44px; height: 58px; }
   </style>
   <div id="root" data-composition-id="panel" data-width="1920" data-height="1080">
@@ -19,33 +18,34 @@
         <img id="p-notes" src="assets/notes.webp" alt="" />
         <img id="p-kont1" src="assets/kont1.webp" alt="" />
         <img id="p-kont2" src="assets/kont2.webp" alt="" />
-        <img id="p-adim2" src="assets/adim2.webp" alt="" />
-        <img id="p-olcum" src="assets/olcum.webp" alt="" />
-        <div class="p-cerceve" id="p-c1" style="left: 287px; top: 563px; width: 842px; height: 118px"></div>
-        <div class="p-cerceve" id="p-c2" style="left: 287px; top: 873px; width: 842px; height: 115px"></div>
-        <div class="p-cerceve" id="p-c3" style="left: 285px; top: 1126px; width: 500px; height: 34px"></div>
-        <div class="p-cerceve" id="p-c4" style="left: 285px; top: 1062px; width: 632px; height: 60px"></div>
-        <div id="p-ortuler"></div>
+        <img id="p-adim" src="assets/adim.webp" alt="" />
+        <div class="p-cerceve" id="p-c1" style="left: 285px; top: 476px; width: 846px; height: 120px"></div>
+        <div class="p-cerceve" id="p-c2" style="left: 285px; top: 765px; width: 846px; height: 114px"></div>
+        <div class="p-cerceve" id="p-c3" style="left: 284px; top: 1593px; width: 386px; height: 33px"></div>
+        <div class="p-cerceve" id="p-c4" style="left: 284px; top: 889px; width: 618px; height: 54px"></div>
+        <div class="p-cerceve" id="p-c5" style="left: 163px; top: 360px; width: 968px; height: 92px"></div>
       </div>
     </div>
     <svg id="p-imlec" viewBox="0 0 22 29"><path d="M2 1.5 L2 23 L7.2 18.4 L10.6 26.6 L14.6 24.9 L11.2 16.9 L18.2 16.4 Z" fill="#fff" stroke="#0c0e10" stroke-width="1.6" stroke-linejoin="round" /></svg>
   </div>
   <script>
     {
+      // Ekran görüntüleri demo container'larının gerçek modelle incelenmesinden (2026-12-22), koyu tema, 1280 px genişlik.
+      // Sayfa yükseklikleri: liste 1038, shopdb 1653, bridge 1742, notes 1807, kont 1000, adim 1000.
       const T0 = 13.98; // sahnenin videodaki başlangıcı, aşağıdaki zamanlar videoya göre
       const W = 1600, H = 840, WX = 160, WY = 40;
       const tl = gsap.timeline({ paused: true });
       const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
       // Sayfadaki (cx, cy) noktasını s ölçeğinde pencerenin ortasına getirir
       const view = (cx, cy, s, page) => ({ x: clamp(W / 2 - cx * s, W - 1280 * s, 0), y: clamp(H / 2 - cy * s, H - page * s, 0), scale: s });
-      let cam = view(640, 0, 1.25, 1000);
+      let cam = view(640, 0, 1.25, 1038);
       tl.set("#p-kamera", cam, 0);
       const move = (t, to, duration = 0.6, blur = 0) => {
         tl.fromTo("#p-kamera", cam, { ...to, duration, ease: "power2.inOut", immediateRender: false }, t - T0);
         if (blur) tl.fromTo("#p-kamera", { filter: "blur(0px)" }, { filter: `blur(${blur}px)`, duration: duration / 2, ease: "power2.in", repeat: 1, yoyo: true, immediateRender: false }, t - T0);
         cam = to;
       };
-      const pages = ["liste", "shopdb", "bridge", "notes", "kont1", "kont2", "adim2", "olcum"];
+      const pages = ["liste", "shopdb", "bridge", "notes", "kont1", "kont2", "adim"];
       pages.forEach((p, i) => tl.set(`#p-${p}`, { opacity: i ? 0 : 1 }, 0));
       const page = (t, name) => pages.forEach((p) => tl.set(`#p-${p}`, { opacity: p === name ? 1 : 0 }, t - T0));
       let cur = { x: 1780, y: 1120 };
@@ -67,69 +67,50 @@
       tl.fromTo("#p-zemin", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 0);
       tl.fromTo("#p-pencere", { y: 1060 }, { y: 0, duration: 0.8, ease: "expo.out" }, 0);
 
-      // Bulgular: karta tıklanır, neden, kanıt, bağlı sorun
-      cursor(16.6, screen(560, 410), 0.9);
+      // Bulgular: veritabanı kartına tıklanır, neden, kanıt, bağlı sorun
+      cursor(16.6, screen(560, 290), 0.9);
       click(17.57);
       page(17.57, "shopdb");
-      move(17.95, view(587, 492, 1.75, 1357), 0.7);
+      move(17.95, view(587, 390, 1.75, 1653), 0.7);
       cursor(17.95, { x: 1560, y: 1130 }, 0.6);
-      move(21.0, view(700, 640, 1.85, 1357), 0.6);
+      move(21.0, view(700, 536, 1.85, 1653), 0.6);
       frame("#p-c1", 21.6, 26.3);
-      move(26.35, view(700, 880, 1.75, 1357), 0.6);
+      move(26.35, view(700, 822, 1.75, 1653), 0.6);
       frame("#p-c2", 26.95, 29.9);
 
       // Restart: düzelen ve dokunulmayan container
-      move(29.95, view(587, 720, 1.75, 1305), 0.42, 12);
+      move(29.95, view(587, 960, 1.75, 1742), 0.42, 12);
       page(30.16, "bridge");
-      move(32.0, view(587, 1050, 1.75, 1305), 0.7);
+      move(32.0, view(587, 1500, 1.75, 1742), 0.7);
       frame("#p-c3", 32.7, 35.3);
-      move(35.34, view(587, 360, 1.75, 1580), 0.42, 12);
+      move(35.34, view(587, 360, 1.75, 1807), 0.42, 12);
       page(35.55, "notes");
-      move(37.0, view(587, 1020, 1.75, 1580), 0.75);
+      move(37.0, view(587, 820, 1.75, 1807), 0.75);
       frame("#p-c4", 37.75, 39.9);
 
       // Container'lar sayfası: izin verilir
-      move(39.9, view(640, 0, 1.25, 1580), 0.55, 8);
-      cursor(40.0, screen(392, 32), 0.85);
+      move(39.9, view(640, 0, 1.25, 1807), 0.55, 8);
+      cursor(40.0, screen(423, 28), 0.85);
       click(40.94);
       page(40.94, "kont1");
-      move(41.9, view(663, 700, 1.5, 1000), 0.6);
-      cursor(42.6, screen(842, 702), 0.85);
+      move(41.9, view(663, 450, 1.5, 1000), 0.6);
+      cursor(42.6, screen(840, 547), 0.85);
       click(43.63);
       page(43.63, "kont2");
 
-      // Agent adımları
+      // Agent adımları: veritabanına bağlanamayan API'nin incelemesi
       move(44.95, view(640, 300, 1.25, 1000), 0.5);
-      cursor(45.35, screen(1030, 411), 0.85);
+      cursor(45.35, screen(1044, 407), 0.85);
       click(46.34);
-      page(46.34, "adim2");
+      page(46.34, "adim");
       cursor(46.9, { x: 1800, y: 1130 }, 0.6);
-      move(47.0, view(560, 250, 1.75, 1000), 0.6);
-      move(49.75, view(640, 540, 1.6, 1000), 0.6);
-
-      // Ölçüm
-      move(52.3, view(640, 0, 1.25, 1000), 0.55);
-      cursor(52.5, screen(484, 30), 0.85);
-      click(53.52);
-      page(53.52, "olcum");
-      cursor(54.1, { x: 1800, y: 1130 }, 0.6);
-      move(53.95, view(386, 358, 2.6, 1000), 0.7);
-      move(58.7, view(894, 358, 2.6, 1000), 0.6);
-      const covers = document.querySelector("#p-ortuler");
-      [324, 832].forEach((left, chart) => [331, 363, 395, 427].forEach((top, i) => {
-        const el = document.createElement("div");
-        el.className = "p-ortu";
-        el.id = `p-o${chart}${i}`;
-        el.style.cssText = `left:${left}px;top:${top - 2}px;width:298px`;
-        covers.append(el);
-        tl.set(el, { opacity: 0 }, 0);
-        tl.set(el, { opacity: 1, scaleX: 1 }, 53.52 - T0);
-        tl.fromTo(el, { scaleX: 1 }, { scaleX: 0, duration: i === 3 ? 1 : 0.5, ease: "power2.inOut", immediateRender: false }, (chart ? 59.3 : 54.7) + i * 0.3 - T0);
-      }));
+      move(47.0, view(440, 239, 1.75, 1000), 0.6);
+      move(49.75, view(647, 400, 1.6, 1000), 0.6);
+      frame("#p-c5", 50.3, 52.1);
 
       // Pencere küçülür, sahne biter
-      tl.fromTo("#p-pencere", { scale: 1, opacity: 1 }, { scale: 0.9, opacity: 0, duration: 0.3, ease: "power3.in", immediateRender: false }, 62.18 - T0);
-      tl.fromTo("#p-imlec", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 62.18 - T0);
+      tl.fromTo("#p-pencere", { scale: 1, opacity: 1 }, { scale: 0.9, opacity: 0, duration: 0.3, ease: "power3.in", immediateRender: false }, 52.18 - T0);
+      tl.fromTo("#p-imlec", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 52.18 - T0);
       window.__timelines["panel"] = tl;
     }
   </script>

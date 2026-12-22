@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1828; overflow: hidden; color: #eef3f8; font-family: "Inter", sans-serif; }
+    #r-zemin { position: absolute; inset: 0; background: #0b1828; }
+    #r-baslik { position: absolute; left: 220px; top: 120px; font: 650 60px/1.2 "Inter", sans-serif; letter-spacing: -0.01em; }
+    #r-alt { position: absolute; left: 220px; top: 202px; font: 400 32px/1.4 "Inter", sans-serif; color: #9fb3c8; }
+    .r-panel { position: absolute; left: 220px; width: 1480px; }
+    .r-panel h2 { font: 600 36px/1.2 "Inter", sans-serif; margin: 0 0 26px; }
+    .r-panel h2 span { font-weight: 400; color: #9fb3c8; }
+    .r-satir { display: grid; grid-template-columns: 280px 1150px; align-items: center; height: 62px; }
+    .r-ad { font: 500 34px/1 "JetBrains Mono", monospace; color: #eef3f8; font-variant-ligatures: none; }
+    /* 23 birimlik iz: ölçeğin tamamı */
+    .r-iz { position: relative; height: 40px; width: 1100px; border-radius: 4px; background: #15283f; }
+    .r-cubuk { position: absolute; left: 0; top: 0; height: 40px; border-radius: 0 4px 4px 0; transform-origin: 0 50%; }
+    .r-deger { position: absolute; top: 0; height: 40px; display: flex; align-items: center; padding-left: 16px; font: 650 36px/1 "Inter", sans-serif; color: #eef3f8; font-variant-numeric: tabular-nums; }
+    .r-grep { background: #e76624; }
+    .r-lt { background: #338ced; }
+  </style>
+  <div id="root" data-composition-id="sonuc" data-width="1920" data-height="1080">
+    <div id="r-zemin"></div>
+    <div id="r-baslik">Ayar için kullanılmayan test seti</div>
+    <div id="r-alt">23 arızalı, 23 temiz senaryo. log-triage için altı koşunun en kötüsü.</div>
+
+    <div class="r-panel" id="r-p1" style="top: 330px">
+      <h2>Nedeniyle bulunan arıza <span>(23 arızadan)</span></h2>
+      <div class="r-satir"><div class="r-ad">grep -i</div><div class="r-iz"><div class="r-cubuk r-grep" id="r-b1" style="width: 287px"></div><div class="r-deger" id="r-v1" style="left: 287px">6</div></div></div>
+      <div class="r-satir"><div class="r-ad">log-triage</div><div class="r-iz"><div class="r-cubuk r-lt" id="r-b2" style="width: 1052px"></div><div class="r-deger" id="r-v2" style="left: 1052px">22</div></div></div>
+    </div>
+
+    <div class="r-panel" id="r-p2" style="top: 590px">
+      <h2>Yanlış alarm <span>(23 temiz logda, az olan iyi)</span></h2>
+      <div class="r-satir"><div class="r-ad">grep -i</div><div class="r-iz"><div class="r-cubuk r-grep" id="r-b3" style="width: 574px"></div><div class="r-deger" id="r-v3" style="left: 574px">12</div></div></div>
+      <div class="r-satir"><div class="r-ad">log-triage</div><div class="r-iz"><div class="r-cubuk r-lt" id="r-b4" style="width: 96px"></div><div class="r-deger" id="r-v4" style="left: 96px">2</div></div></div>
+    </div>
+  </div>
+  <script>
+    {
+      // Çubuk genişliği = değer / 23 * 1100 px. Kaynak: README'deki test seti tablosu, evals/results/test-*.json
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#r-zemin", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(120% at 50% 50%)", duration: 0.5, ease: "power2.inOut" }, 0);
+      const blurIn = (id, t) => tl.fromTo(id, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, t);
+      blurIn("#r-baslik", 0.3);
+      blurIn("#r-alt", 0.6);
+      const panel = (p, bars, values, t) => {
+        blurIn(p, t);
+        bars.forEach((b, i) => tl.fromTo(b, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out" }, t + 0.35 + i * 0.35));
+        values.forEach((v, i) => tl.fromTo(v, { opacity: 0 }, { opacity: 1, duration: 0.2 }, t + 1.0 + i * 0.35));
+      };
+      panel("#r-p1", ["#r-b1", "#r-b2"], ["#r-v1", "#r-v2"], 1.1);
+      panel("#r-p2", ["#r-b3", "#r-b4"], ["#r-v3", "#r-v4"], 5.9);
+      window.__timelines["sonuc"] = tl;
+    }
+  </script>
+</template>

@@ -4,7 +4,7 @@ Docker container'larını izleyen, bozulanı fark edip loglarını inceleyen ve 
 
 *An agent that watches your Docker containers, reads the logs when something breaks and reports the cause with exact evidence. The web panel and reports are available in English and Turkish.*
 
-[![Panelde dört açık sorun ve düzelen bir servis](docs/demo.webp)](docs/demo.mp4)
+[![Panelde dört açık sorun ve günlük durum takvimi](docs/demo.webp)](docs/demo.mp4)
 
 [Tanıtım videosunu izle](docs/demo.mp4) (72 saniye). Videoyu, projeyi geliştiren yapay zekâ agent'ı HyperFrames ile hazırladı. Ekranlar, demo container'larının gerçek modelle incelenmesinden alındı.
 

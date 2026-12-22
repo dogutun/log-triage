@@ -12,6 +12,11 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
   - Agent adımları sayfasında model, süre, token ve maliyet ayrı etiketlerde.
   - Açık ve koyu temada, masaüstü ve dar ekranda sahte veriyle ekran görüntüsü alınarak denetlendi.
 - README'deki gürültü notu maliyeti gerçek incelemelere göre düzeltildi: notlu container başına 0,01-0,03 dolar.
+- **Tanıtım videosu yeniden hazırlandı.** Eskisi kaldırılan Ölçüm sayfasını, panelin eski halini ve 20 senaryoluk test setinin sayılarını gösteriyordu.
+  - Ekranlar yine demo container'larının gerçek modelle incelenmesinden alındı. Eski kayıtlar ilk agent'ın bulgularını taşıdığı için demo boş bir veritabanıyla ayrı bir compose projesinde (`-p lt-video`) yeniden kuruldu. Restart izni container'lar bozulmadan önce verildi.
+  - Agent beş bozulmayı kendi buldu: `demo-bridge`'i yeniden başlattı ve düzeldiğini gördü, `demo-notes`'u veri kaybı riski yüzünden başlatmadı. Elle başlatılan taramada `demo-shop-api`'nin 503 hatalarını veritabanına bağladı, sağlam `demo-web`'i raporlamadı. Videodaki hook reddi de bu koşudan: agent log özetindeki bir sayım satırını logdan alıntı diye vermişti.
+  - Ölçüm sayfasının yerine test setinin sonucunu gösteren bir grafik sahnesi geldi. log-triage için altı koşunun en kötüsü, karşısında en iyi grep sonucu gösteriliyor. Renkler koyu zemine karşı renk körlüğü ve kontrast denetiminden geçti.
+  - Altyazıdaki sayılar yeni test setine göre: 23 arızanın en az 22'si, 23 temiz logda en fazla 2 yanlış alarm.
 
 ## 2026-12-21
 
