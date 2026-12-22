@@ -164,6 +164,14 @@ Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan t
 
 Her koşunun ayrıntısı `evals/results/` altında. Yinelemek için: `npm run eval -- --model claude-haiku-5-5 --set test --repeat 3`.
 
+### Gerçek kullanım
+
+log-triage 19 Aralık 2026'dan beri geliştiricinin ev sunucusunda 34 container'ı izliyor. Kimlik olarak abonelik belirteci kullanılıyor, bütün container'lar yalnız rapor modunda.
+
+- **Gerçek sorun buldu:** Altyazı indiren bir servis dosya adı sınırına takılıp dosya yazamıyordu. Akıllı ev sistemi de indirme istemcisine bağlanamıyordu. İkisi de log-triage'ın bulgusuyla düzeltildi.
+- **Yanlış alarm da verdi:** Örneğin yalnız uyarı yazan bir servisin, uyarıları kesilince susmasını donma diye raporladı. Bunlar "Bu gürültü" ile işaretlendi. Sonraki taramalarda, aynı uyarılar loga yazılmaya devam ettiği halde yeniden raporlanmadılar.
+- **Ürünün kendi hatalarını da ortaya çıkardı:** Çok log yazan container'ların gününün yalnız bir kısmı okunuyordu, eski bozuk bir log satırı sonrasını gizliyordu, düzelen container'ın olayı açık kalıyordu. Agent 21 Aralık'ta bu kullanımdaki yanlış alarmlar yüzünden değişti. Ayrıntılar [PROGRESS.md](PROGRESS.md) dosyasında.
+
 ### Bilinen sınırlar
 
 - Senaryolar sentetik, onları da promptu da aynı agent yazdı. Sayılar yöntemleri aynı zeminde karşılaştırır, gerçek sistemlerdeki oranı garanti etmez.

@@ -17,6 +17,7 @@ En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılı
   - Agent beş bozulmayı kendi buldu: `demo-bridge`'i yeniden başlattı ve düzeldiğini gördü, `demo-notes`'u veri kaybı riski yüzünden başlatmadı. Elle başlatılan taramada `demo-shop-api`'nin 503 hatalarını veritabanına bağladı, sağlam `demo-web`'i raporlamadı. Videodaki hook reddi de bu koşudan: agent log özetindeki bir sayım satırını logdan alıntı diye vermişti.
   - Ölçüm sayfasının yerine test setinin sonucunu gösteren bir grafik sahnesi geldi. log-triage için altı koşunun en kötüsü, karşısında en iyi grep sonucu gösteriliyor. Renkler koyu zemine karşı renk körlüğü ve kontrast denetiminden geçti.
   - Altyazıdaki sayılar yeni test setine göre: 23 arızanın en az 22'si, 23 temiz logda en fazla 2 yanlış alarm.
+- README'ye gerçek kullanım notu eklendi: ürünün ev sunucusunda bulduğu gerçek sorunlar, verdiği yanlış alarmlar ve ortaya çıkardığı kendi hataları. Sunucunun adresi ve servis adları yazılmadı.
 
 ## 2026-12-21
 
@@ -340,8 +341,3 @@ Hafıza ölçümünde kullanıcının gürültü dediği 6 sorun ve onlara benze
 - [x] 7. Hafıza, test ve injection setleri, son ölçüm.
 - [x] 8. Docker Compose ve gerçek Docker üzerinde deneme.
 - [x] 9. README, sır taraması, HyperFrames ile video demo, yayın.
-
-## Henüz doğrulanmayanlar
-
-- API anahtarıyla uzun süreli kullanım. Container içindeki deneme kısa sürdü, kimlik olarak da API anahtarı kullanılmadı.
-- Gerçek sistemlerdeki başarı oranı. Ölçümler sentetik senaryolara dayanıyor.
