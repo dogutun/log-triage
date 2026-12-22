@@ -208,7 +208,7 @@ const ICONS = {
   good: 'M2 8.5 6 12.5 14 4',
   quiet: 'M3 8h10',
 };
-function status(kind, label) {
+function icon(kind) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('aria-hidden', 'true');
@@ -222,8 +222,9 @@ function status(kind, label) {
     path.setAttribute('stroke-linecap', 'round');
   }
   svg.append(path);
-  return h('span', { class: `status ${kind}` }, svg, label);
+  return svg;
 }
+const status = (kind, label) => h('span', { class: `status ${kind}` }, icon(kind), label);
 
 function ago(at) {
   const seconds = (at - Date.now()) / 1000;
@@ -334,11 +335,11 @@ function findingBody(f) {
 }
 
 function incidentStatus(i) {
-  if (i.closed_at) return status('quiet', i.noise ? t().noisy : t().closed);
-  if (i.restart_outcome === 'fixed') return status('good', t().fixed);
-  if (!i.active) return status('quiet', t().quiet);
+  if (i.closed_at) return ['quiet', i.noise ? t().noisy : t().closed];
+  if (i.restart_outcome === 'fixed') return ['good', t().fixed];
+  if (!i.active) return ['quiet', t().quiet];
   const severity = i.findings.some((f) => f.severity === 'critical') ? 'critical' : 'warning';
-  return status(severity, t().severity[severity]);
+  return [severity, t().severity[severity]];
 }
 
 function incidentCard(i, all, nested = false) {
@@ -348,17 +349,18 @@ function incidentCard(i, all, nested = false) {
     ? t().restartOutcome[i.restart_outcome](ago(i.restarted_at))
     : i.restart_skipped && t().restartSkipped[i.restart_skipped];
   const link = (x) => h('p', {}, h('a', { href: `#/incident/${x.id}` }, x.container), ': ', x.findings[0].title[lang]);
+  const [kind, label] = incidentStatus(i);
   return h(
     'details',
     {
-      class: 'incident',
+      class: `incident ${kind}`,
       open: opened.has(i.id),
       ontoggle: (e) => (e.target.open ? opened.add(i.id) : opened.delete(i.id)),
     },
     h(
       'summary',
       { 'data-key': `incident-${i.id}` },
-      incidentStatus(i),
+      status(kind, label),
       h('span', { class: 'title' }, i.findings[0].title[lang]),
       when(i.last_seen_at),
       h('span', { class: 'where' }, i.container, affected.length > 0 && `, ${t().affects.toLocaleLowerCase(lang)}: ${affected.map((x) => x.container).join(', ')}`),
@@ -399,7 +401,12 @@ function findingsView(s, day) {
     h(
       'div',
       { class: 'head' },
-      h('div', {}, h('h1', {}, open.length ? t().open(roots.length) : t().allGood), h('p', {}, facts.filter(Boolean).join(' '))),
+      h(
+        'div',
+        {},
+        h('h1', { class: 'summary' }, icon(roots.length ? incidentStatus(roots[0])[0] : 'good'), open.length ? t().open(roots.length) : t().allGood),
+        h('p', {}, facts.filter(Boolean).join(' ')),
+      ),
       h(
         'button',
         { type: 'button', class: 'primary', 'data-key': 'scan', disabled: s.scanning, onclick: () => act('/api/scan', {}, t().scanStarted) },

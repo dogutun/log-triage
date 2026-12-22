@@ -2,6 +2,17 @@
 
 En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılır.
 
+## 2026-12-22
+
+- **Panelin görünüşü elden geçirildi.** Yapı ve davranış aynı, yalnız okunurluk:
+  - Olay kartının sol kenarı durumunu gösteriyor: kritik kırmızı, uyarı sarı, düzelen yeşil. Kapanan ve gürültü sayılan kartlar renksiz kalıyor, liste göz ucuyla taranıyor. Kenar gölgeyle çiziliyor, renkli ve renksiz kartlarda başlıklar aynı hizada.
+  - Sayfa başlığında durum işareti var: sorun yoksa yeşil onay, varsa en ağır sorunun işareti.
+  - Üst çubukta favicon'daki işaret logo olarak duruyor.
+  - Butonlarda, kartlarda ve container tablosunda üzerine gelince değişen arka plan. Bağlantıların altı çizgisi incelip soluklaştı, üzerine gelince belirginleşiyor.
+  - Agent adımları sayfasında model, süre, token ve maliyet ayrı etiketlerde.
+  - Açık ve koyu temada, masaüstü ve dar ekranda sahte veriyle ekran görüntüsü alınarak denetlendi.
+- README'deki gürültü notu maliyeti gerçek incelemelere göre düzeltildi: notlu container başına 0,01-0,03 dolar.
+
 ## 2026-12-21
 
 - **Agent değişti: zaman hesabını log özeti yapıyor, gürültü notu olan container'a Sonnet bakıyor.** Gerçek kullanımda aynı türden yanlış alarmlar birikti. Kullanıcı bir uyarıyı gürültü saydığı halde ertesi gün benzerinin yine geldiğini söyledi. Sunucudaki kayıtlar incelendi:
