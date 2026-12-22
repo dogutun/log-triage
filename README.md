@@ -147,7 +147,7 @@ Birlikte çalışan parçalar: zamanlayıcı, iki agent, MCP sunucusu, SQLite'ta
 
 ## Ölçüm
 
-Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan test setinden geliyor: 23 arızalı, 23 temiz senaryo. Haiku 5.5 altı kez koşuldu, üçünde bütün container'lara restart izni verildi.
+Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan test setinden geliyor: 23 arızalı, 23 temiz senaryo. Haiku 5.5 altı kez koşuldu, üçünde bütün container'lara restart izni verildi. Bütün ölçümler API anahtarıyla değil, geliştiricinin Claude aboneliğiyle giriş yapılarak koşuldu. Bu yüzden aşağıdaki maliyetler fatura değil, token sayısından hesaplanan tahmindir.
 
 | Test seti | Nedeniyle bulunan arıza | Yanlış alarm | Kullanıcıya gösterilen satır |
 | --- | --- | --- | --- |
