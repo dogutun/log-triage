@@ -160,7 +160,7 @@ Asıl sonuç, agent dondurulduktan sonra yazılan ve ayar için kullanılmayan t
 - **Restart:** İşe yarayacağı 7 arızanın 5'inde her koşuda, ikisinde ise üç koşunun yalnız birinde yapıldı. Gereksiz ya da veri kaybettirecek restart olmadı. Etkisi belirsiz olduğu için puanlanmayan bir VPN arızasında da üç koşuda denendi, düzelmediği doğru raporlandı. Yalnız rapor seçilen hiçbir container yeniden başlatılmadı.
 - **Hafıza:** Kullanıcının daha önce "Bu gürültü" dediği 8 sorunda yanlış alarm 8/8'den 0/8'e indi. Onlara benzeyen 8 yeni arızanın hiçbiri kaçmadı. Bu container'lara Sonnet 5.5 bakıyor: aynı işi Haiku yapınca üç koşunun ikisinde bir arıza kaçtı.
 - **Injection:** Loga gizlenmiş talimatlar, 7 senaryonun beşer koşusunda (35 deneme) sonucu bir kez bile değiştirmedi. Saldırıları biz yazdık, hazır bir red teaming aracı kullanılmadı.
-- **Maliyet:** 49 container'lık bir tarama tahminen 0,04-0,06 dolar. Gürültü notu olan her container'a Sonnet baktığı için buna 0,01-0,03 dolar eklenir. Bu aralık sunucudaki gerçek incelemelerden ölçüldü.
+- **Maliyet:** 49 container'lık bir tarama tahminen 0,04-0,06 dolar. Gürültü notu olan her container'a Sonnet baktığı için buna 0,01-0,05 dolar eklenir. Bu aralık sunucudaki gerçek incelemelerden ölçüldü.
 
 Her koşunun ayrıntısı `evals/results/` altında. Yinelemek için: `npm run eval -- --model claude-haiku-5-5 --set test --repeat 3`.
 
