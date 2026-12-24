@@ -2,6 +2,12 @@
 
 En yeni kayıt üstte. Plan en altta duruyor, değişirse nedeni buraya yazılır.
 
+## 2026-12-24
+
+- **Bağımlılıklar güncellendi.** Geride kalan tek doğrudan paket Agent SDK'ydı: 0.3.352'den 0.3.358'e çıktı. Onunla gelen alt paketler (`@anthropic-ai/sdk`, `hono`, `@hono/node-server`, `ip-address`) de yenilendi. `npm audit` temiz.
+  - Prompt, şema, özet ve model değişmediği için setler yeniden ölçülmedi. Yeni SDK beş geliştirme senaryosunda gerçek modelle denendi: dört arızanın dördü de bulundu, sağlam log raporlanmadı, kanıt hook'u ve restart tool'u çalıştı.
+  - Bilerek bırakılanlar: Node 24 ve onunla eşleşen `@types/node` 24 (hâlâ destekli LTS), nginx 1.30 (kararlı dal, 1.31 geliştirme dalı) ve demo container'larındaki busybox 1.37 (1.38 Docker Hub'da `unstable` etiketli).
+
 ## 2026-12-22
 
 - **Panelin görünüşü elden geçirildi.** Yapı ve davranış aynı, yalnız okunurluk:
